@@ -354,9 +354,11 @@ Decisions for the owner to overrule:
 
 Known limits: the tanker flies a steady circle, not a racetrack; no weather or damage limits on refuelling; refuelling at the end of an escort, patrol or search track is not offered, only on the way in or on a transit. How fast each aircraft takes fuel and the refuelling speed are estimates; the KC-46A's largest offload (207,672 lb) could not be confirmed. Check them in step 6.
 
-## Next: step 6, data sheets
+## Next: step 5b, the enemy theatre commander, then step 6
 
-See docs/BUILD_GUIDE.md. The step 5 results above supersede earlier notes on fixed decoy labels and preset-only enemy routes.
+Step 5's First Watch is reactive only: it does not plan its own operations or build strike packages. Step 5b (details in `docs/BUILD_GUIDE.md`) adds the theatre layer: it plans and launches its own operations and strikes with the player's tools through `World.issue`, scouts before it shoots, follows doctrine taken from public descriptions of PLA thinking (each choice with a source, game assumptions marked), weighs cost and risk, and can deceive and be deceived. Then step 6, data sheets.
+
+The step 5 results above supersede earlier notes on fixed decoy labels and preset-only enemy routes.
 
 ## Future: do not build until the owner says so
 

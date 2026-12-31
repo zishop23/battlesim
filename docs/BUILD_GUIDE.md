@@ -76,6 +76,19 @@ Checks:
 
 Then the enemy AI itself: it must react to the decoys, jamming and strike packages only through its own picture.
 
+## Step 5b: the enemy theatre commander
+
+Step 5 built the reactive layer ("First Watch"): it answers what its picture shows, and ships and submarines fight from their patrols. 5b adds the layer above it, which takes the initiative.
+
+- **Plans its own operations** from its own picture and its own forces: where to patrol and search, when to concentrate, what to strike and with what. It uses exactly the player's tools through `World.issue`: missions, groups, timed routes, H-hour, strike packages with roles, release points, escorts, its own decoys and jamming. Nothing the player cannot do.
+- **Finds before it shoots.** A strike needs a target it holds well enough to aim at; it sends scouts (patrol aircraft, airborne radar, submarines, radar intercept) to find and keep a track, and a target lost or grown too uncertain can cancel or retarget the strike. Its reports arrive late and wrong like the player's.
+- **Doctrine from public descriptions** of PLA thinking instead of the made-up thresholds: layered defence outward from the coast, massed and timed missile salvos meant to saturate a group's defences, co-ordinated attacks from several directions and platforms, and keeping reserves. Record each doctrine choice with its public source, like a data sheet figure, and mark what is a game assumption.
+- **Weighs cost and risk:** finite weapons and aircraft, what it has already lost, the time aircraft need to rearm and refuel, and whether a strike is likely to get through what it believes the defences to be.
+- **Can be deceived and can deceive:** it reacts to what decoys and jamming make it believe, and uses its own decoys and jamming the same way.
+- **Two levels again:** the theatre layer sets objectives and launches operations; First Watch and each unit carry them out and keep defending themselves.
+
+Checks (headless, seeded): moving hidden allied units it has not detected never changes its plans; it never strikes a target it never tracked; given a carrier group it holds well, it plans a timed salvo from more than one direction, and given one it holds poorly it scouts first; salvo size and timing against a defended group compared with the step 4a raid figures; it keeps a reserve; the same seed and orders replay identically.
+
 ## Step 6: data sheets
 
 - The first 10-20 platform types per side for the Taiwan scenario, from public sources, each figure with a range and source.
