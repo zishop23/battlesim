@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5 · Escort modes**
+
+In the package editor choose close escort, forward sweep by seconds or distance, high cover, timed area patrol or the existing independent route. Station modes follow the selected aircraft through changes and wait for it to launch. Area patrol follows the existing patrol planner. These are movement orders and do not grant new fire permissions. In tests/escort5.test.ts across eight seeds per mode after slowing and rerouting a B-52H, final F/A-18E station errors were 0.106 nm for close, sweep and high cover. High cover held 1,400 m above. Timed patrol finished the sample 7.07–7.36 nm from the centre of its 10 nm area. These are settled positions, not maximum transient errors.
+
 **Step 5 · Echo programming and Echo-J**
 
 Echo profiles accept multiple legs with optional height, speed and orbit duration, plus a selectable approximate radar return. Echo-J uses separate stocks and a weaker directional H-relative jammer. Limits and returns are fictional gameplay assumptions in the two sheets. In tests/echo.test.ts seeds 1–8 all eight two-point routes completed with a 60 s orbit, each rejected an excessive speed and transmitted for 30 s (240 total). The selected bomber return stayed at the sheet ceiling.

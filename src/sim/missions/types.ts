@@ -23,7 +23,9 @@ export interface Waypoint extends LatLon {
 export type MissionKind = 'transit' | 'patrol' | 'search' | 'escort' | 'strike' | 'tanker';
 
 /** What the player (or later the AI) asks for. Plain data; the planner and the runner work the rest out. */
+export interface Escort {mode:'close'|'sweep'|'high'|'patrol';distance:number;angle:number;seconds?:number;above?:number}
 export interface MissionSpec {
+  escort?:Escort;
   task?:StrikeTask;
   kind: MissionKind;
   name?: string;

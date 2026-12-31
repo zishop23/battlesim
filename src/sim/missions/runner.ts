@@ -169,6 +169,10 @@ export class Missions {
 
   /** Sends up any that are still at a base; true once none are. */
   private airborne(m: Mission): boolean {
+    if(m.spec.kind==='escort'&&m.spec.escort&&this.ctx.unit(m.spec.escortId!)?.status==='landed'){
+      if(m.spec.finish&&this.ctx.time>=resolveTime(m.spec.finish,this.hHour[m.side]??null)!)m.status='cancelled'
+      return false
+    }
     let up = true;
     for (const { unit } of this.present(m)) if (unit.status === 'landed') { up = false; if (unit.aboard?.state === 'ready') this.ctx.order(m, unit.id, { type: 'launch' }); }
     return up;
@@ -212,7 +216,8 @@ export class Missions {
       if (unit.id === centre || member.state === 'returning') continue;
       const [angle, ring] = PLACES[n++ % PLACES.length]!;
       if (member.state !== 'on') continue;
-      this.ctx.order(m, unit.id, { type: 'station', leadId: centre, angle, distance: ring * SPACING[unit.domain] });
+      const e=this.escorting(m)?m.spec.escort:undefined
+      this.ctx.order(m, unit.id, { type:'station',leadId:centre,angle:e?.angle??angle,distance:e?.distance??ring*SPACING[unit.domain] });
     }
   }
 

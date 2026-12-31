@@ -170,7 +170,7 @@ export class World {
       const perf = this.performance(u);
       if (u.nav.kind === 'station') {
         const lead = this.unit(u.nav.leadId);
-        if (lead?.status === 'active') keepStation(u, lead, perf); else u.nav = u.domain === 'air' ? { kind: 'hold' } : { kind: 'none' };
+        if (lead?.status === 'active') keepStation(u, lead, perf,this.missions.of(u.id)?.mission.spec.escort); else u.nav = u.domain === 'air' ? { kind: 'hold' } : { kind: 'none' };
       }
       approach(u, perf, bases);
       joinTanker(u, perf, this.refuels);

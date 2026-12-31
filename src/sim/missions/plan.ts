@@ -224,7 +224,13 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
     if (why && !problems.some((x) => x.text.startsWith(`${u.name}: `))) add('error', `${u.name}: ${why}.`);
   }
   const guarded = spec.kind === 'escort' ? ctx.unit(spec.escortId ?? '') : undefined;
-  if (spec.kind === 'escort' && (!guarded || guarded.side !== ctx.side || guarded.status !== 'active' || spec.unitIds.includes(guarded.id))) add('error', 'Pick a unit to escort that is not one of the escorts.');
+  if (spec.kind === 'escort' && (!guarded || guarded.side !== ctx.side || (guarded.status !== 'active' && !(spec.escort && guarded.status==='landed')) || spec.unitIds.includes(guarded.id))) add('error', 'Pick a unit to escort that is not one of the escorts.');
+  if(spec.escort){
+    const e=spec.escort
+    if(units[0]?.domain!=='air'||(e.mode!=='patrol'&&guarded?.domain!=='air'))add('error','Choose a protected aircraft.')
+    if(![e.angle,e.distance,e.seconds??0,e.above??0].every(Number.isFinite)||e.distance<=0||(e.seconds??0)<0||(e.above??0)<0)add('error','Invalid escort spacing.')
+    if(e.mode==='patrol'&&(!spec.finish||!spec.onStation||resolveTime(spec.finish,ctx.hHour)!<=resolveTime(spec.onStation,ctx.hHour)!))add('error','Choose patrol arrival and a later end.')
+  }
   if (guarded?.domain === 'air' && units[0]!.domain !== 'air') add('error', 'Ships cannot escort aircraft.');
   if (problems.some((p) => p.level === 'error')) return empty();
 

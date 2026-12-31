@@ -3,7 +3,7 @@ import { offset, parseTime, showTime } from './times';
 import { formatPosition } from './format';
 import { signatures, layout, profiles, roles } from '../sim/strikes';
 import { weapons } from '../sim/combat';
-import { FOOT } from '../sim/measure';
+import { FOOT, NM } from '../sim/measure';
 import { bearing, destination, type LatLon } from '../sim/geo';
 import type { World } from '../sim/world';
 import type { MissionSpec, Role, TimeSpec, Waypoint } from '../sim/missions/types';
@@ -210,6 +210,92 @@ export function packageEditor(w: World, side: string, base: MissionSpec, done: (
           (x) => (s.weapons = x),
         ),
       );
+      if (role === 'escort' && u.domain === 'air') {
+        const modes = ['route', 'close', 'sweep', 'high', 'patrol'] as const;
+        row(
+          card,
+          'Mode',
+          pick(
+            'Escort mode',
+            modes.map((k) => [
+              k,
+              {
+                route: 'Independent route',
+                close: 'Close escort',
+                sweep: 'Forward sweep',
+                high: 'High cover',
+                patrol: 'Area patrol',
+              }[k],
+            ]),
+            s.escort?.mode ?? 'route',
+            (mode) => {
+              delete s.station;
+              delete s.onStation;
+              delete s.finish;
+              delete s.escort;
+              if (mode === 'route') return;
+              s.escort = { mode, distance: { close: 2, sweep: 10, high: 4, patrol: 12 }[mode] * NM, angle: 135 };
+              s.finish = { h: 1800 };
+              s.escortId ??= specs.find(
+                (x) => x !== s && x.task?.role === 'striker' && w.unit(x.unitIds[0]!)?.domain === 'air',
+              )?.unitIds[0];
+              if (mode === 'patrol') {
+                s.station = { ...(s.route.at(-1) ?? u.pos) };
+                s.onStation = { h: 0 };
+              }
+            },
+          ),
+        );
+        const e = s.escort;
+        if (e) {
+          if (e.mode === 'patrol' && s.station) {
+            coords(s.station, card);
+            row(
+              card,
+              'Patrol from',
+              clock('Patrol from', s.onStation, (t) => (s.onStation = t)),
+            );
+          } else {
+            const options = units.filter((x) => x.domain === 'air' && x !== u);
+            row(
+              card,
+              'Protect',
+              pick<string>(
+                'Protect',
+                [['', 'Select aircraft'], ...options.map((x) => [x.id, x.name] as [string, string])],
+                s.escortId ?? '',
+                (id) => (s.escortId = id),
+              ),
+            );
+          }
+          row(
+            card,
+            e.mode === 'patrol' ? 'Radius nm' : 'Distance nm',
+            number('Escort distance', e.distance / NM, (x) => (e.distance = x * NM)),
+            'Until',
+            clock('Escort end', s.finish, (t) => (s.finish = t)),
+          );
+          if (e.mode === 'close')
+            row(
+              card,
+              'Bearing off nose °',
+              number('Bearing', e.angle, (x) => (e.angle = x)),
+            );
+          if (e.mode === 'high')
+            row(
+              card,
+              'Above · ft',
+              number('Above', Math.round((e.above ?? 1500) / FOOT), (x) => (e.above = x * FOOT)),
+            );
+          if (e.mode === 'sweep')
+            row(
+              card,
+              'Lead seconds · 0 uses distance',
+              number('Lead seconds', e.seconds ?? 0, (x) => (e.seconds = x)),
+            );
+          continue;
+        }
+      }
       const jam = s.task!.jam;
       if (jam) {
         row(

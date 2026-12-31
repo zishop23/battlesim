@@ -179,7 +179,7 @@ export class Strikes {
         warn('Set an Echo release for the decoy carrier.');
       if (role === 'striker' && !spec.route.some((p) => p.release)) warn('No releases scheduled.', 'bad');
       if (world.missions.of(u.id)) warn('Already assigned. Cancel its mission first.');
-      if ((role === 'tanker') !== (spec.kind === 'tanker') || !['transit', 'tanker'].includes(spec.kind))
+      if ((role === 'tanker') !== (spec.kind === 'tanker') || !['transit', 'tanker'].includes(spec.kind) && !(role==='escort'&&spec.escort&&['escort','patrol'].includes(spec.kind)))
         warn('Invalid route for role.');
       if (
         spec.route.some((p) => !finite(p) || (p.altitude !== undefined && p.altitude < 0)) ||
@@ -203,6 +203,7 @@ export class Strikes {
       const add = (time: number, what: string, pos: LatLon, fuel?: number) =>
         events.push({ unit: u.name, time, what, pos: clean(pos), fuel });
       add(plan.start, role + ' · start', u.pos);
+      if(spec.escort&&plan.end!==null)add(plan.end,spec.escort.mode+' escort ends',spec.station??world.unit(spec.escortId??'')?.pos??u.pos)
       const jam = spec.task?.jam;
       if (role === 'jammer' && !jam) warn('Set jamming start and stop times.');
       if (jam) {
@@ -375,7 +376,12 @@ export class Strikes {
     };
   }
   private sorted(specs: MissionSpec[]) {
-    return [...specs].sort((a, b) => Number(b.kind === 'tanker') - Number(a.kind === 'tanker'));
+    return specs.map((s):MissionSpec=>{
+    if(!s.escort)return s
+    if(s.escort.mode!=='patrol')return {...s,kind:'escort',route:[]}
+    const center=s.station
+    return {...s,kind:'patrol',route:[],area:center?[45,135,225,315].map(a=>destination(center,a,s.escort!.distance)):[]}
+    }).sort((a, b) => Number(b.kind === 'tanker') - Number(a.kind === 'tanker'));
   }
   start(side: string, hour: number, specs: MissionSpec[]): OrderResult {
     const error = this.check(side, hour, specs).problems.find((p) => p.level === 'error');
