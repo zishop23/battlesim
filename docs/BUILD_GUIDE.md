@@ -52,7 +52,11 @@ Checks:
 - Standing orders per unit: weapons hold / tight / free, emission control, self-defence.
 - Alerts with triage and automatic slowing of time compression.
 
+- **Timed routes (groundwork for strike planning):** any waypoint can carry a required arrival time; the unit sets its speed to meet it, or the plan flags that it cannot (too fast for its performance, not enough fuel). Times can be set against an H-hour.
+
 ## Step 4: weapons, loadouts and damage
+
+- **Strike planning:** release points on routes (weapon or decoy, quantity, time or place), weapon flight times included, so ship-launched missiles, bombers, jammers, decoys and escorts can be timed to arrive in a chosen order. A strike timeline view checks fuel, reach, tanker meetings and airspace conflicts before launch; during the strike units report deviations, and the player can retime or abort.
 
 - The specific types the weapons need, each with its own data sheet: for example a Ford- and a Nimitz-class carrier, F-35C, F/A-18E/F and EA-18G Growler, and Virginia- and Los Angeles-class submarines on the allied side, with their Chinese counterparts.
 
