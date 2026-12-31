@@ -1,0 +1,68 @@
+# BATTLESIM: project notes
+
+A 2D theatre-level military simulation. The player commands one side's naval, air and (later) land forces against an AI commander, in historical or modern conflicts anywhere on Earth. Every domain runs on physics as detailed as SUBSIM's (the owner's submarine game, repo `zishop23/submarine`): what a unit can see, reach and hit comes from sound, radar, terrain, weather and fuel, not from dice.
+
+The full feature and physics breakdown is the owner's doc "Theatre milsim: feature and physics breakdown" (claude.ai/artifact/GBu3UgpSrD11JrCbNh7EdC). These notes hold the decisions; the doc holds the detail.
+
+Read this file first. Work on one milestone item per session, test it, commit when it works.
+
+## Design rules (from the owner)
+
+- As realistic and physically detailed as possible. No arcade / standard / realistic presets.
+- 2D, control-room and staff-map style displays. Real commanders see reports and plots, not the battlefield.
+- The player can command an entire battle alone. This works because:
+  - Missions are planned ahead (route, area, timing, conditions such as "return below 30% fuel" or "retreat if damaged") and then run without live management.
+  - Two levels: commander level (missions and reports) by default; the player can take direct command of any one unit at a key moment, SUBSIM-style, while everything else keeps following orders.
+- Player units never act on their own initiative. A carrier group, air wing, submarine or army unit moves or attacks only when the player orders it. They do follow standing orders the player sets: self-defence (shooting down an incoming missile, evading a torpedo), weapons hold / tight / free, return fire.
+- The game alerts the player when a unit finishes its orders, is idle, or comes under threat, and slows time compression automatically for it.
+- The enemy AI does act on its own initiative, by its doctrine.
+- The AI never cheats. Every AI commander and unit acts only on what its own sensors and reports give it, with their delays and errors, the same rules as the player.
+- Weapons are finite: loadout choice, weapon-to-target choice, salvo size, depletion, resupply and attrition are central, above all for air and sea.
+- Every platform, weapon and sensor type has its own data sheet. Modern figures come from public sources and are estimates: store a likely value plus a range and a source.
+
+## Decided so far
+
+- **First setting:** a Taiwan conflict, China against the United States and its allies. The player commands the allied navies, air wings and submarines (one at a time when taking direct command; all through planned missions).
+- **First version:** sea and air only. Land forces come later, starting with coastal targets, airfields and missile sites as fixed objects.
+- **Map: three rings.**
+  1. Core theatre, full detail: about 15-35°N, 112-135°E (Taiwan Strait, China's coast from Shanghai to Hong Kong, the Ryukyus and Okinawa, Luzon Strait, northern Luzon, southern Kyushu, western Philippine Sea). Fine sea floor and coastline near the strait and islands, coarser in open ocean.
+  2. Wider ocean, coarser detail: out to about 150°E and 10°N (Guam, mainland Japan, the transit routes).
+  3. Off-map bases: Hawaii, the US West Coast, Australia, Diego Garcia. Forces from there arrive at the map edge after realistic transit times; bombers flying from them get realistic flight times.
+- **Real globe geometry** from the start: great-circle distances and bearings, real horizons. No flat map (SUBSIM's flat map is fine over 100 nm, not over 1,500).
+- **Time compression** up to about one hour per second, slowing automatically when something needs the player. A carrier group from Guam takes about three days to reach Taiwan at 20 kts.
+- **No saves in the first version.** A scenario must be played in one sitting. Add saves before scenarios get long.
+- Simulation randomness must still be seeded (never `Math.random()` or the clock in simulation code), so a run can be repeated exactly for testing and saves can be added later.
+
+## Build order (first version)
+
+1. Globe map of the core theatre (coastlines, sea floor), time and time compression, one ship and one aircraft moving on the player's orders.
+2. The shared detection rule (signal at source, loss along the path, background noise, sensor quality) for radar, radar intercept (ESM) and sonar; tracks with error areas instead of truth.
+3. Missions and standing orders; alerts.
+4. Weapons, loadouts, magazines and damage for ships, aircraft and submarines.
+5. The enemy AI commander (theatre, group and unit layers).
+6. Data sheets for the first 10-20 platform types per side.
+7. Supply: fuel, weapons, replenishment at sea, airfield stocks.
+8. Taking direct command of one unit (SUBSIM-style controls for a submarine first).
+
+Build the shared core (time, map, units, detection, communications) before the domains, so each domain is an addition, not a rewrite.
+
+## Suggested technology (confirm in the first build session)
+
+- TypeScript, built with Vite, running in the browser on a 2D canvas. Hosted on GitHub Pages from this repo (public).
+- The simulation core kept separate from drawing, so it can run headless in Node for tests.
+- Platform data as one file per type (JSON), with value, range and source for each figure.
+- Map data (elevation, sea floor, coastlines) from public datasets, preprocessed into small tiles in the repo. Check each dataset's licence and note it here. Downloads happen on the owner's computer.
+
+## Testing rule
+
+Every simulation change gets a headless test that runs many seeded fights and reports numbers (detection ranges, hit rates, losses, times), compared before and after. Record the numbers here when an item is done, as SUBSIM's notes do.
+
+## Done
+
+Nothing yet.
+
+## Open questions
+
+- Allied forces to include beyond the US (Japan, Australia, others) and their basing.
+- Which era the Taiwan scenario is set in (present day, or a few years ahead).
+- Starting conditions: warning time, where forces are at the start, political limits (e.g. strikes on the mainland allowed or not).
