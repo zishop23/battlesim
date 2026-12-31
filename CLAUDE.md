@@ -8,6 +8,18 @@ The whole goal is in `docs/PLAN.md` (copied from that doc). What each build step
 
 Read this file first, then the build guide's section for the step. Work on one build step per session, test it, commit when it works.
 
+## SUBSIM is the reference
+
+SUBSIM (public repo `zishop23/submarine`, playable at https://zishop23.github.io/submarine/) is the owner's finished submarine game and the standard this project is held to. Clone it read-only when a step touches sea, sensors, controls or displays (`git clone --depth 1 https://github.com/zishop23/submarine`), read its `CLAUDE.md` first (it has a code map), then only the parts of `index.html` needed. Take from it:
+
+- **Look and feel of command:** control-room panels, the tactical plot, contact list, event log, helm controls, right-click steering, gentle trackpad zoom (`wheelK`), the mission review (truth against your picture).
+- **The acoustic model:** sound by pitch, the layer, convergence zones, transmission loss by frequency and angle (`World.tl`, `crossLoss`), noise by speed and cavitation, echo strength by aspect (`echoTS`).
+- **Tracking:** bearings-only target motion analysis, Doppler, cross bearings, solution quality, error areas (the enemy datum ellipse).
+- **How the enemy searches:** bearing-only reports, crossing bearings, reaction delays, helicopters dipping on both sides of the layer, sonobuoys.
+- **Weapons:** wire-guided torpedoes, seekers, decoys, finite loads.
+
+Port the physics into the shared core in TypeScript; don't copy the single-file structure.
+
 ## Design rules (from the owner)
 
 - As realistic and physically detailed as possible. No arcade / standard / realistic presets.
@@ -21,6 +33,7 @@ Read this file first, then the build guide's section for the step. Work on one b
 - The AI never cheats. Every AI commander and unit acts only on what its own sensors and reports give it, with their delays and errors, the same rules as the player.
 - **Every type has its own top-down silhouette**, drawn to match the real thing's outline, so types are told apart at a glance: an F-35's diamond wing and twin canted tails vs an F/A-18's trapezoid wing and leading-edge extensions vs a Growler's wingtip pods; a Ford's island set further aft vs a Nimitz's; a destroyer vs a frigate vs a carrier; a submarine's sail and hull shape by class. Silhouettes are simple vector outlines stored with each type's data sheet (drawn in-house from public reference views), pointing along the unit's heading and coloured by side. Zoomed out they keep a readable fixed size; zoomed in far enough, ships and submarines are drawn to true scale. A toggle can switch to standard military map symbols.
 - **Right-click steering is standard for every unit that moves** (ships, submarines, aircraft, later ground units), as in SUBSIM: with a unit selected, right-click on the map turns it toward that point at once. On a Mac trackpad, Control+click and Option+click do the same (two-finger click counts as a right-click). It stays a quick, always-available control alongside planned routes and missions, and it is recorded as an ordinary order.
+- **Surface ships get the same sensor detail as submarines:** hull-mounted sonar, towed arrays, variable-depth sonar, their helicopters' dipping sonar and sonobuoys, radar and radar intercept, each with SUBSIM-level physics (the layer, noise by speed, aspect, pitch). The player commanding a destroyer or frigate tracks submarines with these just as SUBSIM's enemy ships do, and its own noise by speed matters.
 - Weapons are finite: loadout choice, weapon-to-target choice, salvo size, depletion, resupply and attrition are central, above all for air and sea.
 - Every platform, weapon and sensor type has its own data sheet. Modern figures come from public sources and are estimates: store a likely value plus a range and a source.
 
