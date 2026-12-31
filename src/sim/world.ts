@@ -1,5 +1,6 @@
 import { Strikes } from './strikes';
-import { Combat } from './combat';
+import { Commander, type Doctrine } from './commander';
+import { Combat, weapons } from './combat';
 import { type BaseContext, approach, cannotLand, runBases, takeOff } from './bases';
 import { type DataSheet, Performance } from './datasheet';
 import { CALM, Environment, type Weather } from './environment';
@@ -41,6 +42,7 @@ export interface ScenarioUnit {
 export interface Scenario { id: string; name: string; start: string; playerSide: Side; weather?: Weather; units: ScenarioUnit[] }
 
 export interface WorldOptions {
+  commander?:Doctrine;
   seed: number; scenario: Scenario; sheets: DataSheet[]; terrain: Terrain;
   /** Use every figure's likely value instead of drawing within its range. For tests against the data sheet. */
   likelyValues?: boolean;
@@ -66,7 +68,8 @@ export class World {
   private sensing: Sensing;
   private perf = new Map<string, Performance>();
 
-  constructor({ seed, scenario, sheets, terrain, likelyValues }: WorldOptions) {
+  readonly commander?: Commander;
+  constructor({ commander, seed, scenario, sheets, terrain, likelyValues }: WorldOptions) {
     this.seed = seed;
     this.terrain = terrain;
     this.startMs = Date.parse(scenario.start);
@@ -104,6 +107,15 @@ export class World {
     }
     const world = this;
     this.combat = new Combat(this, this.emit);
+    if (commander) {
+      this.commander = new Commander(commander);
+      const base = this.unit(commander.base);
+      for (const u of this.units) if (base && base.side === commander.side && u.side === commander.side && u.domain === 'air') {
+        u.homeId = base.id;
+        const kit = commander.loads[u.id];
+        if (kit && !this.combat.load(u, kit, base).ok) throw new Error('Invalid initial load for ' + u.id);
+      }
+    }
     this.sensing = new Sensing(seed, sheets, {
       signals:()=>this.strikes.signals(), interference:(u)=>this.strikes.interference(u),
       units: this.units, env: this.env, get time() { return world.time; }, performance: (u) => this.performance(u),
@@ -181,6 +193,15 @@ export class World {
     this.env.time = this.time;
     this.combat.step();
     this.sensing.step();
+    if (this.commander && this.time >= this.commander.next) {
+      const side = this.commander.doctrine.side;
+      this.commander.step({
+        time: this.time, own: this.units.filter(u => u.side === side), contacts: this.contacts(side),
+        issue: (u, order) => this.issue({side, unitId:u.id, order}, false).ok,
+        eligible: (u, id, c) => !this.combat.check(u, weapons.get(id)!, c),
+        low: u => u.fuel < this.performance(u).get('fuelCapacity') * 0.3,
+      });
+    }
   }
 
   private get refuels(): RefuelContext {
@@ -193,24 +214,25 @@ export class World {
 
   run(seconds: number): void { for (let i = 0; i < seconds / World.STEP; i++) this.step(); }
 
-  issue(cmd: Command): OrderResult {
+  /** Derived decisions are recomputed on replay. */
+  issue(cmd: Command, log = true): OrderResult {
     if ('plan' in cmd) {
       if(cmd.plan.type==='mission'&&(cmd.plan.spec.task||cmd.plan.spec.route.some(p=>p.release)))return {ok:false,reason:'Use the strike package planner to schedule releases.'};
       const result = cmd.plan.type==='package'?this.strikes.start(cmd.side,cmd.plan.hour,cmd.plan.specs):this.missions.issue(cmd.side, cmd.plan);
-      if (result.ok) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
+      if (result.ok && log) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
       return result;
     }
     const u = this.unit(cmd.unitId);
     const result = this.carryOut(u, cmd);
     if (result.ok) this.missions.overridden(u!, cmd.order);
-    if (result.ok) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
+    if (result.ok) { if (log) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick }); }
     else if (u && u.side === cmd.side) this.emit('orderRefused', u, `${u.name}: ${result.reason}`);
     return result;
   }
 
   /** The complete changing state as plain data: equal snapshots mean identical runs. */
   snapshot(): string {
-    return JSON.stringify({ tick: this.tick, seed: this.seed, strikes:this.strikes.state, combat:this.combat.state, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
+    return JSON.stringify({ commander:this.commander, tick: this.tick, seed: this.seed, strikes:this.strikes.state, combat:this.combat.state, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
   }
 
   emit = (kind: EventKind, u: Unit, text: string, level: Level = EVENT_LEVEL[kind]): void => {

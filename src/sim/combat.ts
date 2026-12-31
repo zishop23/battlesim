@@ -217,12 +217,12 @@ export class Combat {
       a.drag += Math.max(0, n - (inside?.[id] ?? 0)) * val(w, 'drag');
     }
   }
-  private load(u: Unit, id: string): OrderResult {
+  load(u: Unit, id: string, initial?:Unit): OrderResult {
     const kit = this.fit(u).loadouts?.find((l) => l.id === id),
-      base = this.world.unit(u.aboard?.baseId ?? ''),
+      base = initial ?? this.world.unit(u.aboard?.baseId ?? ''),
       a = u.arms!,
       rack = a.bays.find((b) => b.id === 'pylons');
-    if (!base || base.status !== 'active' || u.aboard?.state !== 'ready' || !kit || !rack)
+    if (!base || base.status !== 'active' || base.side!==u.side || (!initial && u.aboard?.state !== 'ready') || !kit || !rack)
       return { ok: false, reason: 'Wait until ready at base' };
     const stock = { ...base.arms!.stock };
     for (const [k, n] of Object.entries(rack.load)) stock[k] = (stock[k] ?? 0) + n;

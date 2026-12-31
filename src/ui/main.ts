@@ -1,4 +1,5 @@
 import './style.css';
+import { firstWatch } from '../sim/commander';
 import scenarioJson from '../../data/scenarios/first-watch.json';
 import { TimeControl } from '../sim/clock';
 import { checkSheet } from '../sim/datasheet';
@@ -27,7 +28,7 @@ async function start(): Promise<void> {
   const scenario = scenarioJson as unknown as Scenario, side = scenario.playerSide;
   const sheets = Object.values(import.meta.glob('../../data/units/*.json', { eager: true, import: 'default' })).map(checkSheet);
   const { terrain, base } = await loadMap(`${import.meta.env.BASE_URL}map/`, (m) => new GridTerrain(m.grids));
-  const world = new World({ seed: Number(params.get('seed')) || 1, scenario, sheets, terrain });
+  const world = new World({ commander: firstWatch, seed: Number(params.get('seed')) || 1, scenario, sheets, terrain });
   const time = new TimeControl(world, side);
 
   const mapBox = $('map'), baseCanvas = $<HTMLCanvasElement>('base'), topCanvas = $<HTMLCanvasElement>('overlay');

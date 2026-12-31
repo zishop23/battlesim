@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5 · First Watch commander**
+
+First Watch enables the PRC commander in the browser. Headless scenarios opt in with commander: firstWatch. Every 20 s it ranks delivered plots, allocates air, fleet and submarine responders and uses World.issue. Ships and submarines fight from their patrols. The fighter investigates, searches a missing plot for up to 180 s from last observation, then resumes patrol. The watch aircraft continues its orbit. Longtian supplies the initial six PL-15 and two PL-10. Doctrine and thresholds are fictional. No direct access to opposing units, plans, releases or jammers. In tests/commander.test.ts all five pairs with changed hidden positions gave identical initial decisions and both runs searched then resumed. Across five injected report sequences it ignored five confident decoy labels and five neutrals, investigated five uncertain hostile decoys under hold without firing and accepted five shots after tight. First Watch seeds 1–3 at 600 s gave 12, 8 and 12 accepted fire orders (not hits), four PRC plots each and three identical replay pairs. Chromium checked package stock rejection, start, H-hour edit and abort.
+
 **Step 5 · Escort modes**
 
 In the package editor choose close escort, forward sweep by seconds or distance, high cover, timed area patrol or the existing independent route. Station modes follow the selected aircraft through changes and wait for it to launch. Area patrol follows the existing patrol planner. These are movement orders and do not grant new fire permissions. In tests/escort5.test.ts across eight seeds per mode after slowing and rerouting a B-52H, final F/A-18E station errors were 0.106 nm for close, sweep and high cover. High cover held 1,400 m above. Timed patrol finished the sample 7.07–7.36 nm from the centre of its 10 nm area. These are settled positions, not maximum transient errors.
@@ -350,9 +354,9 @@ Decisions for the owner to overrule:
 
 Known limits: the tanker flies a steady circle, not a racetrack; no weather or damage limits on refuelling; refuelling at the end of an escort, patrol or search track is not offered, only on the way in or on a transit. How fast each aircraft takes fuel and the refuelling speed are estimates; the KC-46A's largest offload (207,672 lb) could not be confirmed. Check them in step 6.
 
-## Next: step 5, the enemy AI commander
+## Next: step 6, data sheets
 
-Do first, in this order (details in `docs/BUILD_GUIDE.md`, step 5): replace the fixed 90-second decoy rule in `show()` (`picture.ts`) with a judgement that can be wrong; give Echo real decoys' features and add Echo-J; add escort modes. Then the enemy AI, which reacts to decoys, jamming and packages only through its own picture.
+See docs/BUILD_GUIDE.md. The step 5 results above supersede earlier notes on fixed decoy labels and preset-only enemy routes.
 
 ## Future: do not build until the owner says so
 
