@@ -23,7 +23,7 @@ const LOOK_EVERY = 10, TARGET_EVERY = 60;
 const NAMES = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike' } as const;
 /** Where wingmen fly and escorts sail: degrees off the leader's bow, and which ring out. */
 const PLACES = [[-120, 1], [120, 1], [-60, 1], [60, 1], [180, 1], [0, 1], [-120, 2], [120, 2], [-60, 2], [60, 2]] as const;
-const SPACING = { surface: 2.5 * NM, air: 1 * NM } as const;
+const SPACING = { surface: 2.5 * NM, subsurface: 3 * NM, air: 1 * NM } as const;
 
 /**
  * Carries missions out by giving ordinary orders, through the same door as the player's. It holds

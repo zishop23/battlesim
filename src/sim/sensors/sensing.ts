@@ -3,6 +3,7 @@ import type { Environment } from '../environment';
 import type { EventKind } from '../events';
 import { type LatLon, bearing, destination, distance, turnBetween, wrap360 } from '../geo';
 import { KNOT, NM, clamp } from '../measure';
+import { atPeriscopeDepth, submarineNoise } from '../movement/subsurface';
 import { type Identity, type Method, Picture, type Report } from '../picture';
 import { Rng } from '../rng';
 import { type Side, type Unit, radiates } from '../unit';
@@ -93,8 +94,9 @@ export class Sensing {
       if (u.status !== 'active' || !u.sensors) return;
       this.handleArray(u);
       if (u.side === NEUTRAL) return;
-      const perf = this.ctx.performance(u);
+      const perf = this.ctx.performance(u), deep = u.domain === 'subsurface' && !atPeriscopeDepth(u, perf);
       for (const s of perf.sensors) {
+        if (deep && s.sheet.kind !== 'sonar') continue; // masts are down
         const every = Math.round(s.figures.get('lookTime'));
         if ((time + i) % every === 0) this[LOOK[s.sheet.kind]](u, s);
         if (s.sheet.kind === 'sonar' && u.sensors.pinging && s.figures.has('pingLevel') && (time + i) % PING_EVERY === 0) this.ping(u, s);
@@ -159,13 +161,13 @@ export class Sensing {
     if (!radiates(u, s.sheet)) return;
     const f = s.figures, env = this.ctx.env, h1 = u.altitude + f.get('height'), reach = f.get('maxRange'), half = f.get('fieldOfView');
     for (const v of this.targets(u.side)) {
-      if (v.altitude < 0 || !within(u.pos, v.pos, reach)) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
+      if ((v.altitude < 0 && !v.snorkelling) || !within(u.pos, v.pos, reach)) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
       const range = Math.max(200, distance(u.pos, v.pos)), brg = bearing(u.pos, v.pos);
       if (range > reach || Math.abs(turnBetween(u.course, brg)) > half) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
       const p = this.ctx.performance(v), h2 = heightOf(v, p), back = bearing(v.pos, u.pos), aspect = Math.abs(turnBetween(v.course, back));
       const budget = radarBudget(env, {
         hz: f.get('frequency'), referenceRange: f.get('referenceRange'), beam: f.get('beamwidth'), cell: f.get('rangeCell'), clutterRejection: f.get('clutterRejection'),
-      }, u.pos, h1, v.pos, h2, range, p.signatures.at('radarCrossSection', aspect), v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
+      }, u.pos, h1, v.pos, h2, range, v.domain === 'subsurface' ? p.signatures.get('mastEcho') : p.signatures.at('radarCrossSection', aspect), v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
       const clear = excess(budget);
       let seen = clear < HOPELESS ? -1 : look(clear, 4, this.rng(u));
       if (seen > 0 && hillsBetween(env, u.pos, h1, v.pos, h2, range)) seen = -1;
@@ -175,7 +177,7 @@ export class Sensing {
       this.send(u, v, h, {
         method: 'radar', from: u.pos, bearing: wrap360(brg + sigma * r.gauss()), sigma, range: Math.max(100, range + rangeError * r.gauss()), rangeError, guess: false,
         ...(v.domain === 'air' && s.sheet.measuresHeight ? { altitude: Math.max(0, v.altitude + range * 0.004 * r.gauss()) } : {}),
-        identity: { level: 1, domain: v.domain },
+        identity: { level: 1, domain: v.domain === 'air' ? 'air' : 'surface' }, // a mast is only something small on the water
       });
     }
   }
@@ -241,7 +243,7 @@ export class Sensing {
     if (s.sheet.mount === 'towed') {
       if (u.sensors!.array !== 'out') return null;
       const pos = destination(u.pos, u.course + 180, ARRAY_ASTERN), layer = env.layer(pos);
-      at = { pos, depth: Math.max(10, Math.min(layer ? layer + 60 : 80, env.waterDepth(pos) - 15, f.get('depth'))) };
+      at = { pos, depth: u.domain === 'subsurface' ? Math.max(-u.altitude, Math.min(-u.altitude + 25, env.waterDepth(pos) - 8)) : Math.max(10, Math.min(layer ? layer + 60 : 80, env.waterDepth(pos) - 15, f.get('depth'))) };
       if (knots > 12) self += 2.5 * (knots - 12); // water rushing over the cable
     } else at = { pos: u.pos, depth: Math.max(f.get('depth'), -u.altitude) };
     return { at, ear: { gain: f.get('gain'), hz: f.get('listenFrequency'), noise: dbSum(ambientNoise(env, at), self), tonePenalty: s.sheet.mount === 'towed' ? 0 : 6 } };
@@ -254,7 +256,7 @@ export class Sensing {
 
   private listen(u: Unit, s: FittedSensor): void {
     const near = this.targets(u.side).filter((v) => {
-      if (v.domain !== 'surface') return false;
+      if (v.domain === 'air') return false;
       if (within(u.pos, v.pos, SOUND_REACH)) return true;
       this.judge(u, s.sheet.id, v, -1, 3, 'passive sonar');
       return false;
@@ -264,7 +266,7 @@ export class Sensing {
     const beam = f.get('beamwidth'), rng = this.rng(u);
     const budgets = (v: Unit) => {
       const p = this.ctx.performance(v).signatures;
-      return passiveBudgets(env, soundOf(v), p.at('noise', v.speed), p.get('toneStrength'), e.at, e.ear);
+      return passiveBudgets(env, soundOf(v), v.domain === 'subsurface' ? submarineNoise(v, this.ctx.performance(v)) : p.at('noise', v.speed), p.get('toneStrength'), e.at, e.ear);
     };
     for (const v of near) {
       const brg = bearing(e.at.pos, v.pos);
@@ -274,7 +276,7 @@ export class Sensing {
         // A louder ship close to the same bearing drowns it out, and draws the bearing toward itself.
         let noise = b.broadband.noise, loudest = b.broadband.signal - b.broadband.loss - 3;
         for (const o of this.ctx.units) {
-          if (o === u || o === v || o.domain !== 'surface' || o.status !== 'active' || !within(e.at.pos, o.pos, SOUND_REACH)) continue;
+          if (o === u || o === v || o.domain === 'air' || o.status !== 'active' || !within(e.at.pos, o.pos, SOUND_REACH)) continue;
           const off = turnBetween(brg, bearing(e.at.pos, o.pos));
           if (Math.abs(off) >= beam) continue;
           const other = budgets(o).broadband, heard = other.signal - other.loss;
@@ -293,8 +295,11 @@ export class Sensing {
       if (this.ctx.time - h.reported < REPORT_EVERY) continue;
       const sigma = f.get('bearingError') * (1 + Math.max(0, 8 - seen) / 4), sheet = this.ctx.performance(v).sheet;
       const identity: Identity = { level: h.clue > 60 ? 1 : 0, domain: 'surface' };
-      if (h.clue > 750) Object.assign(identity, { level: 3, category: sheet.category, country: sheet.country, typeId: sheet.id });
-      else if (h.clue > 260) Object.assign(identity, { level: 2, category: h.mistaken ? (sheet.category === 'warship' ? 'merchant ship' : 'warship') : sheet.category });
+      if (h.clue > 750) Object.assign(identity, { level: 3, domain: v.domain, category: sheet.category, country: sheet.country, typeId: sheet.id });
+      else if (h.clue > 260) {
+        const category = !h.mistaken ? sheet.category : sheet.category === 'warship' ? 'merchant ship' : 'warship';
+        Object.assign(identity, { level: 2, category, domain: category === 'submarine' ? 'subsurface' : 'surface' });
+      }
       this.sendBearing(u, v, h, 'passive sonar', e.at.pos, distance(e.at.pos, v.pos), brg + pull, sigma, identity, h.axis === null ? undefined : 2 * u.course - brg);
     }
   }
@@ -304,7 +309,7 @@ export class Sensing {
     if (!e) return;
     const level = f.get('pingLevel'), hz = f.get('pingFrequency');
     for (const v of this.targets(u.side)) {
-      if (v.domain !== 'surface' || !within(e.at.pos, v.pos, SOUND_REACH)) continue;
+      if (v.domain === 'air' || !within(e.at.pos, v.pos, SOUND_REACH)) continue;
       const brg = bearing(e.at.pos, v.pos), range = distance(e.at.pos, v.pos), at = soundOf(v);
       if (range < ECHO_REACH && !this.deaf(u, s, brg)) {
         const aspect = Math.abs(turnBetween(v.course, bearing(v.pos, e.at.pos)));
@@ -339,7 +344,7 @@ export class Sensing {
       if (!h) return;
       const brg = bearing(e.at.pos, pinger.pos);
       if (this.ctx.time - before > 600) this.ctx.emit('pingHeard', v.side, v.id, `${v.name} hears active sonar, bearing ${String(Math.round(brg) % 360).padStart(3, '0')}°.`);
-      this.sendBearing(v, pinger, h, 'ping heard', e.at.pos, distance(e.at.pos, pinger.pos), brg, 2, { level: 2, domain: 'surface', category: 'warship' });
+      this.sendBearing(v, pinger, h, 'ping heard', e.at.pos, distance(e.at.pos, pinger.pos), brg, 2, { level: 2, domain: pinger.domain, category: this.ctx.performance(pinger).sheet.category });
       return;
     }
   }
@@ -353,7 +358,7 @@ export class Sensing {
 }
 
 const soundOf = (v: Unit): Point3 => ({ pos: v.pos, depth: v.altitude < 0 ? -v.altitude : KEEL_NOISE_DEPTH });
-const heightOf = (v: Unit, p: Performance): number => (v.domain === 'air' ? Math.max(1, v.altitude) : p.get('mastHeight'));
+const heightOf = (v: Unit, p: Performance): number => (v.domain === 'air' ? Math.max(1, v.altitude) : v.domain === 'subsurface' ? 1.5 : p.get('mastHeight'));
 
 /** A quick test that rules out most pairs without trigonometry on the sphere. */
 function within(a: LatLon, b: LatLon, reach: number): boolean {

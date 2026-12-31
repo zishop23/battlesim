@@ -25,7 +25,7 @@ export interface Unit {
   course: number;
   /** Metres per second through the water or air. */
   speed: number;
-  /** Metres above sea level; submarines will use negative values. */
+  /** Metres above sea level; submarines use negative values. */
   altitude: number;
   verticalSpeed: number;
   /** Kilograms aboard, and kilograms per second being burned. */
@@ -35,6 +35,8 @@ export interface Unit {
   nav: NavOrder;
   orderedSpeed: number;
   orderedAltitude: number;
+  /** Conventional submarines: running the diesels through a mast to charge the battery. */
+  snorkelling?: boolean;
   sensors: SensorState;
   standing: StandingOrders;
   /** 0 is undamaged, 1 is destroyed. Nothing causes damage until step 4. */

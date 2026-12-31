@@ -6,6 +6,7 @@ import { FOOT, KNOT, clamp } from './measure';
 import { MOVERS } from './movement';
 import { MIN_ALTITUDE, speedLimits } from './movement/air';
 import { keepStation } from './movement/station';
+import { atPeriscopeDepth, depthOf, divingWater, SNORKEL_SPEED } from './movement/subsurface';
 import { waterNeeded } from './movement/surface';
 import { type Plan, type PlanContext, makePlan } from './missions/plan';
 import { Missions } from './missions/runner';
@@ -18,7 +19,7 @@ import { EMISSIONS, type EmissionState, type Side, type StandingOrders, type Uni
 
 export interface ScenarioUnit {
   id: string; side: Side; name: string; type: string;
-  lat: number; lon: number; course: number; speedKn: number; altitudeFt?: number; fuelFraction: number;
+  lat: number; lon: number; course: number; speedKn: number; altitudeFt?: number; /** Submarines. */ depthM?: number; fuelFraction: number;
   /** A set route, for units nobody commands yet. `loop` sends them round it again. */
   route?: [number, number][]; loop?: boolean;
   /** Emission state at the start. Ships start with only a navigation radar on, aircraft with their radar. */
@@ -68,8 +69,8 @@ export class World {
     for (const u of scenario.units) {
       const perf = this.perf.get(u.type);
       if (!perf) throw new Error(`Scenario unit ${u.id}: no data sheet ${u.type}`);
-      const altitude = (u.altitudeFt ?? 0) * FOOT, speed = u.speedKn * KNOT, air = perf.sheet.domain === 'air';
-      const has = fitted(perf), start = emissionSettings(u.emissions ?? (air ? 'radars' : 'navigation'), perf);
+      const altitude = perf.sheet.domain === 'subsurface' ? -(u.depthM ?? perf.get('periscopeDepth')) : (u.altitudeFt ?? 0) * FOOT, speed = u.speedKn * KNOT, air = perf.sheet.domain === 'air';
+      const has = fitted(perf), start = emissionSettings(u.emissions ?? (air ? 'radars' : perf.sheet.domain === 'subsurface' ? 'silent' : 'navigation'), perf);
       this.units.push({
         id: u.id, side: u.side, name: u.name, typeId: u.type, domain: perf.sheet.domain, status: 'active',
         pos: { lat: u.lat, lon: u.lon }, course: u.course, speed, altitude, verticalSpeed: 0,
@@ -173,14 +174,14 @@ export class World {
   };
 
   private burn(u: Unit, perf: Performance): void {
-    if (u.status !== 'active' || u.fuel <= 0) return;
-    u.fuel = Math.max(0, u.fuel - u.fuelFlow * World.STEP);
+    if (u.status !== 'active' || (u.fuel <= 0 && u.fuelFlow >= 0)) return;
+    u.fuel = Math.min(perf.get('fuelCapacity'), Math.max(0, u.fuel - u.fuelFlow * World.STEP));
     const left = u.fuel / perf.get('fuelCapacity');
     if (u.fuel === 0) {
-      this.emit('fuelOut', u, `${u.name} is out of fuel.`);
+      this.emit('fuelOut', u, `${u.name} ${u.domain === 'subsurface' ? 'has a flat battery and must snorkel' : 'is out of fuel'}.`);
     } else if (!u.fuelLowWarned && left <= perf.get('fuelLowFraction')) {
       u.fuelLowWarned = true;
-      this.emit('fuelLow', u, `${u.name} is low on fuel: ${Math.round(left * 100)}% left.`, this.missions.of(u.id)?.member.state === 'returning' ? 'log' : undefined);
+      this.emit('fuelLow', u, `${u.name} is low on ${u.domain === 'subsurface' ? 'battery' : 'fuel'}: ${Math.round(left * 100)}% left.`, this.missions.of(u.id)?.member.state === 'returning' ? 'log' : undefined);
     }
   }
 
@@ -191,7 +192,7 @@ export class World {
     if (!u) return no('no such unit');
     if (u.side !== side) return no('that unit is not under your command');
     if (u.status !== 'active') return no('the unit is lost');
-    if (u.fuel <= 0) return no('out of fuel, cannot carry out orders');
+    if (u.fuel <= 0 && u.domain !== 'subsurface') return no('out of fuel, cannot carry out orders');
     const bad = numbersIn(order).some((n) => !Number.isFinite(n));
     if (bad) return no('the order has a missing or invalid number');
 
@@ -214,9 +215,9 @@ export class World {
         else u.nav = { kind: 'route', points, next: clamp(Math.floor(order.from ?? 0), 0, points.length - 1), ...(order.loopFrom === undefined ? {} : { loopFrom: clamp(Math.floor(order.loopFrom), 0, points.length - 1) }) };
         const making = this.getUnderway(u, perf);
         say('order', u, `${u.name}: ${adding ? 'route extended by' : 'follow route of'} ${points.length} waypoint${points.length > 1 ? 's' : ''}${making}.`);
-        if (u.domain === 'surface' && !quiet) {
+        if (u.domain !== 'air' && !quiet) {
           const legs = [from, ...points];
-          if (legs.some((p, i) => i > 0 && firstShoal(this.terrain, legs[i - 1]!, p, waterNeeded(perf)))) {
+          if (legs.some((p, i) => i > 0 && firstShoal(this.terrain, legs[i - 1]!, p, u.domain === 'surface' ? waterNeeded(perf) : divingWater(perf)))) {
             say('shoalAhead', u, `${u.name} warns: that route crosses land or shoal water.`);
           }
         }
@@ -233,6 +234,21 @@ export class World {
         if (u.domain !== 'air') return no('only aircraft take an altitude');
         u.orderedAltitude = clamp(order.altitude, MIN_ALTITUDE, perf.get('ceiling'));
         say('order', u, `${u.name}: ${u.orderedAltitude > u.altitude ? 'climb' : 'descend'} to ${Math.round(u.orderedAltitude / FOOT).toLocaleString('en-US')} ft.`);
+        break;
+      case 'depth': {
+        if (u.domain !== 'subsurface') return no('only submarines take a depth');
+        const depth = clamp(order.depth, perf.get('periscopeDepth'), perf.get('testDepth'));
+        u.orderedAltitude = -depth;
+        say('order', u, `${u.name}: ${depth > depthOf(u) ? 'go down' : 'come up'} to ${Math.round(depth)} m.`);
+        break;
+      }
+      case 'snorkel':
+        if (u.domain !== 'subsurface' || perf.get('chargeRate') <= 0) return no('no snorkel fitted');
+        if (order.on && !atPeriscopeDepth(u, perf)) return no(`come up to ${Math.round(perf.get('periscopeDepth'))} m to snorkel`);
+        if (order.on && u.speed > SNORKEL_SPEED + 0.3) return no('slow to 8 kn to snorkel');
+        u.snorkelling = order.on;
+        if (order.on) u.orderedSpeed = Math.min(u.orderedSpeed, SNORKEL_SPEED); // a later order to go faster lowers it again
+        say('order', u, `${u.name}: ${order.on ? 'snorkel and charge the battery' : 'lower the snorkel'}.`);
         break;
       case 'stop':
         if (u.domain === 'air') u.nav = { kind: 'hold' };
@@ -311,9 +327,10 @@ function numbersIn(o: Order): number[] {
     case 'route': return o.points.flatMap(p);
     case 'speed': return [o.speed];
     case 'altitude': return [o.altitude];
+    case 'depth': return [o.depth];
     case 'station': return [o.angle, o.distance];
     case 'emissions': case 'standing':
-    case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
+    case 'snorkel': case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
   }
 }
 

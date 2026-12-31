@@ -1,0 +1,508 @@
+{
+  "id": "virginia-block-iii",
+  "name": "Virginia-class submarine (Block III)",
+  "shortName": "Virginia",
+  "symbol": "SSN",
+  "domain": "subsurface",
+  "role": "Nuclear attack submarine",
+  "notes": "SUBSIM's Virginia is a Block V; the sonar and noise figures are taken as the same.",
+  "country": "US",
+  "category": "submarine",
+  "figures": {
+    "displacement": {
+      "value": 7900,
+      "min": 7800,
+      "max": 8000,
+      "unit": "t",
+      "source": "SeaForces and others: about 7,800-7,900 t dived, seen in search results Dec 2026"
+    },
+    "maxSpeed": {
+      "value": 28,
+      "min": 25,
+      "max": 32,
+      "unit": "kn",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 28 kn; official figures say 25 kn or more, seen in search results Dec 2026"
+    },
+    "quietSpeed": {
+      "value": 10,
+      "min": 9,
+      "max": 11,
+      "unit": "kn",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): above it, flow noise adds 1.3 dB per knot"
+    },
+    "cavitationSpeed": {
+      "value": 12,
+      "min": 11,
+      "max": 13,
+      "unit": "kn",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): at the surface; one knot more for each 30 m of depth"
+    },
+    "cruiseSpeed": {
+      "value": 8,
+      "min": 8,
+      "max": 8,
+      "unit": "kn",
+      "source": "Estimate: usual patrol speed"
+    },
+    "acceleration": {
+      "value": 0.062,
+      "min": 0.049600000000000005,
+      "max": 0.0744,
+      "unit": "m/s2",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+    },
+    "deceleration": {
+      "value": 0.05,
+      "min": 0.04,
+      "max": 0.07,
+      "unit": "m/s2",
+      "source": "Estimate: hull drag"
+    },
+    "turnRadius": {
+      "value": 230,
+      "min": 190,
+      "max": 280,
+      "unit": "m",
+      "source": "Estimate: about four lengths across at ordinary rudder"
+    },
+    "turnSpeedLoss": {
+      "value": 0.3,
+      "min": 0.2,
+      "max": 0.4,
+      "unit": "ratio",
+      "source": "Estimate"
+    },
+    "twistRate": {
+      "value": 0.25,
+      "min": 0.15,
+      "max": 0.35,
+      "unit": "deg/s",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+    },
+    "testDepth": {
+      "value": 244,
+      "min": 240,
+      "max": 300,
+      "unit": "m",
+      "source": "Over 800 ft (240 m), seen in search results Dec 2026"
+    },
+    "periscopeDepth": {
+      "value": 18,
+      "min": 17,
+      "max": 19,
+      "unit": "m",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): masts reach the surface from about 20 m"
+    },
+    "depthRate": {
+      "value": 3.2,
+      "min": 2.6,
+      "max": 3.6,
+      "unit": "m/s",
+      "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 0.3 m/s when stopped, 0.13 more for each knot, up to this"
+    },
+    "chargeRate": {
+      "value": 0,
+      "min": 0,
+      "max": 0,
+      "unit": "",
+      "source": "Nuclear: nothing to charge"
+    },
+    "fuelCapacity": {
+      "value": 100,
+      "min": 100,
+      "max": 100,
+      "unit": "",
+      "source": "Reactor: does not run down in a scenario"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    }
+  },
+  "curves": {
+    "fuelBurn": {
+      "xUnit": "kn",
+      "unit": "",
+      "source": "Reactor: nothing worth counting",
+      "points": [
+        [0, 0, 0, 0],
+        [35, 0, 0, 0]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {
+      "baseNoise": {
+        "value": 120,
+        "min": 117,
+        "max": 123,
+        "unit": "dB",
+        "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): Virginia 120 dB at 5 kn"
+      },
+      "plantNoise": {
+        "value": 3,
+        "min": 3,
+        "max": 3,
+        "unit": "dB",
+        "source": "Reactor pumps at high speed: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      },
+      "toneStrength": {
+        "value": -14,
+        "min": -16,
+        "max": -12,
+        "unit": "dB",
+        "source": "Steady machinery tones against broadband noise: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      },
+      "mastEcho": {
+        "value": -5,
+        "min": -10,
+        "max": 0,
+        "unit": "dBsm",
+        "source": "Estimate: a snorkel mast above the water"
+      }
+    },
+    "curves": {
+      "sonarEcho": {
+        "xUnit": "deg",
+        "unit": "dB",
+        "source": "SUBSIM's echo-by-angle law: strongest side-on, weakest end-on",
+        "points": [
+          [0, 8.0, 5.0, 11.0],
+          [15, 9.5, 6.5, 12.5],
+          [30, 12.51, 9.51, 15.51],
+          [45, 14.44, 11.44, 17.44],
+          [60, 15.82, 12.82, 18.82],
+          [75, 19.4, 16.4, 22.4],
+          [90, 22.0, 19.0, 25.0],
+          [105, 19.4, 16.4, 22.4],
+          [120, 15.82, 12.82, 18.82],
+          [135, 14.44, 11.44, 17.44],
+          [150, 12.51, 9.51, 15.51],
+          [165, 9.5, 6.5, 12.5],
+          [180, 8.0, 5.0, 11.0]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "bow",
+      "kind": "sonar",
+      "name": "BQQ-10 large-aperture bow array",
+      "mount": "hull",
+      "figures": {
+        "gain": {
+          "value": 22,
+          "min": 20,
+          "max": 24,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 22 dB"
+        },
+        "listenFrequency": {
+          "value": 1500,
+          "min": 1500,
+          "max": 1500,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): pitch a hull sonar mostly works with"
+        },
+        "selfNoise": {
+          "value": 59,
+          "min": 57,
+          "max": 61,
+          "unit": "dB",
+          "source": "Own noise at the sonar at 10 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 40,
+          "min": 40,
+          "max": 40,
+          "unit": "dB",
+          "source": "For each tenfold speed: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.5,
+          "min": 0.4,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "m",
+          "source": "At the submarine's own depth when dived"
+        },
+        "blindAhead": {
+          "value": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "deg",
+          "source": "None"
+        },
+        "blindAstern": {
+          "value": 60,
+          "min": 50,
+          "max": 70,
+          "unit": "deg",
+          "source": "Own propellers and wake: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "pingLevel": {
+          "value": 222,
+          "min": 219,
+          "max": 223,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 222 dB"
+        },
+        "pingFrequency": {
+          "value": 3500,
+          "min": 2800.0,
+          "max": 3850.0000000000005,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 222 dB"
+        }
+      }
+    },
+    {
+      "id": "towed",
+      "kind": "sonar",
+      "name": "TB-34 and TB-29A towed arrays",
+      "mount": "towed",
+      "figures": {
+        "gain": {
+          "value": 27,
+          "min": 25,
+          "max": 29,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 27 dB"
+        },
+        "listenFrequency": {
+          "value": 400,
+          "min": 400,
+          "max": 400,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoise": {
+          "value": 49,
+          "min": 47,
+          "max": 51,
+          "unit": "dB",
+          "source": "10 dB below the bow sonar; flow noise adds 2.5 dB per knot above 12 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 40,
+          "min": 40,
+          "max": 40,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 3,
+          "min": 3,
+          "max": 3,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.25,
+          "max": 0.5,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 500,
+          "min": 450,
+          "max": 550,
+          "unit": "m",
+          "source": "Sags to 25 m below the submarine: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAhead": {
+          "value": 15,
+          "min": 12,
+          "max": 20,
+          "unit": "deg",
+          "source": "Tow ship in the way: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAstern": {
+          "value": 8,
+          "min": 8,
+          "max": 12,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamTime": {
+          "value": 3,
+          "min": 2.5,
+          "max": 5,
+          "unit": "min",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamSpeed": {
+          "value": 15,
+          "min": 15,
+          "max": 15,
+          "unit": "kn",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        }
+      }
+    },
+    {
+      "id": "esm",
+      "kind": "esm",
+      "name": "AN/BLQ-10",
+      "figures": {
+        "sensitivity": {
+          "value": -68,
+          "min": -75,
+          "max": -60,
+          "unit": "dBm",
+          "source": "Estimate for a submarine's mast receiver, usable only at periscope depth; no published figure"
+        },
+        "height": {
+          "value": 2,
+          "min": 1.7,
+          "max": 2.3,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 2,
+          "min": 1.0,
+          "max": 4,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 115,
+    "source": "Drawn in-house from public overhead views: 115 m long, 10.4 m beam, sail well forward, two large missile tubes ahead of it, pump-jet",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 57.5],
+          [2.3400000000000003, 56.42],
+          [3.9000000000000004, 53.9],
+          [4.9399999999999995, 50.3],
+          [5.2, 46.7],
+          [5.2, -27.5],
+          [4.16, -38.9],
+          [2.3400000000000003, -48.5],
+          [1.1440000000000001, -54.5],
+          [1.04, -57.5],
+          [0, -57.5]
+        ]
+      },
+      {
+        "role": "hull",
+        "half": [
+          [0, -47.5],
+          [2.16, -47.5],
+          [7.2, -50.75],
+          [7.2, -52.5],
+          [0, -52.5]
+        ]
+      },
+      {
+        "role": "hull",
+        "half": [
+          [0, -54],
+          [2.2, -54],
+          [2.4, -57.5],
+          [0, -57.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 26],
+          [1.19, 25],
+          [1.7, 21.8],
+          [1.19, 16.4],
+          [0, 14]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [1.4, 42.0],
+          [1.2124355652982142, 42.7],
+          [0.7000000000000001, 43.212435565298215],
+          [
+            8.572527594031472e-17,
+            43.4
+          ],
+          [-0.6999999999999996, 43.212435565298215],
+          [-1.2124355652982142, 42.7],
+          [-1.4, 42.0],
+          [-1.2124355652982142, 41.3],
+          [-0.7000000000000006, 40.787564434701785],
+          [
+            -2.5717582782094415e-16,
+            40.6
+          ],
+          [0.7000000000000001, 40.787564434701785],
+          [1.2124355652982137, 41.3]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [1.4, 37.5],
+          [1.2124355652982142, 38.2],
+          [0.7000000000000001, 38.712435565298215],
+          [
+            8.572527594031472e-17,
+            38.9
+          ],
+          [-0.6999999999999996, 38.712435565298215],
+          [-1.2124355652982142, 38.2],
+          [-1.4, 37.5],
+          [-1.2124355652982142, 36.8],
+          [-0.7000000000000006, 36.287564434701785],
+          [
+            -2.5717582782094415e-16,
+            36.1
+          ],
+          [0.7000000000000001, 36.287564434701785],
+          [1.2124355652982137, 36.8]
+        ]
+      }
+    ]
+  }
+}

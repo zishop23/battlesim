@@ -19,6 +19,10 @@ export type Order =
   | { type: 'speed'; speed: number }
   /** Metres above sea level. */
   | { type: 'altitude'; altitude: number }
+  /** Submarines: metres below the surface. */
+  | { type: 'depth'; depth: number }
+  /** Conventional submarines: raise the snorkel and charge the battery. Loud, and the mast shows on radar. */
+  | { type: 'snorkel'; on: boolean }
   /** Ships stop, aircraft circle where they are. */
   | { type: 'stop' }
   /** Emission control as a named state, or switch by switch. */

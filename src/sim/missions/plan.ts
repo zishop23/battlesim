@@ -3,6 +3,7 @@ import { type LatLon, bearing, destination, distance, turnBetween } from '../geo
 import { FOOT, KNOT, NM, clamp } from '../measure';
 import { airTurnRadius, flyGhost, holdBurn, loiterSpeed, speedLimits } from '../movement/air';
 import { ARRIVAL, waterNeeded } from '../movement/surface';
+import { divingWater } from '../movement/subsurface';
 import type { Contact } from '../picture';
 import { type Terrain, firstShoal } from '../terrain';
 import type { Side, Unit } from '../unit';
@@ -33,7 +34,7 @@ export interface Plan {
 }
 
 /** A required time counts as met within this many seconds. */
-export const ON_TIME = { surface: 60, air: 15 } as const;
+export const ON_TIME = { surface: 60, subsurface: 60, air: 15 } as const;
 /** The plan warns when a unit would get back with less than this share of its fuel. */
 const RESERVE = 0.05;
 /** Ships do not plan to crawl slower than this; they wait instead. */
@@ -157,7 +158,7 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
   const units = [...new Set(spec.unitIds)].map((id) => ctx.unit(id)).filter((u): u is Unit => !!u && u.side === ctx.side && u.status === 'active' && u.fuel > 0);
   if (!units.length) { add('error', 'Pick at least one unit.'); return empty(); }
   if (units.length < new Set(spec.unitIds).size) add('info', 'Lost units are left out.');
-  if (units.some((u) => u.domain !== units[0]!.domain)) add('error', 'Ships and aircraft cannot keep formation. Give each its own mission and time both against H-hour.');
+  if (units.some((u) => u.domain !== units[0]!.domain)) add('error', 'Only units of one kind can keep formation: ships, submarines or aircraft. Give each its own mission and time both against H-hour.');
   const numbers = [spec.speed, spec.altitude, spec.returnFuel, spec.returnDamage, spec.laneSpacing, ...[...spec.route, ...(spec.area ?? []), ...(spec.target ? [spec.target.pos] : []), ...(spec.returnTo ? [spec.returnTo] : [])].flatMap((p) => [p.lat, p.lon]), ...spec.route.map((p) => p.altitude)];
   const times = [spec.start, spec.finish, spec.onStation, spec.target?.time, ...spec.route.map((p) => p.time)].filter((t): t is TimeSpec => !!t);
   if (numbers.some((n) => n !== undefined && !Number.isFinite(n)) || times.some((t) => !Number.isFinite('clock' in t ? t.clock : t.h)) || (spec.laneSpacing !== undefined && !(spec.laneSpacing > 0))) add('error', 'The plan has a missing or invalid number.');
@@ -269,7 +270,7 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
   const ended = loopFrom === null || finish !== null || !going;
   if (going && !turnedBack && (spec.returnTo || spec.thenReturn) && !path.some((x) => x.role === 'home')) checkReturn(pos, lowest());
   if (!p.air) {
-    const all = [lead.pos, ...path], water = Math.max(...p.perfs.map(waterNeeded));
+    const all = [lead.pos, ...path], water = Math.max(...p.perfs.map((x) => (x.sheet.domain === 'subsurface' ? divingWater(x) : waterNeeded(x))));
     const bad = all.findIndex((x, k) => k > 0 && firstShoal(ctx.terrain, all[k - 1]!, x, water) !== null);
     if (bad > 0) add('bad', `The way to ${pointName(path[bad - 1], bad - 1)} crosses land or shoal water: the ship would stop there.`, bad - 1);
   }

@@ -1,7 +1,7 @@
 import { toSI } from './measure';
 import { Rng, triangular } from './rng';
 
-export type Domain = 'surface' | 'air'; // later: 'subsurface', 'ground'
+export type Domain = 'surface' | 'subsurface' | 'air'; // later: 'ground'
 
 /** One published or estimated figure: a likely value, the range it could truly lie in, and where it came from. */
 export interface Figure { value: number; min: number; max: number; unit: string; source: string }
@@ -34,7 +34,7 @@ export interface SensorSheet {
 export interface Signatures { figures: Record<string, Figure>; curves: Record<string, Curve> }
 
 /** What a type is, as far as a commander's plot cares. */
-export type Category = 'warship' | 'merchant ship' | 'fighter' | 'early-warning aircraft';
+export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'early-warning aircraft';
 
 /** One JSON file per exact type and variant in data/units. Later steps add sections (weapons, supply). */
 export interface DataSheet {
@@ -57,6 +57,12 @@ const REQUIRED: Record<Domain, { figures: string[]; curves: string[] }> = {
       'draft', 'mastHeight', 'fuelCapacity', 'fuelLowFraction'],
     curves: ['fuelBurn'],
   },
+  // Fuel is kilograms for a ship and percent of the battery for a conventional submarine; a reactor burns nothing worth counting.
+  subsurface: {
+    figures: ['maxSpeed', 'quietSpeed', 'cavitationSpeed', 'cruiseSpeed', 'acceleration', 'deceleration', 'turnRadius', 'turnSpeedLoss', 'twistRate',
+      'testDepth', 'periscopeDepth', 'depthRate', 'chargeRate', 'fuelCapacity', 'fuelLowFraction'],
+    curves: ['fuelBurn'],
+  },
   air: {
     figures: ['cruiseSpeed', 'cruiseAltitude', 'ceiling', 'climbRateMax', 'descentRateMax', 'turnLoad', 'zeroFuelMass',
       'fuelCapacity', 'fuelLowFraction', 'wingArea', 'zeroLiftDrag', 'inducedDrag', 'maxLift', 'thrustDry',
@@ -74,7 +80,7 @@ const SENSOR_FIGURES: Record<SensorKind, string[]> = {
     'blindAhead', 'blindAstern'],
 };
 const SIGNATURE_CURVES: Record<Domain, string[]> = {
-  surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], air: ['radarCrossSection', 'infrared'],
+  surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], subsurface: ['sonarEcho'], air: ['radarCrossSection', 'infrared'],
 };
 
 export function checkSheet(raw: unknown): DataSheet {
@@ -85,7 +91,7 @@ export function checkSheet(raw: unknown): DataSheet {
   if (!s.signatures || !s.sensors) fail('needs signatures and sensors');
   const need = REQUIRED[s.domain] ?? fail(`unknown domain "${s.domain}"`);
   checkFigures(s, need.figures, need.curves, fail);
-  checkFigures(s.signatures, s.domain === 'surface' ? ['toneStrength'] : [], SIGNATURE_CURVES[s.domain], (why) => fail(`signatures: ${why}`));
+  checkFigures(s.signatures, s.domain === 'surface' ? ['toneStrength'] : s.domain === 'subsurface' ? ['toneStrength', 'baseNoise', 'plantNoise', 'mastEcho'] : [], SIGNATURE_CURVES[s.domain], (why) => fail(`signatures: ${why}`));
   for (const x of s.sensors) {
     const wrong = (why: string) => fail(`sensor ${x.id}: ${why}`);
     if (!x.id || !x.name || !SENSOR_FIGURES[x.kind]) wrong('needs an id, a name and a known kind');

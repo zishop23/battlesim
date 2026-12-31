@@ -57,9 +57,10 @@ async function start(): Promise<void> {
   };
   const toggle = {
     radar: () => { const u = chosen(); if (u) order({ type: 'radar', mode: u.sensors.radar === 'full' ? (emissionStates(world.performance(u)).includes('navigation') ? 'navigation' : 'off') : 'full' }); },
-    activeSonar: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'activeSonar', on: !u.sensors?.pinging }); },
+    activeSonar: () => { const u = chosen(); if (u && u.domain !== 'air') order({ type: 'activeSonar', on: !u.sensors?.pinging }); },
+    snorkel: () => { const u = chosen(); if (u?.domain === 'subsurface') order({ type: 'snorkel', on: !u.snorkelling }); },
     ais: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'ais', on: !u.sensors.ais }); },
-    towedArray: () => { const u = chosen(), a = u?.sensors?.array; if (u?.domain === 'surface') order({ type: 'towedArray', out: a === 'stowed' || a === 'recovering' }); },
+    towedArray: () => { const u = chosen(), a = u?.sensors?.array; if (u && u.domain !== 'air') order({ type: 'towedArray', out: a === 'stowed' || a === 'recovering' }); },
   };
   const issue = (plan: PlanOrder) => { world.issue({ side, plan }); };
   const openPlan = (ids: string[]) => { setPlot(null); planner.open(ids); };
@@ -131,6 +132,7 @@ async function start(): Promise<void> {
     if (kind === 'course') order({ type: 'course', course: Math.round(u.nav.kind === 'course' ? u.nav.course : u.course) + by });
     if (kind === 'speed') order({ type: 'speed', speed: Math.max(0, Math.round(u.orderedSpeed / KNOT) + by) * KNOT });
     if (kind === 'altitude' && u.domain === 'air') order({ type: 'altitude', altitude: u.orderedAltitude + by * FOOT });
+    if (kind === 'altitude' && u.domain === 'subsurface') order({ type: 'depth', depth: -u.orderedAltitude - Math.sign(by) * 10 });
   };
   const runAt = (rate: number) => () => { time.rate = rate; time.paused = false; };
   const KEYS: Record<string, (e: KeyboardEvent) => void> = {
@@ -146,7 +148,7 @@ async function start(): Promise<void> {
     Backspace: () => { if (planner.drawing) planner.undo(); else plot?.pop(); },
     p: () => $('plan').click(), j: () => { if (selected) issue({ type: 'resume', unitId: selected }); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
-    e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray,
+    e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray, s: toggle.snorkel,
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {

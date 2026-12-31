@@ -17,7 +17,7 @@ function shoalAhead(terrain: Terrain, u: Unit, course: number, range: number, wa
   }
 }
 
-export function moveSurface(u: Unit, perf: Performance, { dt, terrain, emit }: MoveContext): void {
+export function moveSurface(u: Unit, perf: Performance, { dt, terrain, emit }: MoveContext, water = waterNeeded(perf), flat = 0): void {
   const R = perf.get('turnRadius'), decel = perf.get('deceleration'), vMax = perf.get('maxSpeed');
   const g = guide(u, R, ARRIVAL);
   if (g.arrived) {
@@ -26,13 +26,12 @@ export function moveSurface(u: Unit, perf: Performance, { dt, terrain, emit }: M
     emit('orderComplete', u, `${u.name} has reached its destination and is stopping.`);
   }
 
-  let target = u.fuel > 0 ? Math.min(u.orderedSpeed, vMax) : 0;
+  let target = u.fuel > 0 ? Math.min(u.orderedSpeed, vMax) : Math.min(u.orderedSpeed, flat);
   if (g.toGo !== null) target = Math.min(target, Math.sqrt(2 * decel * 0.9 * g.toGo));
 
   // The bridge does not run its own ship aground: it stops and reports.
   if (target > 0 || u.speed > 0.5) {
     const range = Math.min(g.toGo ?? Infinity, (u.speed * u.speed) / (2 * decel) + 400);
-    const water = waterNeeded(perf);
     if (shoalAhead(terrain, u, u.course, range, water)) {
       const swinging = Math.abs(turnBetween(u.course, g.course)) > 2;
       if (!swinging || shoalAhead(terrain, u, g.course, range, water)) {

@@ -1,5 +1,6 @@
 import { type LatLon, destination, greatCirclePath } from '../sim/geo';
 import { KNOT, NM } from '../sim/measure';
+import { divingWater } from '../sim/movement/subsurface';
 import { waterNeeded } from '../sim/movement/surface';
 import { firstShoal } from '../sim/terrain';
 import type { Contact } from '../sim/picture';
@@ -129,12 +130,12 @@ function waypoint(ctx: CanvasRenderingContext2D, view: View, p: LatLon, n: numbe
 // Checking a leg for land walks the depth grid, so the answers are remembered.
 const legCache = new Map<string, boolean>();
 function crossesShoal(s: OverlayState, u: Unit, a: LatLon, b: LatLon): boolean {
-  if (u.domain !== 'surface') return false;
+  if (u.domain === 'air') return false;
   const key = [a.lat, a.lon, b.lat, b.lon].map((n) => n.toFixed(5)).join();
   let hit = legCache.get(key);
   if (hit === undefined) {
     if (legCache.size > 500) legCache.clear();
-    legCache.set(key, hit = firstShoal(s.world.terrain, a, b, waterNeeded(s.world.performance(u))) !== null);
+    legCache.set(key, hit = firstShoal(s.world.terrain, a, b, (u.domain === 'surface' ? waterNeeded : divingWater)(s.world.performance(u))) !== null);
   }
   return hit;
 }

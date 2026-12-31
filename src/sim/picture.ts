@@ -77,6 +77,7 @@ interface Kind { deadReckon: number; wander: number; speedSpread: number; slowes
 /** How fast each kind of target can surprise you. `wander` is random acceleration, m²/s³. */
 const KINDS: Record<Domain, Kind> = {
   surface: { deadReckon: 1200, wander: 0.01, speedSpread: 9, slowest: 5 * KNOT, fastest: 40 * KNOT, lostAfter: 240, dropAfter: 3 * 3600, prefix: 'S' },
+  subsurface: { deadReckon: 1200, wander: 0.01, speedSpread: 7, slowest: 4 * KNOT, fastest: 35 * KNOT, lostAfter: 360, dropAfter: 3 * 3600, prefix: 'U' },
   air: { deadReckon: 180, wander: 25, speedSpread: 200, slowest: 100, fastest: 900, lostAfter: 90, dropAfter: 1200, prefix: 'A' },
 };
 const SOLVE_EVERY = 60, SIGHTS = 80;
@@ -182,6 +183,7 @@ export class Picture {
     if (now.name && was.level === 3 && !was.name) k.identity = { ...was, name: now.name };
     if (now.level < was.level || (now.level === was.level && (now.country === was.country || !now.country))) return;
     const before = affiliation(was);
+    k.domain = now.domain; // what sounded like a ship can turn out to be a submarine
     k.identity = { ...was, ...now };
     if (now.level > was.level && now.level >= 2) this.emit('contactClassified', r.unitId, `${k.label} classified${what(k.identity)}.`, k.id);
     if (affiliation(k.identity) === 'hostile' && before !== 'hostile') this.emit('contactHostile', r.unitId, `${k.label} is hostile${what(k.identity)}.`, k.id);

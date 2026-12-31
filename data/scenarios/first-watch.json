@@ -153,6 +153,58 @@
       "speedKn": 420,
       "altitudeFt": 25000,
       "fuelFraction": 1
+    },
+    {
+      "id": "ssn-786",
+      "side": "US",
+      "name": "USS Illinois",
+      "type": "virginia-block-iii",
+      "lat": 25.0,
+      "lon": 125.9,
+      "course": 300,
+      "speedKn": 6,
+      "depthM": 150,
+      "fuelFraction": 1
+    },
+    {
+      "id": "ssn-760",
+      "side": "US",
+      "name": "USS Annapolis",
+      "type": "los-angeles-688i",
+      "lat": 24.2,
+      "lon": 127.2,
+      "course": 290,
+      "speedKn": 8,
+      "depthM": 120,
+      "fuelFraction": 1
+    },
+    {
+      "id": "ssn-409",
+      "side": "PRC",
+      "name": "Type 093B patrol",
+      "type": "type-093b",
+      "lat": 25.9,
+      "lon": 124.9,
+      "course": 110,
+      "speedKn": 8,
+      "depthM": 130,
+      "route": [[25.5, 126.6], [25.9, 124.9]],
+      "loop": true,
+      "fuelFraction": 1
+    },
+    {
+      "id": "ss-330",
+      "side": "PRC",
+      "name": "Type 039A patrol",
+      "type": "type-039a",
+      "lat": 24.6,
+      "lon": 124.7,
+      "course": 60,
+      "speedKn": 5,
+      "depthM": 100,
+      "route": [[24.8, 125.6], [24.6, 124.7]],
+      "loop": true,
+      "fuelFraction": 0.9
     }
   ],
   "weather": {

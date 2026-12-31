@@ -20,7 +20,7 @@ function outline(sheet: DataSheet): { hull: Path2D; detail: Path2D } {
   return p;
 }
 
-const READABLE: Record<Domain, number> = { surface: 46, air: 32 }; // pixels long when zoomed out
+const READABLE: Record<Domain, number> = { surface: 46, subsurface: 42, air: 32 }; // pixels long when zoomed out
 
 /** Draws a type's top-down outline at the context's origin: readable size zoomed out, true size once that is bigger. */
 export function drawSilhouette(ctx: CanvasRenderingContext2D, sheet: DataSheet, heading: number, colour: string, metresPerPixel: number): number {
@@ -51,13 +51,14 @@ export function drawSymbol(ctx: CanvasRenderingContext2D, sheet: DataSheet, colo
 
 /** Standard map frames for contacts: diamond hostile, square neutral, clover unknown; aircraft frames are open below. */
 export function drawFrame(ctx: CanvasRenderingContext2D, domain: Domain, who: Affiliation, code: string, colour: string): number {
-  const air = domain === 'air';
+  const air = domain === 'air', sub = domain === 'subsurface';
   ctx.beginPath();
   if (who === 'hostile') { if (air) { ctx.moveTo(-12, 11); ctx.lineTo(-12, 0); ctx.lineTo(0, -14); ctx.lineTo(12, 0); ctx.lineTo(12, 11); } else { ctx.moveTo(0, -16); ctx.lineTo(16, 0); ctx.lineTo(0, 16); ctx.lineTo(-16, 0); ctx.closePath(); } }
   else if (who === 'neutral') { ctx.moveTo(-12, 12); ctx.lineTo(-12, -12); ctx.lineTo(12, -12); ctx.lineTo(12, 12); if (!air) ctx.closePath(); }
   else if (air) { ctx.moveTo(-7, 9); ctx.arc(-7, 1, 7, Math.PI / 2, Math.PI * 1.5); ctx.arc(0, -6, 7, Math.PI, 0); ctx.arc(7, 1, 7, -Math.PI / 2, Math.PI / 2); }
   else { ctx.arc(0, -7, 7, Math.PI, 0); ctx.arc(7, 0, 7, -Math.PI / 2, Math.PI / 2); ctx.arc(0, 7, 7, 0, Math.PI); ctx.arc(-7, 0, 7, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); }
   ctx.fillStyle = '#0b1b28cc'; ctx.fill(); ctx.strokeStyle = colour; ctx.lineWidth = 1.8; ctx.stroke();
+  if (sub) { ctx.beginPath(); ctx.moveTo(-9, 8); ctx.lineTo(9, 8); ctx.stroke(); } // under water
   ctx.fillStyle = colour; ctx.font = `600 ${code.length > 2 ? 9 : 11}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(code, 0, 1);
   return 28;
 }

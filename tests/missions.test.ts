@@ -163,7 +163,7 @@ describe('alerts', () => {
 describe('emissions', () => {
   it('starts ships on navigation radar with the array out, and changes them by named state', () => {
     const w = new World({ seed: 1, scenario, sheets: SHEETS, terrain: realMap() });
-    for (const u of w.units.filter((x) => x.side === 'US')) expect(emissionState(u, w.performance(u))).toBe(u.domain === 'air' ? 'radars' : 'navigation');
+    for (const u of w.units.filter((x) => x.side === 'US')) expect(emissionState(u, w.performance(u))).toBe({ air: 'radars', surface: 'navigation', subsurface: 'silent' }[u.domain]);
     expect(w.units[0]!.sensors.array).toBe('out');
     tell(w, 'ddg-115', { type: 'towedArray', out: false }); expect(w.units[0]!.sensors.array).toBe('stowed');
     tell(w, 'ddg-115', { type: 'towedArray', out: true }); expect(w.units[0]!.sensors.array).toBe('out');

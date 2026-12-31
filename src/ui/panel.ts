@@ -1,5 +1,6 @@
 import type { Level, SimEvent } from '../sim/events';
 import type { Figure } from '../sim/datasheet';
+import { cavitationSpeed, depthOf, submarineNoise } from '../sim/movement/subsurface';
 import { bearing, distance } from '../sim/geo';
 import type { Contact } from '../sim/picture';
 import { FOOT, KNOT, NM, POUND } from '../sim/measure';
@@ -14,7 +15,7 @@ import { el, setText } from './dom';
 import { formatDuration, formatNm, formatPosition, formatTime, whole } from './format';
 
 export interface PanelActions {
-  toggle: { radar(): void; activeSonar(): void; ais(): void; towedArray(): void };
+  toggle: { snorkel(): void; radar(): void; activeSonar(): void; ais(): void; towedArray(): void };
   /** Open the planner for these units; make them a group. */
   plan(unitIds: string[]): void; group(unitIds: string[]): void;
   issue(plan: PlanOrder): void;
@@ -72,7 +73,7 @@ export class UnitPanel {
   private build(u: Unit | undefined): void {
     this.root.replaceChildren(); this.refreshers = [];
     if (!u) { this.root.append(el('p', 'quiet', 'Click a unit on the map to give it orders.')); return; }
-    const perf = this.world.performance(u), air = u.domain === 'air', lost = u.status === 'lost';
+    const perf = this.world.performance(u), air = u.domain === 'air', sub = u.domain === 'subsurface', battery = sub && perf.get('chargeRate') > 0, lost = u.status === 'lost';
     this.root.append(el('h2', '', u.name), el('p', 'quiet', perf.sheet.name));
 
     const table = el('table', 'readings');
@@ -86,22 +87,36 @@ export class UnitPanel {
     row('Course', (x) => formatCourse(x.course));
     row('Speed', (x) => `${(x.speed / KNOT).toFixed(air ? 0 : 1)} kn${air ? `, Mach ${(x.speed / atmosphere(x.altitude).soundSpeed).toFixed(2)}` : ''}`);
     if (air) row('Altitude', (x) => `${whole(x.altitude / FOOT)} ft${Math.abs(x.verticalSpeed) > 0.5 ? `, ${x.verticalSpeed > 0 ? '+' : '−'}${whole(Math.abs(x.verticalSpeed) / FOOT * 60)} ft/min` : ''}`);
-    else row('Depth here', (x) => { const e = this.world.terrain.elevation(x.pos); return e === null ? 'not mapped' : `${whole(-e)} m`; });
+    if (sub) {
+      row('Depth', (x) => `${whole(depthOf(x))} m${x.snorkelling ? ', snorkelling' : ''}`);
+      row('Noise', (x) => {
+        const db = submarineNoise(x, perf), over = db - perf.signatures.get('baseNoise'), cav = cavitationSpeed(perf, depthOf(x));
+        return `${x.speed > cav ? 'Cavitating' : over < 4 ? 'Quiet' : over < 12 ? 'Moderate' : 'Loud'}, ${whole(db)} dB; cavitates above ${whole(cav / KNOT)} kn here`;
+      });
+    }
+    if (!air) row(sub ? 'Sea floor' : 'Depth here', (x) => { const e = this.world.terrain.elevation(x.pos); return e === null ? 'not mapped' : `${whole(-e)} m`; });
     row('Position', (x) => formatPosition(x.pos));
     if (!air) row('Sea', (x) => { const l = this.world.env.layer(x.pos); return `State ${this.world.env.seaState}, sound layer ${l === null ? 'none' : `${whole(l)} m`}`; });
     this.root.append(table);
 
+    if (!sub || battery) {
     const fuel = el('div', 'fuel'), bar = el('div', 'bar'), fill = el('i'), text = el('p');
     bar.append(fill); fuel.append(bar, text); this.root.append(fuel);
     this.refreshers.push((x) => {
       const part = x.fuel / perf.get('fuelCapacity'), low = part <= perf.get('fuelLowFraction');
       fill.style.width = `${part * 100}%`;
       fuel.classList.toggle('low', low);
+      if (battery) {
+        const hours = (n: number) => formatDuration(n / Math.abs(x.fuelFlow));
+        setText(text, x.fuel <= 0 && x.fuelFlow >= 0 ? 'Battery flat: 2 kn at most. Snorkel to charge' : `Battery ${Math.round(x.fuel)}%${x.fuelFlow > 0 ? `, flat in ${hours(x.fuel)} at this rate` : x.fuel >= 99.9 ? '' : `, full in ${hours(100 - x.fuel)}`}`);
+        return;
+      }
       const amount = air ? `${whole(x.fuel / POUND)} lb` : `${whole(x.fuel / 1000)} t`;
       const time = x.fuel / x.fuelFlow;
       const left = x.fuelFlow > 0 ? `. At this rate: ${formatDuration(time)}${x.speed > 1 ? `, ${whole((time * x.speed) / NM)} nm` : ''}` : '';
       setText(text, x.fuel <= 0 ? 'Out of fuel' : `Fuel ${Math.round(part * 100)}%, ${amount}${left}`);
     });
+    }
     if (lost) return;
 
     const orders = el('div', 'orders');
@@ -125,6 +140,7 @@ export class UnitPanel {
     field('Course', '°', 5, (x) => Math.round(x.nav.kind === 'course' ? x.nav.course : x.course) % 360, (n) => this.act.order({ type: 'course', course: n }));
     field('Speed', 'kn', air ? 10 : 1, (x) => Math.round(x.orderedSpeed / KNOT), (n) => this.act.order({ type: 'speed', speed: Math.max(0, n) * KNOT }));
     if (air) field('Altitude', 'ft', 1000, (x) => Math.round(x.orderedAltitude / FOOT), (n) => this.act.order({ type: 'altitude', altitude: n * FOOT }));
+    if (sub) field('Depth', 'm', 10, (x) => Math.round(-x.orderedAltitude), (n) => this.act.order({ type: 'depth', depth: n }));
     this.root.append(orders);
 
     const buttons = el('div', 'buttons');
@@ -172,8 +188,8 @@ export class UnitPanel {
       lab.append(s); box.append(lab);
       this.refreshers.push((x) => { if (document.activeElement !== s && s.value !== get(x)) s.value = get(x); });
     };
-    pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral. Nothing fires until step 4.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
-    pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold. Nothing to defend against until step 4.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
+    pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral. Nothing fires until weapons are added.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
+    pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold. Nothing to defend against until weapons are added.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
     const states = emissionStates(perf);
     if (states.length > 1) {
       pick('Emissions', 'Everything it transmits at once. The buttons below change one thing at a time.', [...states.map((k): [string, string] => [k, EMISSIONS[k].name]), ['', 'set by hand']], (x) => emissionState(x, perf) ?? '', (v) => { if (v) this.act.order({ type: 'emissions', state: v as EmissionState }); });
@@ -191,6 +207,7 @@ export class UnitPanel {
     };
     if (kinds.some((s) => s.kind === 'radar')) add('E', 'Searches, but can be heard far off', this.act.toggle.radar, (x) => [`Radar ${{ off: 'off', navigation: 'nav only', full: 'on' }[x.sensors.radar]}`, x.sensors.radar !== 'off']);
     if (kinds.some((s) => s.figures.pingLevel)) add('A', 'Gives range at once, but gives this ship away', this.act.toggle.activeSonar, (x) => [`Active sonar ${x.sensors?.pinging ? 'on' : 'off'}`, !!x.sensors?.pinging]);
+    if (this.world.performance(u).sheet.domain === 'subsurface' && this.world.performance(u).get('chargeRate') > 0) add('S', 'Charges the battery at periscope depth, 8 kn or less. Very loud', this.act.toggle.snorkel, (x) => [`Snorkel ${x.snorkelling ? 'up' : 'down'}`, !!x.snorkelling]);
     if (kinds.some((s) => s.kind === 'ais')) add('I', 'Tells every ship in radio range who and where this ship is. It receives either way', this.act.toggle.ais, (x) => [`AIS ${x.sensors.ais ? 'on' : 'silent'}`, x.sensors.ais]);
     if (kinds.some((s) => s.mount === 'towed')) add('T', 'Streams at 15 kn or less', this.act.toggle.towedArray, (x) => {
       const a = x.sensors!.array;
