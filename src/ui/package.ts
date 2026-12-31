@@ -1,7 +1,7 @@
 import { el } from './dom';
 import { offset, parseTime, showTime } from './times';
 import { formatPosition } from './format';
-import { layout, profiles, roles } from '../sim/strikes';
+import { signatures, layout, profiles, roles } from '../sim/strikes';
 import { weapons } from '../sim/combat';
 import { FOOT } from '../sim/measure';
 import { bearing, destination, type LatLon } from '../sim/geo';
@@ -25,7 +25,7 @@ export function packageEditor(w: World, side: string, base: MissionSpec, done: (
     const u = w.unit(id)!;
     return w.performance(u).tanker
       ? 'tanker'
-      : u.arms?.kit === 'echo'
+      : u.arms?.kit.startsWith('echo')
         ? 'decoy carrier'
         : u.typeId === 'ea-18g'
           ? 'jammer'
@@ -311,9 +311,12 @@ export function packageEditor(w: World, side: string, base: MissionSpec, done: (
               p.release = {
                 weapon: id,
                 count: 1,
-                ...(id === 'echo'
+                ...(id.startsWith('echo')
                   ? {
                       profile: 'cruise' as const,
+                      ...(id === 'echo-j'
+                        ? { jam: { from: -180, until: 300, heading: Math.round(u.course), width: 90 } }
+                        : {}),
                       route: s.route.slice(i + 1).map(({ lat, lon }) => ({ lat, lon })),
                     }
                   : { track: base.target?.trackId }),
@@ -330,7 +333,7 @@ export function packageEditor(w: World, side: string, base: MissionSpec, done: (
           'When',
           clock('Release time', r.at, (t) => (r.at = t), 'on passage'),
         );
-        if (r.weapon === 'echo') {
+        if (r.weapon.startsWith('echo')) {
           row(
             box,
             'Profile',
@@ -341,9 +344,68 @@ export function packageEditor(w: World, side: string, base: MissionSpec, done: (
               (v) => (r.profile = v),
             ),
           );
+          row(
+            box,
+            'Radar return',
+            pick<string>(
+              'Radar return',
+              signatures.map((k) => [k, k]),
+              r.signature ?? 'standard',
+              (x) => (r.signature = x),
+            ),
+          );
+          const jam = r.jam;
+          if (jam) {
+            row(
+              box,
+              'Jam · minutes from H',
+              number('Jam from', jam.from / 60, (x) => (jam.from = x * 60)),
+              'to',
+              number('Jam until', jam.until / 60, (x) => (jam.until = x * 60)),
+            );
+            row(
+              box,
+              pick<string>(
+                'Aim jammer',
+                [['', 'Sector'], ...targets().map((c) => [String(c.id), c.label] as [string, string])],
+                String(jam.track ?? ''),
+                (v) => (jam.track = v ? +v : undefined),
+              ),
+              ...(jam.track === undefined
+                ? ['Bearing °', number('Heading', jam.heading, (x) => (jam.heading = x))]
+                : []),
+              'Width °',
+              number('Width', jam.width, (x) => (jam.width = x)),
+            );
+          }
           const route = (r.route ??= []);
           for (const [k, pt] of route.entries()) {
             coords(pt, box);
+            row(
+              box,
+              'Height m',
+              field(
+                'Echo altitude',
+                String(pt.altitude ?? ''),
+                (v) => {
+                  pt.altitude = v ? +v : undefined;
+                  return !v || Number.isFinite(+v);
+                },
+                'profile',
+              ),
+              'Speed m/s',
+              field(
+                'Echo speed',
+                String(pt.speed ?? ''),
+                (v) => {
+                  pt.speed = v ? +v : undefined;
+                  return !v || Number.isFinite(+v);
+                },
+                'profile',
+              ),
+              'Loiter s',
+              number('Loiter seconds', pt.loiter ?? 0, (x) => (pt.loiter = x)),
+            );
             row(
               box,
               button('Delete decoy point ' + (k + 1), () => {

@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5 · Echo programming and Echo-J**
+
+Echo profiles accept multiple legs with optional height, speed and orbit duration, plus a selectable approximate radar return. Echo-J uses separate stocks and a weaker directional H-relative jammer. Limits and returns are fictional gameplay assumptions in the two sheets. In tests/echo.test.ts seeds 1–8 all eight two-point routes completed with a 60 s orbit, each rejected an excessive speed and transmitted for 30 s (240 total). The selected bomber return stayed at the sheet ceiling.
+
 **Step 5 · Evidence-based air track judgements**
 
 Track confidence uses delivered fixes, sensors, observation length, height changes, manoeuvres, noisy radar size and an observed split near another air track. It is a heuristic, not a calibrated probability. In the Type 055 fixture across 12 seeds, cruise was called decoy 8 times and missile 4, pop-up decoy 12, fighter and plain each decoy 8 and fighter 4. In synthetic report tests of four profiles and all 24 missile sheets, 20 seeds each, all 560 eight-second samples were unknown. With three sensors over 160 s, 74/80 decoys and 480/480 missiles were labelled correctly, including simulated missile pop-ups. These are controlled report sequences, not measured combat performance. tests/judgement.test.ts prints each sheet at 8, 60 and 160 s.

@@ -39,7 +39,9 @@ import w37 from '../../data/weapons/yu-6.json';
 import w38 from '../../data/weapons/yu-7.json';
 import w39 from '../../data/weapons/yu-8.json';
 import echo from '../../data/weapons/echo.json';
+import echoJ from '../../data/weapons/echo-j.json';
 export default [
+  echoJ,
   echo,
   w0,
   w1,

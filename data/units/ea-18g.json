@@ -401,6 +401,7 @@
     ]
   },
   "loadouts": [
+    { "id": "echo-j", "name": "Decoy carrier · 2 Echo-J", "items": { "echo-j": 2 }, "inside": {} },
     { "id": "echo", "name": "Decoy carrier · 2 Echo", "items": { "echo": 2 }, "inside": {} },
     {
       "id": "empty",

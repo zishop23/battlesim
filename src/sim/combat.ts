@@ -202,10 +202,10 @@ export class Combat {
   tracks(side: string) {
     return [...this.world.contacts(side), ...(this.charts.get(side) ?? [])];
   }
-  deploy(u:Unit,count:number){
+  deploy(u:Unit,count:number,id="echo"){
     const b=u.arms?.bays.find(x=>x.id==='pylons')
-    if(u.status!=='active'||!b||!Number.isInteger(count)||count<1||!ready(u,b,'echo',this.world.time,count))return false
-    expend(b,'echo',this.world.time,count);this.weigh(u);return true
+    if(u.status!=='active'||!b||!Number.isInteger(count)||count<1||!ready(u,b,id,this.world.time,count))return false
+    expend(b,id,this.world.time,count);this.weigh(u);return true
   }
   private weigh(u: Unit) {
     const a = u.arms!,

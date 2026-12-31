@@ -52,10 +52,10 @@
     },
     "echo": {
       "value": 4,
-      "min": 4,
-      "max": 4,
+      "min": -8,
+      "max": 18,
       "unit": "dBsm",
-      "source": "Fictional BattleSim training equipment"
+      "source": "Fictional game estimate, not measured performance"
     },
     "climb": {
       "value": 45,
@@ -70,6 +70,33 @@
       "max": 6,
       "unit": "deg/s",
       "source": "Fictional BattleSim training equipment"
+    },
+    "minSpeed": {
+      "value": 125,
+      "min": 110,
+      "max": 140,
+      "unit": "m/s",
+      "source": "Fictional game estimate, not measured performance"
+    },
+    "loiter": {
+      "value": 600,
+      "min": 480,
+      "max": 720,
+      "unit": "s",
+      "source": "Fictional game estimate, not measured performance"
+    },
+    "power": {
+      "value": 0,
+      "min": 0,
+      "max": 0,
+      "unit": "dB",
+      "source": "Fictional game estimate, not measured performance"
     }
+  },
+  "returns": {
+    "standard": 4,
+    "F-35A": -8,
+    "F/A-18E": 0,
+    "B-52H": 18
   }
 }

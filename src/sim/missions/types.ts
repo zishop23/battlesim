@@ -6,8 +6,10 @@ export type TimeSpec = { clock: number } | { h: number };
 
 export type Role='striker'|'escort'|'jammer'|'decoy carrier'|'tanker'
 export type Profile='cruise'|'pop-up'|'fighter'|'route'
-export interface Release { weapon:string; count:number; track?:number; profile?:Profile; route?:LatLon[]; at?:TimeSpec }
-export interface StrikeTask { role:Role; jam?:{from:number;until:number;heading:number;width:number;track?:number} }
+export interface DecoyPoint extends LatLon { altitude?:number; speed?:number; loiter?:number }
+export interface Jam {from:number;until:number;heading:number;width:number;track?:number}
+export interface Release { weapon:string; count:number; track?:number; profile?:Profile; route?:DecoyPoint[];signature?:string;jam?:Jam; at?:TimeSpec }
+export interface StrikeTask { role:Role; jam?:Jam }
 export interface Waypoint extends LatLon {
   release?:Release;
   /** When to be here. Everything timed against H-hour moves with it. */

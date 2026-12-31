@@ -2,6 +2,8 @@ import type { World } from './world';
 import type { Unit } from './unit';
 import {
   type Mission,
+  type DecoyPoint,
+  type Jam,
   type MissionSpec,
   type Profile,
   type Role,
@@ -13,6 +15,7 @@ import { bearing, destination, distance, turnBetween, type LatLon } from './geo'
 import { reach, speed, weapons } from './combat';
 import { NM, clamp } from './measure';
 import type { OrderResult } from './orders';
+import echoJ from '../../data/weapons/echo-j.json';
 import echo from '../../data/weapons/echo.json';
 
 export interface Signal {
@@ -28,7 +31,12 @@ export interface Signal {
 interface Drone extends Signal {
   profile: Profile;
   remaining: number;
-  route: LatLon[];
+  route: DecoyPoint[];
+  variant: string;
+  jam?: Jam;
+  orbit: number;
+  transmitting: boolean;
+  aim: number;
   age: number;
   initial: number;
 }
@@ -39,7 +47,9 @@ interface Entry {
   pos: LatLon;
   fuel?: number;
 }
-const f = echo.figures;
+const model = (id: string) => (id === 'echo-j' ? echoJ : echo);
+export const signatures = Object.keys(echo.returns);
+const drone = (id?: string) => id === 'echo' || id === 'echo-j';
 const lead: Record<Role, number> = { striker: 0, escort: -120, jammer: -300, 'decoy carrier': -180, tanker: -600 };
 export const roles = Object.keys(lead) as Role[];
 export const profiles: Profile[] = ['cruise', 'pop-up', 'fighter', 'route'];
@@ -123,6 +133,13 @@ export class Strikes {
         continue;
       loss += 12 / (1 + (distance(u.pos, receiver.pos) / (60 * NM)) ** 2);
     }
+    for (const d of this.state.drones)
+      if (
+        d.transmitting &&
+        d.side !== receiver.side &&
+        Math.abs(turnBetween(d.aim, bearing(d.pos, receiver.pos))) <= d.jam!.width / 2
+      )
+        loss += model(d.variant).figures.power.value / (1 + (distance(d.pos, receiver.pos) / (60 * NM)) ** 2);
     return Math.min(18, loss);
   }
   check(side: string, hour: number, specs: MissionSpec[]) {
@@ -158,7 +175,7 @@ export class Strikes {
       }
       const warn = (s: string, l: Problem['level'] = 'error') => issue(u.name + ' · ' + s, l);
       if (spec.start && resolveTime(spec.start, hour)! < world.time) warn('Start time has passed.', 'bad');
-      if (role === 'decoy carrier' && !spec.route.some((p) => p.release?.weapon === 'echo'))
+      if (role === 'decoy carrier' && !spec.route.some((p) => drone(p.release?.weapon)))
         warn('Set an Echo release for the decoy carrier.');
       if (role === 'striker' && !spec.route.some((p) => p.release)) warn('No releases scheduled.', 'bad');
       if (world.missions.of(u.id)) warn('Already assigned. Cancel its mission first.');
@@ -246,16 +263,50 @@ export class Strikes {
             .reduce((s, q) => s + q.remaining, 0);
         if (count > available) warn('Insufficient ' + weapon.shortName + ' (' + available + ' available).');
         add(t, 'Release ' + r.count + ' × ' + weapon.shortName + ' ' + (r.profile ?? ''), at);
-        if (r.weapon === 'echo') {
+        if (drone(r.weapon)) {
+          const f = model(r.weapon).figures;
           if (!r.profile || !profiles.includes(r.profile) || r.route?.some((x) => !finite(x)))
             warn('Check decoy profile and route.');
           if (u.domain !== 'air' || (p.altitude ?? spec.altitude ?? u.altitude) > f.ceiling.value)
             warn('Outside Echo launch height.');
+          if (r.signature && !signatures.includes(r.signature)) warn('Unknown radar return.');
+          if (r.jam) {
+            const j = r.jam;
+            if (
+              !model(r.weapon).jammer ||
+              ![j.from, j.until, j.heading, j.width].every(Number.isFinite) ||
+              j.from >= j.until ||
+              j.width <= 0 ||
+              j.width > 360 ||
+              j.heading < 0 ||
+              j.heading > 360 ||
+              hour + j.until <= t ||
+              hour + j.from >= t + (f.range.value * NM) / f.minSpeed.value
+            )
+              warn('Invalid Echo-J interval or sector.');
+            if (j.track !== undefined && !tracks.some((c) => c.id === j.track && c.estimate && !c.lost))
+              warn('Missing Echo-J aim track.');
+            add(Math.max(t, hour + j.from), 'Echo-J on', at);
+            add(hour + j.until, 'Echo-J off', at);
+          }
           if (r.profile === 'route' && !r.route?.length) warn('No decoy points: continues straight.', 'info');
           let prev: LatLon = at,
             total = 0;
           for (const x of r.route ?? []) {
-            total += distance(prev, x);
+            const v = x.speed ?? f.speed.value,
+              h = x.altitude ?? f.floor.value,
+              wait = x.loiter ?? 0;
+            if (
+              ![v, h, wait].every(Number.isFinite) ||
+              v < f.minSpeed.value ||
+              v > f.speed.value ||
+              h < f.floor.value ||
+              h > f.ceiling.value ||
+              wait < 0 ||
+              wait > f.loiter.value
+            )
+              warn('Echo point exceeds sheet limits.');
+            total += distance(prev, x) + wait * v;
             prev = x;
           }
           if (total > f.range.value * NM) warn('Decoy route exceeds endurance.');
@@ -356,12 +407,13 @@ export class Strikes {
       m.refuelling
     )
       why = 'unit unavailable';
-    else if (r.weapon === 'echo') {
+    else if (drone(r.weapon)) {
+      const f = model(r.weapon).figures;
       if (u.altitude > f.ceiling.value) why = 'above Echo ceiling';
-      else if (!r.profile || !w.combat.deploy(u, r.count)) why = 'no ready decoys';
+      else if (!r.profile || !w.combat.deploy(u, r.count, r.weapon)) why = 'no ready decoys';
       else
         for (let j = 0; j < r.count; j++) {
-          const route = (r.route ?? []).map(clean),
+          const route = (r.route ?? []).map((x) => ({ ...x })),
             course = (route[0] ? bearing(u.pos, route[0]) : u.course) + (j - (r.count - 1) / 2) * 5;
           this.state.drones.push({
             id: 'echo:' + ++this.state.serial,
@@ -372,7 +424,16 @@ export class Strikes {
             course,
             initial: course,
             speed: f.speed.value,
-            echo: f.echo.value,
+            echo: clamp(
+              model(r.weapon).returns[(r.signature ?? 'standard') as keyof typeof echo.returns],
+              f.echo.min,
+              f.echo.max,
+            ),
+            variant: r.weapon,
+            orbit: 0,
+            transmitting: false,
+            aim: 0,
+            ...(r.jam ? { jam: { ...r.jam } } : {}),
             profile: r.profile,
             remaining: f.range.value * NM,
             route,
@@ -443,23 +504,50 @@ export class Strikes {
         w.emit('combat', w.unit(j.unit)!, 'Jammer ' + (on ? 'on' : 'off'));
     }
     for (const d of this.state.drones) {
+      const sheet = model(d.variant),
+        f = sheet.figures,
+        pt = d.route[0],
+        j = d.jam;
+      if (j && sheet.jammer) {
+        const offset = w.time - (w.missions.hHour[d.side] ?? 0);
+        const aim =
+          j.track === undefined
+            ? undefined
+            : w.combat.tracks(d.side).find((x) => x.id === j.track && !x.lost)?.estimate;
+        d.transmitting = offset >= j.from && offset < j.until && (j.track === undefined || !!aim);
+        d.aim = aim ? bearing(d.pos, aim.pos) : j.heading;
+      }
       d.age++;
       const pop = d.profile === 'pop-up',
         high = d.profile === 'fighter';
-      const alt = high
-        ? 8500
-        : pop && d.age >= 60 && d.age < 105
-          ? 2400
-          : d.profile === 'route'
-            ? d.altitude
-            : f.floor.value;
+      const alt =
+        pt?.altitude ??
+        (high
+          ? 8500
+          : pop && d.age >= 60 && d.age < 105
+            ? 2400
+            : d.profile === 'route'
+              ? d.altitude
+              : f.floor.value);
       d.altitude += clamp(alt - d.altitude, -f.climb.value, f.climb.value);
-      d.speed = Math.min(f.speed.value, high ? 235 : pop ? 245 : 265);
-      const goal = pop && d.age >= 105 ? d.initial + 160 : d.route[0] ? bearing(d.pos, d.route[0]) : d.course;
+      d.speed = clamp(pt?.speed ?? (high ? 235 : pop ? 245 : 265), f.minSpeed.value, f.speed.value);
+      const goal =
+        d.orbit > 0
+          ? d.course + f.turn.value
+          : pop && d.age >= 105
+            ? d.initial + 160
+            : d.route[0]
+              ? bearing(d.pos, d.route[0])
+              : d.course;
       d.course += clamp(turnBetween(d.course, goal), -f.turn.value, f.turn.value);
       d.pos = destination(d.pos, d.course, d.speed);
       d.remaining -= d.speed;
-      if (d.route[0] && distance(d.pos, d.route[0]) < d.speed) d.route.shift();
+      if (d.orbit > 0) {
+        if (--d.orbit <= 0) d.route.shift();
+      } else if (pt && distance(d.pos, pt) < d.speed) {
+        d.orbit = Math.round(pt.loiter ?? 0);
+        if (!d.orbit) d.route.shift();
+      }
       if ((w.terrain.elevation(d.pos) ?? 0) > d.altitude) d.remaining = 0;
     }
     this.state.drones = this.state.drones.filter((d) => d.remaining > 0);
