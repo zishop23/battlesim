@@ -1,0 +1,152 @@
+import './style.css';
+import scenarioJson from '../../data/scenarios/first-watch.json';
+import { TimeControl } from '../sim/clock';
+import { checkSheet } from '../sim/datasheet';
+import { type LatLon, bearing, distance } from '../sim/geo';
+import { FOOT, KNOT } from '../sim/measure';
+import type { Order } from '../sim/orders';
+import { GridTerrain } from '../sim/terrain';
+import { type Scenario, World, formatCourse } from '../sim/world';
+import { loadMap } from './basemap';
+import { LOCAL_OFFSET, formatDate, formatNm, formatPosition, formatTime, whole } from './format';
+import { attachMapInput } from './input';
+import { drawOverlay, shownPosition } from './overlay';
+import { EventLog, UnitList, UnitPanel } from './panel';
+import { type Point, View } from './view';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+async function start(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const scenario: Scenario = scenarioJson, side = scenario.playerSide;
+  const sheets = Object.values(import.meta.glob('../../data/units/*.json', { eager: true, import: 'default' })).map(checkSheet);
+  const { terrain, base } = await loadMap(`${import.meta.env.BASE_URL}map/`, (m) => new GridTerrain(m.grids));
+  const world = new World({ seed: Number(params.get('seed')) || 1, scenario, sheets, terrain });
+  const time = new TimeControl(world, side);
+
+  const mapBox = $('map'), baseCanvas = $<HTMLCanvasElement>('base'), topCanvas = $<HTMLCanvasElement>('overlay');
+  const baseCtx = baseCanvas.getContext('2d')!, topCtx = topCanvas.getContext('2d')!;
+  const view = new View(base.manifest.grids[0]!.bounds);
+  let ratio = 1, baseStale = true, selected: string | null = null, symbols = false;
+  let plot: LatLon[] | null = null, cursor: Point | null = null;
+
+  /** The player's screen shows only the player's own units; contacts from sensors arrive in step 2. */
+  const mine = () => world.units.filter((u) => u.side === side);
+  const chosen = () => mine().find((u) => u.id === selected);
+
+  const order = (o: Order) => { if (selected) world.issue({ side, unitId: selected, order: o }); };
+  const select = (id: string | null) => { if (id !== selected) { selected = id; setPlot(null); } };
+  const centre = (id: string) => { const u = world.unit(id); if (u) { view.centre(u.pos); baseStale = true; } };
+  const setPlot = (p: LatLon[] | null) => { plot = p; $('plotting').hidden = !p; topCanvas.classList.toggle('plotting', !!p); };
+  const beginPlot = () => { if (chosen()?.status === 'active') setPlot([]); };
+  const finishPlot = () => { if (plot?.length) order({ type: 'route', points: plot }); setPlot(null); };
+  const fit = () => { view.fit(); baseStale = true; };
+  const actions = { order, plot: beginPlot, centre, select };
+
+  const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), actions);
+  const log = new EventLog($('log'), $('alerts'), world, side, actions);
+
+  new ResizeObserver(() => {
+    const first = view.width === 1;
+    ratio = window.devicePixelRatio || 1;
+    view.width = mapBox.clientWidth; view.height = mapBox.clientHeight;
+    for (const c of [baseCanvas, topCanvas]) { c.width = Math.round(view.width * ratio); c.height = Math.round(view.height * ratio); }
+    if (first) { view.fit(); view.scale *= 2.2; view.centre({ lat: 25.2, lon: 124.4 }); }
+    baseStale = true;
+  }).observe(mapBox);
+
+  const unitAt = (p: Point): string | null => {
+    const near = mine().map((u) => { const s = view.toScreen(shownPosition(u, time.pending)); return { id: u.id, d: Math.hypot(s.x - p.x, s.y - p.y) }; })
+      .filter((u) => u.d < 28).sort((a, b) => a.d - b.d);
+    if (!near.length) return null;
+    const i = near.findIndex((u) => u.id === selected); // clicking again on a stack picks the next one
+    return near[(i + 1) % near.length]!.id;
+  };
+
+  attachMapInput(topCanvas, view, {
+    steer(p) { setPlot(null); order({ type: 'steer', toward: view.toMap(p) }); },
+    click(p) { if (plot) plot.push(view.toMap(p)); else { const id = unitAt(p); if (id) select(id); } },
+    doubleClick(p) {
+      if (!plot) { const id = unitAt(p); if (id) centre(id); return; }
+      plot.pop(); // the second click of the pair added the same point again
+      finishPlot();
+    },
+    move(p) { cursor = p; },
+    changed() { baseStale = true; },
+  });
+
+  $('pause').onclick = () => { time.paused = !time.paused; };
+  $('slower').onclick = () => time.slower();
+  $('faster').onclick = () => time.faster();
+  $('fit').onclick = fit;
+  $('symbols').onclick = () => { symbols = !symbols; };
+  $('help-button').onclick = () => { $('help').hidden = !$('help').hidden; };
+  $('plot-done').onclick = finishPlot;
+  $('plot-undo').onclick = () => { plot?.pop(); };
+  $('plot-cancel').onclick = () => setPlot(null);
+  // Give the keyboard back to the map after a button press, so Space always means pause.
+  document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) topCanvas.focus({ preventScroll: true }); });
+
+  const nudge = (kind: 'course' | 'speed' | 'altitude', by: number) => {
+    const u = chosen();
+    if (!u) return;
+    if (kind === 'course') order({ type: 'course', course: Math.round(u.nav.kind === 'course' ? u.nav.course : u.course) + by });
+    if (kind === 'speed') order({ type: 'speed', speed: Math.max(0, Math.round(u.orderedSpeed / KNOT) + by) * KNOT });
+    if (kind === 'altitude' && u.domain === 'air') order({ type: 'altitude', altitude: u.orderedAltitude + by * FOOT });
+  };
+  const KEYS: Record<string, (e: KeyboardEvent) => void> = {
+    ' ': () => { time.paused = !time.paused; },
+    '+': () => time.faster(), '=': () => time.faster(), '-': () => time.slower(), '_': () => time.slower(),
+    ArrowLeft: (e) => nudge('course', e.shiftKey ? -1 : -5), ArrowRight: (e) => nudge('course', e.shiftKey ? 1 : 5),
+    ArrowUp: () => nudge('speed', chosen()?.domain === 'air' ? 10 : 1), ArrowDown: () => nudge('speed', chosen()?.domain === 'air' ? -10 : -1),
+    PageUp: () => nudge('altitude', 1000), PageDown: () => nudge('altitude', -1000),
+    Tab: () => { const all = mine(); select(all[(all.findIndex((u) => u.id === selected) + 1) % all.length]!.id); },
+    Enter: finishPlot, Escape: () => setPlot(null), Backspace: () => { plot?.pop(); },
+    r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
+    m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
+  };
+  window.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.metaKey || e.ctrlKey || e.altKey || t instanceof HTMLInputElement) return;
+    if (e.key === 'Tab' && t !== topCanvas && t !== document.body) return; // leave normal tabbing alone inside the panels
+    if ((e.key === 'Enter' || e.key === ' ') && t.closest('button, summary')) return;
+    const f = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (f) { e.preventDefault(); f(e); }
+  });
+
+  const text = (id: string, s: string) => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
+  text('credits', 'Map: Natural Earth, NOAA ETOPO1, USGS');
+  $('credits').title = base.manifest.credits.join('\n');
+
+  select(mine()[0]?.id ?? null);
+  let last = performance.now();
+  const frame = (now: number) => {
+    time.advance(Math.min(0.1, (now - last) / 1000));
+    last = now;
+    if (baseStale) { base.draw(baseCtx, view, ratio); baseStale = false; }
+    const at = cursor && view.toMap(cursor), u = chosen(), since = Math.min(World.STEP, time.pending);
+    drawOverlay(topCtx, { world, view, units: mine(), selected, symbols, since, plot, cursor: at }, ratio);
+    panel.update(u); list.update(mine(), selected); log.update();
+
+    const ms = world.startMs + world.time * 1000;
+    text('utc', `${formatDate(ms)}  ${formatTime(ms)} UTC`);
+    text('local', `${formatTime(ms + LOCAL_OFFSET, false)} Taiwan`);
+    text('rate', `${time.rate}×`);
+    text('pause', time.paused ? 'Run' : 'Pause');
+    text('symbols', symbols ? 'Silhouettes' : 'Map symbols');
+    document.body.classList.toggle('paused', time.paused);
+    if (at) {
+      const e = terrain.elevation(at);
+      text('cursor', `${formatPosition(at)}  ${e === null ? 'not mapped' : e < 0 ? `${whole(-e)} m deep` : `land, ${whole(e)} m`}`);
+      text('range', u ? `${formatNm(distance(u.pos, at))} at ${formatCourse(bearing(u.pos, at))} from ${u.name}` : '');
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  if (params.has('debug')) Object.assign(window, { battlesim: { world, time, view } }); // for automated browser checks
+}
+
+start().catch((e: unknown) => {
+  console.error(e);
+  $('alerts').textContent = `BATTLESIM could not start: ${e instanceof Error ? e.message : String(e)}`;
+});

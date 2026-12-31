@@ -52,12 +52,21 @@ Read this file first, then the build guide's section for the step. Work on one b
 
 Build the shared core (time, map, units, detection, communications) before the domains, so each domain is an addition, not a rewrite.
 
-## Suggested technology (confirm in the first build session)
+## Technology (confirmed in step 1)
 
-- TypeScript, built with Vite, running in the browser on a 2D canvas. Hosted on GitHub Pages from this repo (public).
-- The simulation core kept separate from drawing, so it can run headless in Node for tests.
-- Platform data as one file per type (JSON), with value, range and source for each figure.
-- Map data (elevation, sea floor, coastlines) from public datasets, preprocessed into small tiles in the repo. Check each dataset's licence and note it here. Downloads happen on the owner's computer.
+- TypeScript, built with Vite, tested with Vitest, running in the browser on a 2D canvas. Published to GitHub Pages from `main` by `.github/workflows/pages.yml` (tests must pass first).
+- The simulation core (`src/sim`) is kept separate from drawing (`src/ui`) and runs headless in Node. `tsconfig.sim.json` checks it without browser types, and a test fails if it uses `Math.random`, the real clock or the browser.
+- Platform data as one JSON file per exact type in `data/units`, with value, range, unit and source for each figure. Sheets are checked on load.
+- Map data from public datasets, preprocessed into small tiles in `public/map`. Sources, licences and format: `docs/MAP_DATA.md`. The cloud session could reach these datasets itself, so the owner had nothing to download.
+
+### How the core fits together
+
+- `World` holds everything as plain data and advances in fixed 1-second steps. `World.issue(command)` is the only way to change what a unit does, for the player now and for missions and the AI later; it checks the side and logs the command. Seed + scenario + command log rebuilds a run exactly.
+- `src/sim/movement` has one mover per domain (`MOVERS`); submarines and ground units are further entries.
+- `src/sim/events.ts` lists every kind of report and whether it is an alert; `TimeControl` drops to 1x on any alert to the player's side.
+- `Performance` turns a data sheet into this run's real figures: each is drawn once per type within its range, from its own random stream, so adding types does not change others' draws. Tests can ask for the likely values.
+- The screen shows only the player's own units. Step 2's tracks go beside them; the UI and AI must never read other sides' units from `World`.
+- Inside the simulation: metres, seconds, kilograms and degrees. Knots, feet and pounds exist only in data files and on screen.
 
 ## Testing rule
 
@@ -65,7 +74,35 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
-Nothing yet.
+**Step 1: the world, time and movement** (31 Dec 2026). `npm test` prints these; likely values unless a seed is named.
+
+| Check | Result | Reference |
+| --- | --- | --- |
+| Nine city pairs, distance | within 0.02-0.45% | GeographicLib, WGS84 |
+| Nine city pairs, bearing | within 0.3° | same |
+| Radar horizon, 30 m antenna to 5 m sea-skimmer | 31.8 km | 31.8 km |
+| Okinawa to Taiwan, 282 nm at 20 kn (real map) | 14.14 h, stops 1 m from the point | 14.12 h |
+| Destroyer range at 20 kn / 30 kn | 4,425 nm / 1,953 nm | 4,400 nm at 20 kn |
+| Destroyer 0-30 kn / 30 kn to stop | 117 s / 132 s | estimate |
+| Destroyer turning circle; speed in the turn from 30 kn | 700 m; 25.5 kn | estimate; 10-20% loss |
+| F/A-18E range on internal fuel, climb included, 10% reserve | 1,224 nm | about 1,267 nm |
+| F/A-18E burn, full fuel: 490 kn at 35,000 ft / 480 kn at sea level | 5,374 / 11,327 lb/h | estimate |
+| F/A-18E 246 nm leg at 490 kn | 30.17 min | 30.12 min |
+| F/A-18E climb 500-36,000 ft / 490 to 850 kn | 4.4 min / 92 s | estimate |
+| Same seed and orders | identical twice, at 60x and 3600x, and rebuilt from the command log | |
+| 200 seeds, 5-95%: destroyer range at 20 kn / F/A-18E still-air cruise range | 4,073-5,151 nm / 1,435-1,661 nm | |
+| Speed: 200 units for one simulated hour | 0.7 s in the cloud container | |
+
+Decisions made in step 1, for the owner to overrule:
+
+- A ship that reaches its last waypoint stops; an aircraft circles. A stopped ship given a course or route gets underway at cruising speed.
+- A ship stops and raises an alert rather than running aground; an aircraft ordered low climbs over high ground and returns to its ordered height. This is ordinary seamanship and airmanship, not initiative.
+- An aircraft out of fuel glides down and is lost. There is nowhere to land yet.
+- The fuel-low alert comes at 30% for both types.
+- Alerts slow time to 1x. Steadying on a course or reaching a height is only logged.
+- The scenario starts paused on 10 Apr 2027 (placeholder date), 06:00 Taiwan time.
+
+Known limits: no wind or current; the sea floor is 1 arc-minute, too coarse for harbours; many data sheet figures are estimates, or came from search summaries of the named pages because the pages could not be opened from the session, so check them in step 6.
 
 ## Open questions
 

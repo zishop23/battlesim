@@ -1,0 +1,126 @@
+{
+ "coast": [
+  "coast.json"
+ ],
+ "grids": [
+  {
+   "name": "core",
+   "bounds": {
+    "west": 110,
+    "south": 15,
+    "east": 135,
+    "north": 35
+   },
+   "tileDeg": 5,
+   "cellsPerDeg": 60,
+   "tiles": [
+    {
+     "south": 15,
+     "west": 110,
+     "file": "grid_15_110.bin.gz"
+    },
+    {
+     "south": 15,
+     "west": 115,
+     "file": "grid_15_115.bin.gz"
+    },
+    {
+     "south": 15,
+     "west": 120,
+     "file": "grid_15_120.bin.gz"
+    },
+    {
+     "south": 15,
+     "west": 125,
+     "file": "grid_15_125.bin.gz"
+    },
+    {
+     "south": 15,
+     "west": 130,
+     "file": "grid_15_130.bin.gz"
+    },
+    {
+     "south": 20,
+     "west": 110,
+     "file": "grid_20_110.bin.gz"
+    },
+    {
+     "south": 20,
+     "west": 115,
+     "file": "grid_20_115.bin.gz"
+    },
+    {
+     "south": 20,
+     "west": 120,
+     "file": "grid_20_120.bin.gz"
+    },
+    {
+     "south": 20,
+     "west": 125,
+     "file": "grid_20_125.bin.gz"
+    },
+    {
+     "south": 20,
+     "west": 130,
+     "file": "grid_20_130.bin.gz"
+    },
+    {
+     "south": 25,
+     "west": 110,
+     "file": "grid_25_110.bin.gz"
+    },
+    {
+     "south": 25,
+     "west": 115,
+     "file": "grid_25_115.bin.gz"
+    },
+    {
+     "south": 25,
+     "west": 120,
+     "file": "grid_25_120.bin.gz"
+    },
+    {
+     "south": 25,
+     "west": 125,
+     "file": "grid_25_125.bin.gz"
+    },
+    {
+     "south": 25,
+     "west": 130,
+     "file": "grid_25_130.bin.gz"
+    },
+    {
+     "south": 30,
+     "west": 110,
+     "file": "grid_30_110.bin.gz"
+    },
+    {
+     "south": 30,
+     "west": 115,
+     "file": "grid_30_115.bin.gz"
+    },
+    {
+     "south": 30,
+     "west": 120,
+     "file": "grid_30_120.bin.gz"
+    },
+    {
+     "south": 30,
+     "west": 125,
+     "file": "grid_30_125.bin.gz"
+    },
+    {
+     "south": 30,
+     "west": 130,
+     "file": "grid_30_130.bin.gz"
+    }
+   ]
+  }
+ ],
+ "credits": [
+  "Coastlines: Natural Earth 1:10m (public domain)",
+  "Sea floor: NOAA ETOPO1 (public domain)",
+  "Land: USGS SRTM and GMTED2010 (public domain)",
+  "Grids via Mapzen/AWS Terrain Tiles"
+ ]
+}

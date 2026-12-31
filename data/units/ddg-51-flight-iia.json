@@ -1,0 +1,209 @@
+{
+  "id": "ddg-51-flight-iia",
+  "name": "Arleigh Burke-class destroyer, Flight IIA",
+  "shortName": "DDG-51 IIA",
+  "symbol": "DDG",
+  "domain": "surface",
+  "role": "Guided-missile destroyer",
+  "notes": "Figures are public estimates. Fuel capacity and the burn curve are set together so that the published 4,400 nm at 20 kn comes out.",
+  "figures": {
+    "displacement": {
+      "value": 9217,
+      "min": 9200,
+      "max": 9700,
+      "unit": "t",
+      "source": "Navy DDG fact page (public.navy.mil/surfor/ddg90 specs), seen in search results Dec 2026: 9,217 tons Flight IIA as built; upper value from press reports of later ships"
+    },
+    "maxSpeed": {
+      "value": 31,
+      "min": 30,
+      "max": 32,
+      "unit": "kn",
+      "source": "NAVSEA DDG-51 fact sheet: '30+ knots'; upper value is an estimate"
+    },
+    "cruiseSpeed": {
+      "value": 20,
+      "min": 20,
+      "max": 20,
+      "unit": "kn",
+      "source": "Navy DDG fact page (public.navy.mil/surfor/ddg90 specs), seen in search results Dec 2026: range is quoted at 20 kn"
+    },
+    "acceleration": {
+      "value": 0.25,
+      "min": 0.15,
+      "max": 0.33,
+      "unit": "m/s2",
+      "source": "Estimate: thrust from 100,000 shp at 31 kn over 9,200 t gives 0.33 at most; reduced for turbine and propeller limits"
+    },
+    "deceleration": {
+      "value": 0.1,
+      "min": 0.05,
+      "max": 0.2,
+      "unit": "m/s2",
+      "source": "Estimate: easing down on hull drag with some astern pitch, not a crash stop"
+    },
+    "turnRadius": {
+      "value": 350,
+      "min": 300,
+      "max": 450,
+      "unit": "m",
+      "source": "Estimate: tactical diameter of about 4.5 ship lengths, usual for destroyers"
+    },
+    "turnSpeedLoss": {
+      "value": 0.15,
+      "min": 0.1,
+      "max": 0.2,
+      "unit": "ratio",
+      "source": "USNI Proceedings, January 2019 (LPD-17 handling note): a Burke loses 10-20% of its speed as it turns"
+    },
+    "twistRate": {
+      "value": 0.3,
+      "min": 0.2,
+      "max": 0.5,
+      "unit": "deg/s",
+      "source": "Estimate: turning on the spot with one shaft ahead and one astern"
+    },
+    "draft": {
+      "value": 9.4,
+      "min": 9.3,
+      "max": 9.9,
+      "unit": "m",
+      "source": "Wikipedia ship pages: 31 ft (9.4 m), seen in search results Dec 2026"
+    },
+    "mastHeight": {
+      "value": 40,
+      "min": 35,
+      "max": 46,
+      "unit": "m",
+      "source": "Estimate: from public profile drawings; used for horizons from step 2"
+    },
+    "fuelCapacity": {
+      "value": 1250,
+      "min": 1150,
+      "max": 1450,
+      "unit": "t",
+      "source": "Estimate: burn at 20 kn times the published 4,400 nm range; no published capacity confirmed"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    }
+  },
+  "curves": {
+    "fuelBurn": {
+      "xUnit": "kn",
+      "unit": "kg/h",
+      "source": "Estimate through public anchors: ship total of about 600-7,000 gal/h across its speed range (Navy patent text), one shaft trailed up to about 20.5 kn (USNI Proceedings, June 2002), 4,400 nm at 20 kn. Includes electrical load. 3.2 kg/gal.",
+      "points": [
+        [0, 1700, 1400, 2100],
+        [10, 2700, 2200, 3200],
+        [16, 4200, 3600, 4900],
+        [20, 5650, 5000, 6400],
+        [25, 10000, 8500, 11500],
+        [30, 19200, 17000, 21500],
+        [32, 23500, 21000, 26000]
+      ]
+    }
+  },
+  "silhouette": {
+    "length": 155.3,
+    "source": "Drawn in-house from public overhead photographs: 509.5 ft long, about 20 m beam",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 77.6],
+          [1.6, 72],
+          [4.2, 60],
+          [6.8, 46],
+          [8.8, 30],
+          [9.9, 12],
+          [10, -20],
+          [9.8, -45],
+          [9, -66],
+          [8.2, -77.6],
+          [0, -77.6]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 49.5],
+          [1.1, 49],
+          [1.4, 46],
+          [0.7, 45],
+          [0.4, 52],
+          [0, 52]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-4.2, 40],
+          [4.2, 40],
+          [4.2, 33],
+          [-4.2, 33]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 29],
+          [4.5, 27],
+          [8.4, 20],
+          [8.4, 7],
+          [6, 3],
+          [0, 3]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -2],
+          [3.2, -2],
+          [3.2, -11],
+          [0, -11]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -17],
+          [3.4, -17],
+          [3.4, -26],
+          [0, -26]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -30],
+          [8.2, -30],
+          [8.2, -50],
+          [0, -50]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-3.8, -32],
+          [3.8, -32],
+          [3.8, -39],
+          [-3.8, -39]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -54],
+          [6, -54],
+          [6, -74],
+          [0, -74]
+        ]
+      }
+    ]
+  }
+}

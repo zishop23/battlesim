@@ -1,0 +1,226 @@
+{
+  "id": "fa-18e",
+  "name": "F/A-18E Super Hornet",
+  "shortName": "F/A-18E",
+  "symbol": "F",
+  "domain": "air",
+  "role": "Carrier strike fighter",
+  "notes": "Clean aircraft with wingtip missiles. Speed, climb and fuel use come from lift, drag and thrust, so altitude, weight and later stores all matter. Drag figures were fitted to the published range.",
+  "figures": {
+    "emptyMass": {
+      "value": 32081,
+      "min": 30600,
+      "max": 32081,
+      "unit": "lb",
+      "source": "32,081 lb on several public sites (militarydex.com and others); 30,600 lb on airfighters.com"
+    },
+    "zeroFuelMass": {
+      "value": 33300,
+      "min": 32800,
+      "max": 33900,
+      "unit": "lb",
+      "source": "Estimate: empty weight plus pilot, gun ammunition, pylons and two AIM-9X"
+    },
+    "fuelCapacity": {
+      "value": 14400,
+      "min": 14400,
+      "max": 14700,
+      "unit": "lb",
+      "source": "Internal fuel: 14,400 lb (warriorlodge.com specifications), 14,700 lb (defencedb.com)"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 490,
+      "min": 470,
+      "max": 510,
+      "unit": "kn",
+      "source": "Estimate: about Mach 0.85 at 35,000 ft"
+    },
+    "cruiseAltitude": {
+      "value": 35000,
+      "min": 30000,
+      "max": 40000,
+      "unit": "ft",
+      "source": "Estimate: usual best-range height for the type"
+    },
+    "ceiling": {
+      "value": 50000,
+      "min": 50000,
+      "max": 52300,
+      "unit": "ft",
+      "source": "50,000 ft (flugzeuginfo.net, defencedb.com); 52,300 ft (militarydex.com)"
+    },
+    "climbRateMax": {
+      "value": 30000,
+      "min": 20000,
+      "max": 44882,
+      "unit": "ft/min",
+      "source": "44,882 ft/min peak on public sites; likely value lowered as an ordinary-climb limit. Actual climb comes from thrust and weight"
+    },
+    "descentRateMax": {
+      "value": 8000,
+      "min": 6000,
+      "max": 15000,
+      "unit": "ft/min",
+      "source": "Estimate: ordinary idle descent"
+    },
+    "turnLoad": {
+      "value": 2,
+      "min": 1.5,
+      "max": 2.5,
+      "unit": "g",
+      "source": "Estimate: 60-degree bank for a course change. The airframe limit of about 7.5 g is for combat, in a later step"
+    },
+    "wingArea": {
+      "value": 500,
+      "min": 500,
+      "max": 501,
+      "unit": "ft2",
+      "source": "500 ft2 on most public sites; 501 ft2 on flugzeuginfo.net"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0265,
+      "min": 0.024,
+      "max": 0.029,
+      "unit": "",
+      "source": "Estimate: typical for a twin-engine fighter with pylons, fitted to the published range"
+    },
+    "inducedDrag": {
+      "value": 0.14,
+      "min": 0.125,
+      "max": 0.155,
+      "unit": "",
+      "source": "Estimate: from aspect ratio 4.0 and a typical fighter span efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.4,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate: manoeuvring flaps, moderate angle of attack"
+    },
+    "thrustDry": {
+      "value": 26000,
+      "min": 26000,
+      "max": 29400,
+      "unit": "lbf",
+      "source": "Two F414-GE-400: 13,000 lbf each (recalled) to 14,700 lbf (Wikipedia F414 page, via search)"
+    },
+    "thrustAfterburner": {
+      "value": 44000,
+      "min": 42000,
+      "max": 44000,
+      "unit": "lbf",
+      "source": "Two F414-GE-400 at 22,000 lbf each (GE F414 datasheet)"
+    },
+    "sfcDry": {
+      "value": 0.81,
+      "min": 0.724,
+      "max": 0.84,
+      "unit": "lb/lbf/h",
+      "source": "0.84 (Wikipedia F414 page) and 0.724 (Wikipedia fuel-consumption table), via search; likely value between them"
+    },
+    "sfcAfterburner": {
+      "value": 1.8,
+      "min": 1.7,
+      "max": 1.85,
+      "unit": "lb/lbf/h",
+      "source": "1.85 on Wikipedia F414 page, marked there as uncited"
+    },
+    "idleFuelFlow": {
+      "value": 1400,
+      "min": 1000,
+      "max": 1800,
+      "unit": "lb/h",
+      "source": "Estimate: two engines at flight idle"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Mach 1.6-1.8 at height on public sites; low-altitude limit is an estimate",
+      "points": [
+        [0, 1.05, 1.0, 1.15],
+        [15000, 1.25, 1.2, 1.4],
+        [36000, 1.6, 1.6, 1.8],
+        [50000, 1.6, 1.5, 1.8]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "ratio",
+      "source": "Estimate: usual rise in fighter drag near and above the speed of sound, as a multiple of low-speed drag",
+      "points": [
+        [0, 1, 1, 1],
+        [0.85, 1, 1, 1],
+        [0.92, 1.25, 1.15, 1.35],
+        [1.0, 2.0, 1.8, 2.2],
+        [1.1, 2.3, 2.1, 2.5],
+        [1.4, 2.2, 2.0, 2.4],
+        [1.8, 2.0, 1.8, 2.2]
+      ]
+    }
+  },
+  "silhouette": {
+    "length": 18.31,
+    "source": "Drawn in-house from public three-view drawings: 60.1 ft long, 44.7 ft span",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 9.15],
+          [0.35, 8.2],
+          [0.62, 6.8],
+          [0.78, 5.2],
+          [1.0, 4.6],
+          [1.75, 2.9],
+          [2.05, 1.2],
+          [2.15, 0.55],
+          [6.55, -1.75],
+          [6.7, -0.9],
+          [6.84, -0.9],
+          [6.84, -4.0],
+          [6.6, -4.0],
+          [2.1, -4.55],
+          [2.0, -5.3],
+          [4.05, -7.0],
+          [4.05, -8.55],
+          [1.95, -8.2],
+          [1.5, -7.7],
+          [1.35, -8.7],
+          [0.25, -8.7],
+          [0.2, -7.9],
+          [0, -7.9]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 7.0],
+          [0.42, 6.2],
+          [0.46, 5.0],
+          [0.25, 3.6],
+          [0, 3.2]
+        ]
+      },
+      {
+        "role": "detail",
+        "bothSides": true,
+        "full": [
+          [1.25, -3.4],
+          [1.75, -5.4],
+          [2.35, -6.6],
+          [2.15, -6.7],
+          [1.2, -5.6]
+        ]
+      }
+    ]
+  }
+}

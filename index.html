@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BATTLESIM</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d1b26'/><circle cx='16' cy='16' r='9' fill='none' stroke='%237cc7f2' stroke-width='3'/></svg>">
+</head>
+<body>
+  <header>
+    <h1>BATTLESIM</h1>
+    <div class="clock"><span id="utc"></span><span id="local"></span></div>
+    <div class="time">
+      <button id="pause" title="Space"></button>
+      <button id="slower" title="Slower: −" aria-label="Slower">−</button>
+      <output id="rate"></output>
+      <button id="faster" title="Faster: +" aria-label="Faster">+</button>
+    </div>
+    <div class="tools">
+      <button id="symbols" title="M"></button>
+      <button id="fit" title="0">Whole theatre</button>
+      <button id="help-button" title="H">Controls</button>
+    </div>
+  </header>
+  <main>
+    <div id="map">
+      <canvas id="base"></canvas>
+      <canvas id="overlay" tabindex="0" aria-label="Theatre map"></canvas>
+      <div id="alerts" role="alert"></div>
+      <div id="plotting" hidden>
+        <span>Click the map to add waypoints.</span>
+        <button id="plot-done">Give order</button><button id="plot-undo">Undo point</button><button id="plot-cancel">Cancel</button>
+      </div>
+      <div id="help" hidden>
+        <table>
+          <tr><th>Right-click</th><td>Turn the selected unit toward that point. Control+click and Option+click do the same.</td></tr>
+          <tr><th>Click</th><td>Select a unit</td></tr>
+          <tr><th>Drag, scroll or pinch</th><td>Move the map, zoom</td></tr>
+          <tr><th>R</th><td>Plot a route. Enter gives the order, Backspace removes a point, Escape cancels.</td></tr>
+          <tr><th>← →</th><td>Course 5° left or right (1° with Shift)</td></tr>
+          <tr><th>↑ ↓</th><td>Speed up or down</td></tr>
+          <tr><th>Page Up, Page Down</th><td>Altitude 1,000 ft up or down</td></tr>
+          <tr><th>X</th><td>All stop (ship) or circle here (aircraft)</td></tr>
+          <tr><th>Space, + and −</th><td>Pause, time compression</td></tr>
+          <tr><th>Tab, C</th><td>Next unit, centre on it</td></tr>
+          <tr><th>M, 0, H</th><td>Map symbols, whole theatre, this list</td></tr>
+        </table>
+      </div>
+      <div id="status"><span id="cursor"></span><span id="range"></span><span id="credits"></span></div>
+    </div>
+    <aside>
+      <section id="units" aria-label="Your units"></section>
+      <section id="panel" aria-label="Selected unit"></section>
+      <section id="log" aria-label="Event log"></section>
+    </aside>
+  </main>
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>

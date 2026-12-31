@@ -1,0 +1,8 @@
+{
+  "//": "The simulation core is checked without browser or Node types, so it cannot depend on either.",
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023"], "types": [], "module": "ESNext", "moduleResolution": "bundler",
+    "strict": true, "noUncheckedIndexedAccess": true, "noUnusedLocals": true, "noUnusedParameters": true, "noEmit": true
+  },
+  "include": ["src/sim"]
+}

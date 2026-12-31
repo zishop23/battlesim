@@ -1,0 +1,16 @@
+{
+  "id": "first-watch",
+  "name": "First watch: Okinawa to Taiwan",
+  "start": "2027-04-10T22:00:00Z",
+  "playerSide": "US",
+  "units": [
+    {
+      "id": "ddg-115", "side": "US", "name": "USS Rafael Peralta", "type": "ddg-51-flight-iia",
+      "lat": 25.9, "lon": 127.3, "course": 270, "speedKn": 0, "fuelFraction": 0.95
+    },
+    {
+      "id": "mace-201", "side": "US", "name": "Mace 201", "type": "fa-18e",
+      "lat": 26.3, "lon": 126.8, "course": 250, "speedKn": 420, "altitudeFt": 25000, "fuelFraction": 1
+    }
+  ]
+}
