@@ -211,7 +211,7 @@ The tests also showed two faults in step 2's tracks, now fixed: a circling aircr
 
 Decisions made in step 3, for the owner to overrule:
 
-- A unit steered by hand stays on the player's heading until given back ("Back to mission", key J); it does not rejoin by itself. The rest of its group carries on if it was not the leader, and follows it if it was. A speed or height set by hand lasts only until the next waypoint.
+- A unit steered by hand stays on the player's heading until given back ("Back to mission", key J); it does not rejoin by itself. (Confirmed by the owner.) The rest of its group carries on if it was not the leader, and follows it if it was. A speed or height set by hand lasts only until the next waypoint.
 - Times are typed and shown in UTC, or against one H-hour per side. Moving H-hour moves every mission timed against it.
 - A ship that would be early waits rather than go below 5 kn; an aircraft circles at a slow speed. Both leave when it is time.
 - Slows time: a hostile contact, a time that cannot be met, a unit idle, fuel low, and anything worse. Only listed: mission complete, turning back, over the target.
