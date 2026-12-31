@@ -370,6 +370,8 @@ Known limits: the tanker flies a steady circle, not a racetrack; no weather or d
 
 The step 5b theatre layer builds on the step 5 reactive commander. See docs/FIRST_WATCH.md for sources, limits and assumptions.
 
+Step 6 also closes three gaps in the enemy theatre commander (details in `docs/BUILD_GUIDE.md`, step 6): it strikes only with ships (add bombers such as the H-6N, strike fighters and submarine attacks to its packages), it never strikes land targets (add strikes on charted or reported allied sites such as Kadena), and it handles one target at a time (run several operations at once and keep a reserve).
+
 ## Future: do not build until the owner says so
 
 - **AI staff officer (plans from plain language).** The player types an intent, such as "B-2s from Australia launch cruise missiles at the coastal OTH radars at 04:00; Growlers from the Ford jam those radars from 03:55; F/A-18s release decoys that act as sea-skimming missiles, brief pop-ups and high-flying fighters; each B-2 comes in on its own heading with stealth fighters ahead", and a language model (Claude or another) turns it into an ordinary strike plan using only what the game can already express: packages, roles, routes, timed waypoints, H-hour, release points, decoy profiles, jamming windows.

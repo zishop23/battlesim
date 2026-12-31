@@ -93,6 +93,14 @@ Checks (headless, seeded): moving hidden allied units it has not detected never 
 
 - The first 10-20 platform types per side for the Taiwan scenario, from public sources, each figure with a range and source.
 
+**Also in step 6: three gaps left by step 5b's enemy commander** (the owner's decision to fold them in here). The new Chinese types this step adds should be put to use by the theatre layer (`src/sim/theatre.ts`, `docs/FIRST_WATCH.md`):
+
+1. **Strikes from the air and from under the sea, not only from ships.** Add the bomber and strike types it needs (for example the H-6N, which can refuel in the air, with its air-launched anti-ship and land-attack missiles, and strike fighters) and let the theatre layer build packages that mix ship salvos, bomber and fighter releases and submarine attacks, timed against one H-hour as the player's are.
+2. **Strikes on land targets.** Let it plan strikes on fixed allied sites it knows about, such as airfields (Kadena), with the same rules: the site must be charted or reported, the salvo is sized to the target and what it believes the defences to be, and reserves are kept.
+3. **More than one operation at a time.** Replace the single highest-ranked target with a list of objectives: it can run several operations at once (a strike on one group, a search for another, an airfield strike), share out its forces and weapons between them, and keep a reserve for a new threat.
+
+Record each doctrine choice in `docs/FIRST_WATCH.md` with its public source, as in 5b. Checks: moving undetected allied units still changes nothing; a mixed air and sea package arrives within its planned window; a land strike is never planned against a site it has not charted or had reported; with two well-held targets and enough forces it runs two operations and still keeps a reserve; the same seed replays identically.
+
 ## Step 7: supply
 
 - Fuel and weapons stocks at bases, replenishment at sea, tankers, sortie generation.
