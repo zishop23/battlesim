@@ -4,7 +4,7 @@ import { SHEETS, sheet } from './helpers';
 
 /** Beam, flight deck or span in metres, from public figures. */
 const WIDTH: Record<string, number> = {
-  'b-2': 52.4, 'b-52h': 56.4, 'ea-18g': 13.7, 'f-35a': 10.7, 'f-35c': 13.1, 'fa-18e': 13.6, 'fa-18f': 13.6, 'h-6k': 33, 'j-16': 14.7, 'j-20': 13, 'kc-46a': 47.5, 'kj-500': 40,
+  'b-2': 52.4, 'b-52h': 56.4, 'ea-18g': 13.7, 'f-35a': 10.7, 'f-35c': 13.1, 'fa-18e': 13.6, 'fa-18f': 13.6, 'h-6k': 33, 'h-6n': 33, 'j-16': 14.7, 'j-20': 13, 'kc-46a': 47.5, 'kj-500': 40,
   'cvn-68-nimitz': 76.8, 'cvn-78-ford': 78, 'ddg-51-flight-iia': 20, 'type-052d': 17, 'type-054a': 16, 'type-055': 20, 'evergreen-a-class': 61.5, valemax: 65, vlcc: 60,
 };
 

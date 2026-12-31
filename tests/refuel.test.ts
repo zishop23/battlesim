@@ -16,7 +16,7 @@ const range = (x: number[], digits = 0) => `${Math.min(...x).toFixed(digits)}-${
 
 describe('aerial refuelling', () => {
   it('passes fuel at the rate of the data sheets, out of the tanker’s own tanks', () => {
-    for (const [type, method] of [['f-35a', 'boom'], ['b-2', 'boom'], ['b-52h', 'boom'], ['fa-18e', 'drogue'], ['f-35c', 'drogue']] as const) {
+    for (const [type, method] of [['f-35a', 'boom'], ['b-2', 'boom'], ['b-52h', 'boom'], ['fa-18e', 'drogue'], ['f-35c', 'drogue'], ['h-6n', 'drogue']] as const) {
       const from = type === 'b-52h' ? 0.6 : 0.3, w = duel([TANKER, { id: 'a', type, side: 'US', ...destination(HERE, 200, 20 * NM), speedKn: 440, altitudeFt: 28000, fuelFraction: from }], { likely: true }), t = w.unit('t')!, a = w.unit('a')!;
       expect(tell(w, 'a', { type: 'refuel', tankerId: 't' }).ok).toBe(true);
       const nav = () => (a.nav.kind === 'refuel' ? a.nav : null), before = t.fuel;

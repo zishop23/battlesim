@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 6 · H-6N and platform coverage**
+
+14 US and 11 Chinese sheets including one base each. The H-6N has a distinct probe silhouette and a drogue receiver. The DoD 2023 China report supports the refuelling capability. Conventional fits, receiver rate and H-6K performance proxies are assumptions. In the isolated same-side tanker fixture it went from 30% to full in 37.3 minutes including rendezvous, taking 58,086 lb at 2,000 lb/min. Still-air range to 10% was 3,304 nm at 415 kn and 33,000 ft. All 14 type, outline and refuelling tests passed.
+
 **Step 5b · Approach geometry and full replay**
 
 In tests/theatre.test.ts seeds 1–3, three aligned pairs requested a new station before committing any rounds. All three stopped repositioning when the track disappeared. All three separate 700 s twelve-round package replay pairs matched byte for byte. The bearing thresholds are fictional assumptions documented in docs/FIRST_WATCH.md.
