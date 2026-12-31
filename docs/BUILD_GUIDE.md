@@ -58,7 +58,7 @@ Checks:
 
 - **Strike planning:** release points on routes (weapon or decoy, quantity, time or place), weapon flight times included, so ship-launched missiles, bombers, jammers, decoys and escorts can be timed to arrive in a chosen order. A strike timeline view checks fuel, reach, tanker meetings and airspace conflicts before launch; during the strike units report deviations, and the player can retime or abort.
 
-- The specific types the weapons need, each with its own data sheet: for example a Ford- and a Nimitz-class carrier, F-35C, F/A-18E/F and EA-18G Growler, and Virginia- and Los Angeles-class submarines on the allied side, with their Chinese counterparts.
+- The specific types the weapons need, each with its own data sheet: for example a Ford- and a Nimitz-class carrier, F-35C, F/A-18E/F and EA-18G Growler, Virginia- and Los Angeles-class submarines, and US Air Force types such as the B-2, B-52, B-1B, F-22, F-35A and KC-46 tanker on the allied side, with their Chinese counterparts.
 
 - Weapon data sheets, magazines and loadouts (aircraft loads from base stocks, ship missile cells, submarine torpedo rooms).
 - Weapon flight and guidance, seekers and countermeasures, chance of a hit from the physics, salvo size and fire doctrine.
