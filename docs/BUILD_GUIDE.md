@@ -78,6 +78,8 @@ Checks:
 
 ## Step 8: taking direct command
 
+- **Fighter cockpit:** one aircraft's 2D cockpit suite (flight data, radar, tactical situation display, radar warning receiver, stores and master arm, countermeasures, target lock), flown with heading, altitude, speed and manoeuvre commands (break, beam, notch, crank, drag), firing and defending with the same sensor and missile physics as the rest of the game. First for the F/A-18E, then per type.
+
 - Select one unit and run it with full controls; SUBSIM-style submarine controls first (its acoustic model ported over).
 
 ## How to ask for the next step
