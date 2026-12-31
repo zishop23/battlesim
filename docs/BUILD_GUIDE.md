@@ -68,6 +68,14 @@ Checks:
 
 - Theatre, group and unit layers; doctrine; acts only on its own tracks; can be deceived.
 
+**Do these first in the step 5 session (the owner's requests after 4b):**
+
+1. **Decoy judgement that can be wrong.** Today `show()` in `picture.ts` labels any air track that climbs into view and drops away within 90 s a decoy, so the pop-up profile was called a decoy 12 times in 12, and a real missile's pop-up before impact would be too. Replace it with a tentative judgement built from what the side's sensors actually gave it: how long and how often the track was seen, by how many sensors and which kinds, the quality of the fix, speed, height history and manoeuvres, radar size where measured, and whether it was seen being released. Short, poor observation should leave a decoy and a real weapon hard to tell apart; long, good observation from several sensors should usually get it right. The label stays a judgement with a confidence, never truth. Check with seeded runs: how often each decoy profile and each real weapon is called missile, fighter, decoy or unknown, against observation time and sensor count; a real missile's terminal pop-up must not be called a decoy most of the time.
+2. **Echo gets real decoys' features.** Keep the name Echo (the owner's choice). Give it the capabilities publicly described for real air-launched decoys of its kind: a programmable route of many waypoints with heights and speeds, a radar return that can be set to look like different aircraft types within its sheet's limits, loitering, and a jamming version (Echo-J) that can carry out a jamming window like a Growler's, with less power. All limited by its data sheet, with value, range and source as usual.
+3. **Escort modes.** The player chooses how fighters escort, per escort or per package: close escort (stays with the protected aircraft at a set distance and position, and follows it if it is late, early or rerouted), forward sweep (flies a set distance or time ahead along the protected route to clear it), high cover (above and behind), and route or area patrol (holds a station along the route for a time window). Each keeps to its weapons doctrine and self-defence orders; the mode is the player's order, not initiative. Check: a close escort stays within its set distance when the protected bomber is delayed or rerouted; a sweep stays its set distance ahead.
+
+Then the enemy AI itself: it must react to the decoys, jamming and strike packages only through its own picture.
+
 ## Step 6: data sheets
 
 - The first 10-20 platform types per side for the Taiwan scenario, from public sources, each figure with a range and source.

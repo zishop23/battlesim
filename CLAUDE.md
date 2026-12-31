@@ -43,6 +43,9 @@ Port the physics into the shared core in TypeScript; don't copy the single-file 
   - **Strike packages:** the player can build a package rather than set up each unit alone: pick the units, give each a role (striker, escort, jammer, decoy carrier, tanker), set H-hour, and the planner lays out each one's route and times from its role, which the player can then change unit by unit.
   - **Decoy behaviour profiles,** chosen per decoy or group at the release point: mimic a cruise missile (low over the sea at missile speed), show briefly in an enemy radar's view and then turn away (to look like more weapons released), mimic a fighter on an ordinary high-altitude sortie, or a plain route. A decoy is limited by its own data sheet (speed, range, height, how big it looks to radar and whether it can carry a jammer), and the enemy can only tell it apart from the real thing with its own sensors and reports.
   - **Jamming windows:** a jammer's task can be timed (from H-5 to H+10, say) and aimed at chosen radars or a sector, so it is active when the missiles or decoys need it.
+  - **Escort modes,** chosen by the player per escort or package: close escort (stays with the protected aircraft and follows it if it is late or rerouted), forward sweep (a set distance or time ahead along the route), high cover, and route or area patrol. The mode is an order, not initiative; doctrine and self-defence still apply.
+  - **Decoys are judged, not revealed.** The enemy's label for an air track (missile, fighter, decoy) is a judgement with a confidence built only from its own sensors' observations, and can be wrong: brief, poor observation leaves decoys and real weapons hard to tell apart.
+  - **Echo** stays a fictional name (the owner's choice) but gets the features publicly described for real air-launched decoys: programmable multi-waypoint route, a radar return set to look like chosen aircraft, loitering, and a jamming version (Echo-J).
 - **Taking command of a single aircraft gives a cockpit suite, as SUBSIM gives a submarine's control room.** 2D displays, no outside view: the flight data (heading, speed, altitude, g, fuel), the radar display, the tactical situation display, the radar warning receiver, the stores and weapons page with master arm, the countermeasures panel (chaff, flares, jammer, programs) and target lock. The player flies it with commands, not a stick: heading, altitude and speed, plus defensive and attack manoeuvres (break turn, beam, notch, crank, drag, climb, dive). Each type gets its own suite, so an F-35's single wide touchscreen differs from an F/A-18's separate screens. Built from public descriptions, with the same physics the rest of the game uses.
 - Weapons are finite: loadout choice, weapon-to-target choice, salvo size, depletion, resupply and attrition are central, above all for air and sea.
 - Every platform, weapon and sensor type has its own data sheet. Modern figures come from public sources and are estimates: store a likely value plus a range and a source.
@@ -334,6 +337,10 @@ Decisions for the owner to overrule:
 - The H-6K cannot refuel in the air (the H-6N can); the KJ-500 is also left without. China has no tanker yet.
 
 Known limits: the tanker flies a steady circle, not a racetrack; no weather or damage limits on refuelling; refuelling at the end of an escort, patrol or search track is not offered, only on the way in or on a transit. How fast each aircraft takes fuel and the refuelling speed are estimates; the KC-46A's largest offload (207,672 lb) could not be confirmed. Check them in step 6.
+
+## Next: step 5, the enemy AI commander
+
+Do first, in this order (details in `docs/BUILD_GUIDE.md`, step 5): replace the fixed 90-second decoy rule in `show()` (`picture.ts`) with a judgement that can be wrong; give Echo real decoys' features and add Echo-J; add escort modes. Then the enemy AI, which reacts to decoys, jamming and packages only through its own picture.
 
 ## Future: do not build until the owner says so
 
