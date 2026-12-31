@@ -113,6 +113,7 @@ Decisions made in step 1, for the owner to overrule:
 - An aircraft out of fuel glides down and is lost. There is nowhere to land yet.
 - The fuel-low alert comes at 30% for both types.
 - Alerts slow time to 1x. Steadying on a course or reaching a height is only logged.
+- Controls follow SUBSIM: the same steering clicks, zoom formula (`wheelK`), arrow, Page Up/Down, Space, C and H keys, and its colours. Keys 1-4 run at 1x, 60x, 600x and 3600x.
 - The scenario starts paused on 10 Apr 2027 (placeholder date), 06:00 Taiwan time.
 
 Known limits: no wind or current; the sea floor is 1 arc-minute, too coarse for harbours; many data sheet figures are estimates, or came from search summaries of the named pages because the pages could not be opened from the session, so check them in step 6.

@@ -8,8 +8,8 @@ import places from '../../data/places.json';
 import { drawSilhouette, drawSymbol } from './silhouette';
 import type { View } from './view';
 
-export const SIDE_COLOUR: Record<string, string> = { US: '#7cc7f2' };
-const OTHER_SIDE = '#f07a6a', ROUTE = '#f2c66d', DANGER = '#ff7f6b', GRID = '#b9d3e020', INK = '#c9d8e0';
+export const SIDE_COLOUR: Record<string, string> = { US: '#5cc8ff' };
+const OTHER_SIDE = '#ff5a50', ROUTE = '#ffc14d', DANGER = '#ff5f6d', GRID = '#b9d3e020', INK = '#c9d8e0';
 
 export interface OverlayState {
   world: World; view: View; units: Unit[]; selected: string | null; symbols: boolean;

@@ -9,8 +9,14 @@ export interface MapInput {
   changed(): void;
 }
 
-/** How strongly one unit of scrolling zooms. A pinch reports much smaller numbers than a two-finger scroll. */
-const WHEEL_K = 0.0016, PINCH_K = 0.009, WHEEL_MAX = 60;
+/**
+ * SUBSIM's zoom feel: follows scroll distance, about 15% for a mouse notch. A trackpad pinch
+ * arrives as a wheel event with ctrlKey and small numbers, so it is scaled up.
+ */
+function wheelK(e: WheelEvent): number {
+  const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 6 : 1);
+  return Math.exp(-Math.max(-150, Math.min(150, px)) * 0.0014);
+}
 
 export function attachMapInput(canvas: HTMLCanvasElement, view: View, on: MapInput): void {
   const at = (e: MouseEvent): Point => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -56,8 +62,7 @@ export function attachMapInput(canvas: HTMLCanvasElement, view: View, on: MapInp
   canvas.addEventListener('dblclick', (e) => on.doubleClick(at(e)));
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const lines = e.deltaMode === 1 ? 16 : 1, d = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, e.deltaY * lines));
-    view.zoom(Math.exp(-d * (e.ctrlKey ? PINCH_K : WHEEL_K)), at(e));
+    view.zoom(wheelK(e), at(e));
     on.changed();
   }, { passive: false });
 }

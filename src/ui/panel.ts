@@ -29,7 +29,7 @@ function routeToGo(u: Unit): number {
 function describeOrder(u: Unit): string {
   if (u.status === 'lost') return 'Lost';
   switch (u.nav.kind) {
-    case 'none': return u.orderedSpeed > 0 ? 'Keep heading' : 'No orders: stopped';
+    case 'none': return u.orderedSpeed > 0 ? 'Keep heading' : u.speed > 0 ? 'No orders: stopping' : 'No orders: stopped';
     case 'course': return `Steer ${formatCourse(u.nav.course)}`;
     case 'hold': return 'Circling here';
     case 'route': {

@@ -1,7 +1,8 @@
 :root {
   color-scheme: dark;
-  --ground: #0d1b26; --line: #2a4152; --ink: #dce7ee; --quiet: #93a9b7;
-  --friend: #7cc7f2; --amber: #f2c66d; --danger: #ff7f6b; --button: #1c3343;
+  /* SUBSIM's palette */
+  --ground: #08111d; --line: #1f3448; --ink: #d3e3f1; --quiet: #8ba0b4;
+  --friend: #5cc8ff; --amber: #ffc14d; --danger: #ff5f6d; --button: #18304a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -11,7 +12,7 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 15px; font-weight: 700; letter-spacing: .06em; }
 h2 { font-size: 15px; font-weight: 600; }
 button { font: inherit; color: var(--ink); background: var(--button); border: 1px solid var(--line); border-radius: 4px; padding: 4px 11px; cursor: pointer; }
-button:hover { background: #27465a; }
+button:hover { background: #244669; }
 :focus-visible { outline: 2px solid var(--friend); outline-offset: 1px; }
 #overlay:focus-visible { outline: none; }
 
@@ -30,13 +31,13 @@ main { flex: 1; min-height: 0; display: flex; }
 #overlay { cursor: default; }
 #overlay.dragging { cursor: grabbing; }
 #overlay.plotting { cursor: crosshair; }
-#status { position: absolute; inset: auto 0 0 0; display: flex; gap: 22px; padding: 5px 14px; background: #0d1b26e0; pointer-events: none; white-space: pre; min-height: 30px; overflow: hidden; }
+#status { position: absolute; inset: auto 0 0 0; display: flex; gap: 22px; padding: 5px 14px; background: #08111de0; pointer-events: none; white-space: pre; min-height: 30px; overflow: hidden; }
 #credits { margin-left: auto; color: var(--quiet); font-size: 12px; pointer-events: auto; }
 #alerts { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); display: grid; gap: 6px; width: max-content; max-width: calc(100% - 32px); }
 #alerts > div, #plotting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 5px; background: #33241cf2; border: 1px solid var(--amber); }
 #alerts > div span { flex: 1; margin-right: 8px; }
-#plotting { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); background: #0d1b26f2; }
-#help { position: absolute; top: 28px; right: 14px; max-width: 430px; padding: 10px 14px; background: #0d1b26f5; border: 1px solid var(--line); border-radius: 5px; }
+#plotting { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); background: #08111df2; }
+#help { position: absolute; top: 28px; right: 14px; max-width: 430px; padding: 10px 14px; background: #08111df5; border: 1px solid var(--line); border-radius: 5px; }
 #help th { text-align: left; font-weight: 600; padding: 3px 14px 3px 0; vertical-align: top; min-width: 130px; }
 #help td { color: var(--quiet); padding: 3px 0; }
 

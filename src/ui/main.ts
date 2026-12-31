@@ -94,6 +94,7 @@ async function start(): Promise<void> {
     if (kind === 'speed') order({ type: 'speed', speed: Math.max(0, Math.round(u.orderedSpeed / KNOT) + by) * KNOT });
     if (kind === 'altitude' && u.domain === 'air') order({ type: 'altitude', altitude: u.orderedAltitude + by * FOOT });
   };
+  const runAt = (rate: number) => () => { time.rate = rate; time.paused = false; };
   const KEYS: Record<string, (e: KeyboardEvent) => void> = {
     ' ': () => { time.paused = !time.paused; },
     '+': () => time.faster(), '=': () => time.faster(), '-': () => time.slower(), '_': () => time.slower(),
@@ -101,6 +102,7 @@ async function start(): Promise<void> {
     ArrowUp: () => nudge('speed', chosen()?.domain === 'air' ? 10 : 1), ArrowDown: () => nudge('speed', chosen()?.domain === 'air' ? -10 : -1),
     PageUp: () => nudge('altitude', 1000), PageDown: () => nudge('altitude', -1000),
     Tab: () => { const all = mine(); select(all[(all.findIndex((u) => u.id === selected) + 1) % all.length]!.id); },
+    '1': runAt(1), '2': runAt(60), '3': runAt(600), '4': runAt(3600), // as SUBSIM's 1-4
     Enter: finishPlot, Escape: () => setPlot(null), Backspace: () => { plot?.pop(); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
