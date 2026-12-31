@@ -282,7 +282,6 @@
       "id": "nav-ship",
       "kind": "radar",
       "name": "warship navigation radar",
-      "alsoFitted": "most Chinese warships",
       "figures": {
         "frequency": {
           "value": 9.4,
@@ -368,7 +367,8 @@
           "unit": "m",
           "source": "Estimate for this class of radar"
         }
-      }
+      },
+      "navigation": true
     },
     {
       "id": "type-922",

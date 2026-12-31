@@ -1,27 +1,25 @@
-import { isAlert } from '../sim/events';
+import type { Level, SimEvent } from '../sim/events';
 import type { Figure } from '../sim/datasheet';
 import { bearing, distance } from '../sim/geo';
 import type { Contact } from '../sim/picture';
 import { FOOT, KNOT, NM, POUND } from '../sim/measure';
 import { atmosphere } from '../sim/atmosphere';
 import type { Order } from '../sim/orders';
-import type { Unit } from '../sim/unit';
+import { pointName } from '../sim/missions/plan';
+import { type PlanOrder, resolveTime } from '../sim/missions/types';
+import { EMISSIONS, type EmissionState, type Unit, emissionState, emissionStates } from '../sim/unit';
 import { type World, formatCourse } from '../sim/world';
 import { CONTACT_COLOUR, contactName } from './contacts';
+import { el, setText } from './dom';
 import { formatDuration, formatNm, formatPosition, formatTime, whole } from './format';
 
 export interface PanelActions {
   toggle: { radar(): void; activeSonar(): void; ais(): void; towedArray(): void };
+  /** Open the planner for these units; make them a group. */
+  plan(unitIds: string[]): void; group(unitIds: string[]): void;
+  issue(plan: PlanOrder): void;
   order(o: Order): void; plot(): void; centre(id: string): void; select(id: string): void; showContact(id: number): void; pickContact(id: number): void;
 }
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-};
-const setText = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; };
 
 function routeToGo(u: Unit): number {
   if (u.nav.kind !== 'route') return 0;
@@ -36,11 +34,26 @@ function describeOrder(u: Unit): string {
     case 'none': return u.orderedSpeed > 0 ? 'Keep heading' : u.speed > 0 ? 'No orders: stopping' : 'No orders: stopped';
     case 'course': return `Steer ${formatCourse(u.nav.course)}`;
     case 'hold': return 'Circling here';
+    case 'station': return 'Keeping station';
     case 'route': {
       const d = routeToGo(u), n = u.nav.points.length;
       return `Waypoint ${u.nav.next + 1} of ${n}: ${formatNm(d)} to go, ${formatDuration(d / Math.max(u.speed, u.orderedSpeed * 0.5))}`;
     }
   }
+}
+
+/** What the unit's mission is doing now, or null when it has none. */
+function describeMission(u: Unit, world: World): string | null {
+  const at = world.missions.of(u.id);
+  if (!at) return null;
+  const { mission: m, member } = at, hour = world.missions.hHour[m.side] ?? null, clock = (t: number) => formatTime(world.startMs + t * 1000, false);
+  if (m.status === 'waiting') { const t = resolveTime(m.spec.start, hour); return `${m.name}: starts ${t === null ? 'when H-hour is set' : clock(t)}`; }
+  if (member.state === 'steered') return `${m.name}: you are steering`;
+  if (member.state === 'returning') return `${m.name}: going back`;
+  if (!m.path.length) return `${m.name}: with ${world.unit(m.spec.escortId!)?.name}`;
+  if (world.missions.leader(m)?.unit !== u) return `${m.name}: with ${world.missions.leader(m)?.unit.name}`;
+  const p = m.path[m.next]!, t = resolveTime(p.time, hour);
+  return `${m.name}: ${m.holding ? 'waiting to go' : 'on the way'} to ${pointName(p, m.next)}${t === null ? '' : `, due ${clock(t)}`}`;
 }
 
 /** The selected unit: readings, orders and buttons. Rebuilt when the selection changes, refreshed every frame. */
@@ -69,6 +82,7 @@ export class UnitPanel {
       this.refreshers.push((x) => setText(td, value(x)));
     };
     row('Orders', describeOrder);
+    row('Mission', (x) => describeMission(x, this.world) ?? 'None');
     row('Course', (x) => formatCourse(x.course));
     row('Speed', (x) => `${(x.speed / KNOT).toFixed(air ? 0 : 1)} kn${air ? `, Mach ${(x.speed / atmosphere(x.altitude).soundSpeed).toFixed(2)}` : ''}`);
     if (air) row('Altitude', (x) => `${whole(x.altitude / FOOT)} ft${Math.abs(x.verticalSpeed) > 0.5 ? `, ${x.verticalSpeed > 0 ? '+' : '−'}${whole(Math.abs(x.verticalSpeed) / FOOT * 60)} ft/min` : ''}`);
@@ -115,10 +129,16 @@ export class UnitPanel {
 
     const buttons = el('div', 'buttons');
     const button = (name: string, key: string, f: () => void) => { const b = el('button', '', name); b.title = key; b.onclick = f; buttons.append(b); };
+    button('Plan mission', 'P', () => this.act.plan(this.world.missions.groups.find((g) => g.unitIds.includes(u.id))?.unitIds ?? [u.id]));
     button('Plot route', 'R', () => this.act.plot());
     button(air ? 'Circle here' : 'All stop', 'X', () => this.act.order({ type: 'stop' }));
     button('Centre', 'C', () => this.act.centre(u.id));
-    this.root.append(buttons, this.sensorSwitches(u));
+    const mission = el('div', 'buttons'), back = el('button', '', 'Back to mission'), drop = el('button', '', 'Cancel mission');
+    back.title = 'J'; back.onclick = () => this.act.issue({ type: 'resume', unitId: u.id });
+    drop.onclick = () => { const at = this.world.missions.of(u.id); if (at) this.act.issue({ type: 'cancel', missionId: at.mission.id }); };
+    mission.append(back, drop);
+    this.refreshers.push((x) => { const at = this.world.missions.of(x.id); mission.hidden = !at; back.hidden = at?.member.state !== 'steered' || at.mission.status !== 'running'; });
+    this.root.append(mission, buttons, this.standingOrders(u), this.sensorSwitches(u));
 
     const more = el('details'), sheet = el('table', 'sheet');
     more.append(el('summary', '', 'Data sheet'), el('p', 'quiet', 'Public estimates. This run’s true figures lie somewhere in each range.'), sheet);
@@ -143,6 +163,25 @@ export class UnitPanel {
     this.root.append(more);
   }
 
+  /** What it may do without asking, and what it may transmit. */
+  private standingOrders(u: Unit): HTMLElement {
+    const box = el('div', 'standing'), perf = this.world.performance(u);
+    const pick = (name: string, title: string, options: [string, string][], get: (x: Unit) => string, set: (v: string) => void) => {
+      const lab = el('label', '', name), s = el('select'); lab.title = title;
+      s.append(...options.map(([v, t]) => new Option(t, v))); s.onchange = () => { set(s.value); s.blur(); };
+      lab.append(s); box.append(lab);
+      this.refreshers.push((x) => { if (document.activeElement !== s && s.value !== get(x)) s.value = get(x); });
+    };
+    pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral. Nothing fires until step 4.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
+    pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold. Nothing to defend against until step 4.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
+    const states = emissionStates(perf);
+    if (states.length > 1) {
+      pick('Emissions', 'Everything it transmits at once. The buttons below change one thing at a time.', [...states.map((k): [string, string] => [k, EMISSIONS[k].name]), ['', 'set by hand']], (x) => emissionState(x, perf) ?? '', (v) => { if (v) this.act.order({ type: 'emissions', state: v as EmissionState }); });
+      box.querySelector<HTMLOptionElement>('option[value=""]')!.disabled = true;
+    }
+    return box;
+  }
+
   /** Radar, active sonar and towed array: only what this unit carries. */
   private sensorSwitches(u: Unit): HTMLElement {
     const box = el('div', 'buttons sensors'), kinds = this.world.performance(u).sheet.sensors, on = (b: HTMLButtonElement, yes: boolean) => { b.classList.toggle('on', yes); b.setAttribute('aria-pressed', String(yes)); };
@@ -150,7 +189,7 @@ export class UnitPanel {
       const b = el('button'); b.title = `${title} (${key})`; b.onclick = click; box.append(b);
       this.refreshers.push((x) => { const [t, yes] = show(x); setText(b, t); on(b, yes); });
     };
-    if (kinds.some((s) => s.kind === 'radar')) add('E', 'Searches, but can be heard far off', this.act.toggle.radar, (x) => [`Radar ${x.sensors?.radar ? 'on' : 'off'}`, !!x.sensors?.radar]);
+    if (kinds.some((s) => s.kind === 'radar')) add('E', 'Searches, but can be heard far off', this.act.toggle.radar, (x) => [`Radar ${{ off: 'off', navigation: 'nav only', full: 'on' }[x.sensors.radar]}`, x.sensors.radar !== 'off']);
     if (kinds.some((s) => s.figures.pingLevel)) add('A', 'Gives range at once, but gives this ship away', this.act.toggle.activeSonar, (x) => [`Active sonar ${x.sensors?.pinging ? 'on' : 'off'}`, !!x.sensors?.pinging]);
     if (kinds.some((s) => s.kind === 'ais')) add('I', 'Tells every ship in radio range who and where this ship is. It receives either way', this.act.toggle.ais, (x) => [`AIS ${x.sensors.ais ? 'on' : 'silent'}`, x.sensors.ais]);
     if (kinds.some((s) => s.mount === 'towed')) add('T', 'Streams at 15 kn or less', this.act.toggle.towedArray, (x) => {
@@ -163,20 +202,43 @@ export class UnitPanel {
   private current(): Unit | undefined { return this.world.unit(this.shown?.split(' ')[0] ?? ''); }
 }
 
+/** The player's units, groups and missions. Shift+click picks several units to group or send together. */
 export class UnitList {
   private built = '';
-  constructor(private root: HTMLElement, private act: PanelActions) {}
+  readonly picked = new Set<string>();
+  constructor(private root: HTMLElement, private world: World, private side: string, private act: PanelActions) {}
   update(units: Unit[], selected: string | null): void {
-    const key = units.map((u) => u.id + u.status).join() + selected;
+    const groups = this.world.missions.groups.filter((g) => g.side === this.side), missions = this.world.missions.all.filter((m) => m.side === this.side && (m.status === 'waiting' || m.status === 'running'));
+    for (const id of this.picked) if (!units.some((u) => u.id === id && u.status === 'active')) this.picked.delete(id);
+    const key = JSON.stringify([units.map((u) => u.id + u.status), selected, [...this.picked], groups, missions.map((m) => [m.id, m.status, m.members.map((x) => x.state)])]);
     if (key === this.built) return;
     this.built = key;
-    this.root.replaceChildren(...units.map((u) => {
+    const chips = el('div', 'chips'), out: HTMLElement[] = [chips];
+    for (const u of units) {
       const b = el('button', u.id === selected ? 'on' : '', u.name + (u.status === 'lost' ? ' (lost)' : ''));
-      b.setAttribute('aria-pressed', String(u.id === selected));
-      b.onclick = () => this.act.select(u.id);
+      b.classList.toggle('picked', this.picked.has(u.id));
+      b.setAttribute('aria-pressed', String(u.id === selected)); b.title = 'Click to select, Shift+click to pick several';
+      b.onclick = (e) => {
+        if (!e.shiftKey) { this.picked.clear(); this.act.select(u.id); return; }
+        if (!this.picked.size && selected && selected !== u.id) this.picked.add(selected);
+        if (!this.picked.delete(u.id)) this.picked.add(u.id);
+      };
       b.ondblclick = () => this.act.centre(u.id);
-      return b;
-    }));
+      chips.append(b);
+    }
+    const line = (text: string, title: string, click: () => void, ...extra: [string, () => void][]) => {
+      const r = el('div', 'line'), b = el('button', 'plain', text); b.title = title; b.onclick = click; r.append(b);
+      for (const [name, f] of extra) { const x = el('button', 'small', name); x.onclick = f; r.append(x); }
+      out.push(r);
+    };
+    if (this.picked.size > 1) { const ids = [...this.picked]; line(`${ids.length} units picked`, '', () => {}, ['Group them', () => { this.picked.clear(); this.act.group(ids); }], ['Plan mission', () => { this.picked.clear(); this.act.plan(ids); }]); }
+    const name = (id: string) => this.world.unit(id)?.name ?? id;
+    for (const g of groups) line(`${g.name}: ${g.unitIds.map(name).join(', ')}`, 'Select the leader', () => this.act.select(g.unitIds[0]!), ['Plan mission', () => this.act.plan(g.unitIds)], ['Split up', () => this.act.issue({ type: 'disband', groupId: g.id })]);
+    for (const m of missions) {
+      const lead = this.world.missions.leader(m)?.unit.id ?? m.members.find((x) => x.state !== 'out')!.unitId;
+      line(`${m.name}, ${m.status === 'waiting' ? 'not started' : m.members.some((x) => x.state === 'steered') ? 'being steered' : 'under way'}: ${m.members.filter((x) => x.state !== 'out').map((x) => name(x.unitId)).join(', ')}`, 'Select the leader and centre on it', () => { this.act.select(lead); this.act.centre(lead); });
+    }
+    this.root.replaceChildren(...out);
   }
 }
 
@@ -230,29 +292,57 @@ export class ContactList {
   }
 }
 
-/** The newest events first, and a banner for each alert until it is dismissed. */
+const RANK: Record<Level, number> = { critical: 0, alert: 1, notice: 2, log: 3 };
+
+/**
+ * Everything reported to the player. The log keeps it all, newest first. The alert list keeps only
+ * what is waiting for the player, most pressing first; the pressing ones also show on the map.
+ */
 export class EventLog {
   private seen = 0;
-  private list = el('ol');
+  private open: SimEvent[] = [];
+  private log = el('ol', 'log'); private alerts = el('ol', 'open');
+  private tabs = [el('button', 'on', 'Alerts'), el('button', '', 'Event log')] as const;
   constructor(root: HTMLElement, private banners: HTMLElement, private world: World, private side: string, private act: PanelActions) {
-    root.append(el('h2', '', 'Event log'), this.list);
+    const bar = el('div', 'tabs'), clear = el('button', 'small', 'Dismiss all');
+    this.tabs.forEach((b, i) => { b.onclick = () => { this.tabs.forEach((x, j) => { x.classList.toggle('on', i === j); x.setAttribute('aria-pressed', String(i === j)); }); this.alerts.hidden = clear.hidden = i !== 0; this.log.hidden = i !== 1; }; });
+    clear.onclick = () => { this.open = []; this.show(); };
+    this.log.hidden = true;
+    bar.append(...this.tabs, clear); root.append(bar, this.alerts, this.log);
+    this.show();
   }
   update(): void {
+    const before = this.seen;
     for (; this.seen < this.world.events.length; this.seen++) {
       const e = this.world.events[this.seen]!;
       if (e.side !== this.side) continue;
-      const li = el('li', isAlert(e) ? 'alert' : '');
+      const li = el('li', e.level);
       li.append(el('time', '', formatTime(this.world.startMs + e.tick * 1000, false)), el('span', '', e.text));
-      this.list.prepend(li);
-      while (this.list.children.length > 200) this.list.lastChild!.remove();
-      if (isAlert(e)) {
-        const b = el('div'), show = el('button', '', e.trackId === undefined ? 'Show unit' : 'Show contact'), ok = el('button', '', 'Dismiss');
-        show.onclick = () => { if (e.trackId === undefined) { this.act.select(e.unitId); this.act.centre(e.unitId); } else this.act.showContact(e.trackId); b.remove(); };
-        ok.onclick = () => b.remove();
-        b.append(el('span', '', e.text), show, ok);
-        this.banners.append(b);
-        while (this.banners.children.length > 3) this.banners.firstChild!.remove();
-      }
+      this.log.prepend(li);
+      while (this.log.children.length > 200) this.log.lastChild!.remove();
+      if (e.kind === 'unitLost') this.open = this.open.filter((x) => x.unitId !== e.unitId || x.trackId !== undefined); // nothing else about it matters now
+      if (e.level !== 'log') this.open.push(e);
     }
+    // An idle unit that has been given something to do no longer needs anyone.
+    const idle = this.open.filter((e) => (e.kind === 'unitIdle' || e.kind === 'orderComplete') && this.busy(e.unitId));
+    if (idle.length) this.open = this.open.filter((e) => !idle.includes(e));
+    if (idle.length || before !== this.seen) this.show();
+  }
+  private busy(id: string): boolean { const u = this.world.unit(id); return !!this.world.missions.of(id) || u?.nav.kind === 'route' || u?.nav.kind === 'course'; }
+
+  private show(): void {
+    if (this.open.length > 60) this.open = this.open.slice(-60);
+    const sorted = [...this.open].sort((a, b) => RANK[a.level] - RANK[b.level] || b.id - a.id), urgent = sorted.filter((e) => RANK[e.level] < 2);
+    setText(this.tabs[0], `Alerts (${sorted.length})`);
+    const buttons = (e: SimEvent) => {
+      const go = el('button', 'small', e.trackId === undefined ? 'Show unit' : 'Show contact'), ok = el('button', 'small', 'Dismiss');
+      const drop = () => { this.open = this.open.filter((x) => x !== e); this.show(); };
+      go.onclick = () => { if (e.trackId === undefined) { this.act.select(e.unitId); this.act.centre(e.unitId); } else this.act.showContact(e.trackId); drop(); };
+      ok.onclick = drop;
+      return [go, ok];
+    };
+    this.alerts.replaceChildren(...sorted.map((e) => { const li = el('li', e.level), text = el('span', '', e.text), row = el('div', 'buttons'); row.append(...buttons(e)); text.append(row); li.append(el('time', '', formatTime(this.world.startMs + e.tick * 1000, false)), text); return li; }));
+    if (!sorted.length) this.alerts.append(el('li', 'quiet', 'Nothing needs you.'));
+    this.banners.replaceChildren(...urgent.slice(0, 3).map((e) => { const b = el('div', e.level); b.append(el('span', '', e.text), ...buttons(e)); return b; }), ...(urgent.length > 3 ? [el('div', 'more', `${urgent.length - 3} more in the alert list`)] : []));
   }
 }

@@ -5,7 +5,7 @@ import { type LatLon, bearing, destination, distance, turnBetween, wrap360 } fro
 import { KNOT, NM, clamp } from '../measure';
 import { type Identity, type Method, Picture, type Report } from '../picture';
 import { Rng } from '../rng';
-import type { Side, Unit } from '../unit';
+import { type Side, type Unit, radiates } from '../unit';
 import { type Budget, dbSum, excess, look, updateHold } from './detect';
 import { hillsBetween, interceptBudget, radarBudget } from './radio';
 import { type Listener, type Point3, activeBudget, ambientNoise, landBetween, passiveBudgets, soundPath } from './sound';
@@ -59,6 +59,8 @@ export class Sensing {
 
   constructor(private seed: number, sheets: DataSheet[], private ctx: SensingContext) {
     for (const s of sheets) for (const x of s.sensors) if (x.kind === 'radar') {
+      // A warship's navigation radar is much like anyone's: it proves only that a ship is there.
+      if (x.navigation && s.country !== 'civil') { this.emitters.set(x.name, { domain: s.domain }); continue; }
       // What an intercept of this radar proves: only what is true of every type that carries it.
       const e = this.emitters.get(x.name);
       if (!e) this.emitters.set(x.name, { domain: s.domain, category: s.category, country: s.country, ...(x.alsoFitted ? {} : { typeId: s.id }) });
@@ -154,7 +156,7 @@ export class Sensing {
   // ---------- radar ----------
 
   private radar(u: Unit, s: FittedSensor): void {
-    if (!u.sensors!.radar) return;
+    if (!radiates(u, s.sheet)) return;
     const f = s.figures, env = this.ctx.env, h1 = u.altitude + f.get('height'), reach = f.get('maxRange'), half = f.get('fieldOfView');
     for (const v of this.targets(u.side)) {
       if (v.altitude < 0 || !within(u.pos, v.pos, reach)) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
@@ -184,11 +186,11 @@ export class Sensing {
     const f = s.figures, env = this.ctx.env, h1 = u.altitude + f.get('height'), time = this.ctx.time;
     for (const v of this.targets(u.side)) {
       let best = -Infinity, name = '';
-      const range = v.sensors?.radar && within(u.pos, v.pos, 1000e3) ? distance(u.pos, v.pos) : Infinity;
+      const range = v.sensors.radar !== 'off' && within(u.pos, v.pos, 1000e3) ? distance(u.pos, v.pos) : Infinity;
       if (range < 1000e3) {
         const away = Math.abs(turnBetween(v.course, bearing(v.pos, u.pos)));
         for (const x of this.ctx.performance(v).sensors) {
-          if (x.sheet.kind !== 'radar') continue;
+          if (!radiates(v, x.sheet)) continue;
           const e = x.figures, h2 = v.altitude + e.get('height'), side = away > e.get('fieldOfView') ? SIDELOBE : 0;
           const got = excess(interceptBudget(env, v.pos, h2, u.pos, h1, range, e.get('frequency'), e.get('power') - side, f.get('sensitivity')));
           if (got > best && !(got > 0 && hillsBetween(env, u.pos, h1, v.pos, h2, range))) { best = got; name = x.sheet.name; }

@@ -1,6 +1,12 @@
 import type { Side } from './unit';
 
-/** What can be reported. Alerts also slow time compression; later steps add kinds here. */
+/**
+ * How much a report needs the player. Critical and alert slow time compression; a notice waits in
+ * the alert list without slowing anything; a log entry is only written down.
+ */
+export type Level = 'critical' | 'alert' | 'notice' | 'log';
+
+/** Every kind of report and its usual level; later steps add kinds here. */
 export const EVENT_LEVEL = {
   order: 'log',
   levelled: 'log',
@@ -12,14 +18,22 @@ export const EVENT_LEVEL = {
   contactLost: 'log',
   contactRegained: 'log',
   contactHostile: 'alert',
-  pingHeard: 'alert',
+  pingHeard: 'critical',
   orderComplete: 'alert',
   fuelLow: 'alert',
-  fuelOut: 'alert',
+  fuelOut: 'critical',
   shoalStop: 'alert',
-  unitLost: 'alert',
-} as const satisfies Record<string, 'log' | 'alert'>;
+  unitLost: 'critical',
+  missionStarted: 'log',
+  waypoint: 'log',
+  missionComplete: 'notice',
+  missionReturn: 'notice',
+  overTarget: 'notice',
+  timeMissed: 'alert',
+  unitIdle: 'alert',
+} as const satisfies Record<string, Level>;
 
 export type EventKind = keyof typeof EVENT_LEVEL;
-export interface SimEvent { id: number; tick: number; side: Side; unitId: string; kind: EventKind; text: string; trackId?: number }
-export const isAlert = (e: SimEvent): boolean => EVENT_LEVEL[e.kind] === 'alert';
+export interface SimEvent { id: number; tick: number; side: Side; unitId: string; kind: EventKind; level: Level; text: string; trackId?: number }
+/** Needs the player now: slows time. */
+export const isAlert = (e: SimEvent): boolean => e.level === 'critical' || e.level === 'alert';

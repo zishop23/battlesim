@@ -271,7 +271,8 @@
           "unit": "m",
           "source": "Estimate for this class of radar"
         }
-      }
+      },
+      "navigation": true
     },
     {
       "id": "ais",

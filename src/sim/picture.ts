@@ -42,6 +42,8 @@ interface Fix {
   t: number; pos: LatLon; ve: number; vn: number;
   /** Covariance of [east, north, east speed, north speed], 1-sigma, metres and seconds. */
   P: number[][];
+  /** How much more it manoeuvres than expected: 1 on a steady course, more while turning or circling. */
+  unrest?: number;
   method: Method | 'bearings worked out';
 }
 
@@ -102,7 +104,7 @@ function axes(p: number, q: number, r: number): { a: number; b: number; angle: n
 function carry(f: Fix, t: number, k: Kind): Fix {
   const age = Math.max(0, t - f.t), d = Math.min(age, k.deadReckon), late = age - d;
   if (age === 0) return f;
-  const P = f.P.map((r) => r.slice()), q = k.wander, grow = late * Math.max(k.slowest, 1.2 * Math.hypot(f.ve, f.vn)) * 0.5;
+  const P = f.P.map((r) => r.slice()), q = k.wander * (f.unrest ?? 1), grow = late * Math.max(k.slowest, 1.2 * Math.hypot(f.ve, f.vn)) * 0.5;
   for (const i of [0, 1]) {
     const v = i + 2;
     for (const j of [0, 1]) P[i]![j]! += d * (f.P[i + 2]![j]! + f.P[i]![j + 2]!) + d * d * f.P[i + 2]![j + 2]!;
@@ -110,7 +112,11 @@ function carry(f: Fix, t: number, k: Kind): Fix {
     const old = Math.sqrt(P[i]![i]! + (q * d ** 3) / 3);
     P[i]![i] = (old + grow) ** 2;
     P[i]![v]! += (q * d * d) / 2; P[v]![i] = P[i]![v]!;
-    P[v]![v] = Math.min(P[v]![v]! + q * age, k.speedSpread ** 2 * 1.5);
+    P[v]![v]! += q * age;
+  }
+  for (const v of [2, 3]) { // no kind of target has more speed to be wrong about than this
+    const most = k.speedSpread ** 2 * 1.5, now = P[v]![v]!;
+    if (now > most) for (let j = 0; j < 4; j++) { const c = Math.sqrt(most / now); P[v]![j]! *= c; P[j]![v]! *= c; }
   }
   return { ...f, t: f.t + age, pos: offset(f.pos, f.ve * d, f.vn * d), P };
 }
@@ -223,6 +229,8 @@ export class Picture {
     let [ia, ib, ic] = gain();
     const ie = de + f.ve * late, inn = dn + f.vn * late, off = ie * ie * ia + 2 * ie * inn * ib + inn * inn * ic;
     if (off > 100 && !r.guess) return fresh();
+    // Each new position should be off by about 2 on this scale. Much more, over and over, is a target that keeps turning.
+    const unrest = r.guess ? f.unrest ?? 1 : Math.max(1, Math.min(40, (f.unrest ?? 1) * Math.max(0.8, Math.min(2, Math.sqrt(Math.max(0, off) / 2)))));
     if (off > 12) { // it has turned or changed speed: trust the old motion less
       const v = (kind.speedSpread / 2) ** 2;
       f.P[2]![2]! += v; f.P[3]![3]! += v; f.P[0]![0]! += off * mp * 0.1; f.P[1]![1]! += off * ms * 0.1;
@@ -231,12 +239,14 @@ export class Picture {
     const K = f.P.map((row) => [row[0]! * ia + row[1]! * ib, row[0]! * ib + row[1]! * ic]);
     const dx = K.map((g) => g[0]! * ie + g[1]! * inn);
     const P = f.P.map((row, i) => row.map((v, j) => v - K[i]![0]! * f.P[0]![j]! - K[i]![1]! * f.P[1]![j]!));
+    // Rounding would slowly pull the two halves apart, and then the whole estimate.
+    for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) P[i]![j] = P[j]![i] = (P[i]![j]! + P[j]![i]!) / 2;
     k.floorA = Math.min(k.floorA, floorA); k.floorB = Math.min(k.floorB, floorB, k.floorA);
     const e = axes(P[0]![0]!, P[0]![1]!, P[1]![1]!);
     const [fp, fq, fs] = spread(Math.max(e.a, k.floorA), Math.max(e.b, k.floorB), e.angle);
     P[0]![0] = fp; P[0]![1] = P[1]![0] = fq; P[1]![1] = fs;
     const ve = f.ve + dx[2]!, vn = f.vn + dx[3]!, slow = Math.min(1, kind.fastest / Math.max(1, Math.hypot(ve, vn))); // nothing goes faster than its kind can
-    k.fix = { t: f.t, pos: offset(f.pos, dx[0]!, dx[1]!), ve: ve * slow, vn: vn * slow, P, method: poor ? f.method : r.method };
+    k.fix = { t: f.t, pos: offset(f.pos, dx[0]!, dx[1]!), ve: ve * slow, vn: vn * slow, P, unrest, method: poor ? f.method : r.method };
   }
 
   /** Works out range, course and speed from the run of bearings, when that beats what is already known. */

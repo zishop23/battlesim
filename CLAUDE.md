@@ -82,8 +82,10 @@ Build the shared core (time, map, units, detection, communications) before the d
 ### How the core fits together
 
 - `World` holds everything as plain data and advances in fixed 1-second steps. `World.issue(command)` is the only way to change what a unit does, for the player now and for missions and the AI later; it checks the side and logs the command. Seed + scenario + command log rebuilds a run exactly.
+- **Missions** (`src/sim/missions`): `types.ts` is what the player asks for (`MissionSpec`, plain data), `track.ts` lays patrol and search tracks, `plan.ts` works a mission through before it starts (speeds, times, fuel, problems) and `runner.ts` carries it out. The runner gives ordinary orders through the same checks as the player's, but they are not logged as commands: only the player's plan is, and a replay works the rest out again. Groups, H-hour, missions and "back to mission" are `{ side, plan }` commands to `World.issue`. The step 5 AI should use the same door.
+- The planner and the runner share `speedFor` in `plan.ts`, so the plan's word and the unit's behaviour agree. The runner checks its speed against the next required time every 10 seconds.
 - `src/sim/movement` has one mover per domain (`MOVERS`); submarines and ground units are further entries.
-- `src/sim/events.ts` lists every kind of report and whether it is an alert; `TimeControl` drops to 1x on any alert to the player's side.
+- `src/sim/events.ts` lists every kind of report and its level: critical and alert slow time to 1x, a notice waits in the alert list without slowing anything, a log entry is only written down.
 - `Performance` turns a data sheet into this run's real figures: each is drawn once per type within its range, from its own random stream, so adding types does not change others' draws. Tests can ask for the likely values.
 - The screen and the AI see their own units and `world.contacts(side)`, never other sides' units from `World`. The one exception is `src/ui/truth.ts`, the testing view (`?truth` in the address, off by default).
 - **Sensing** (`src/sim/sensors`): every sensor works in decibels with one rule in `detect.ts`: signal, loss, noise and sensor quality give an excess, and the excess gives a chance on each look. `radio.ts` is radar and radar intercept, `sound.ts` is SUBSIM's acoustics, `sensing.ts` runs the looks and sends reports. `environment.ts` holds sea state, wind, rain and the sound layer.
@@ -122,7 +124,7 @@ Decisions made in step 1, for the owner to overrule:
 - A ship stops and raises an alert rather than running aground; an aircraft ordered low climbs over high ground and returns to its ordered height. This is ordinary seamanship and airmanship, not initiative.
 - An aircraft out of fuel glides down and is lost. There is nowhere to land yet.
 - The fuel-low alert comes at 30% for both types.
-- Alerts slow time to 1x. Steadying on a course or reaching a height is only logged.
+- Alerts slow time to 1x (levels since step 3). Steadying on a course or reaching a height is only logged.
 - Controls follow SUBSIM: the same steering clicks, zoom formula (`wheelK`), arrow, Page Up/Down, Space, C and H keys, and its colours. Keys 1-4 run at 1x, 60x, 600x and 3600x.
 - The scenario starts paused on 10 Apr 2027 (placeholder date), 06:00 Taiwan time.
 
@@ -158,7 +160,7 @@ Known limits: no wind or current; the sea floor is 1 arc-minute, too coarse for 
 Decisions made in step 2, for the owner to overrule:
 
 - A contact raises an alert (and slows time) when it is found to be hostile, or when a ping is heard. New, lost and regained contacts are only logged.
-- Radars start on, except where the scenario says otherwise; active sonar starts off and the player's towed array starts in. Keys E, A and T switch them.
+- Aircraft radars start on; active sonar starts off. Ships start with only a navigation radar on and the towed array out (the owner's decision, step 3); the scenario can set each unit's state. Keys E, A and T switch them.
 - Radar alone never identifies a contact; radar intercept and long listening do. A class worked out by sonar is wrong one time in ten until the exact type is known.
 - There are no lookouts or visual identification yet, so a ship seen only on radar and beyond AIS range stays "unknown".
 - Merchants are three real types with invented ship names. Chinese units follow looped routes and react to nothing.
@@ -180,6 +182,46 @@ Known limits: reports are always matched to the right contact, as in SUBSIM, so 
 - A scenario can make a merchant silent (`"ais": false`).
 - Known limit: AIS is always true. Faked or stolen identities would suit the enemy AI in step 5.
 - The contact list's "held by" now shows every sensor holding a contact, not just the last to report.
+
+**Step 3: missions, timed routes, standing orders, alerts** (31 Dec 2026). A time counts as met within 60 s for a ship and 15 s for an aircraft. At a corner a unit cuts, "there" is its nearest point.
+
+| Check | Result |
+| --- | --- |
+| Possible times, 60 random routes each: destroyer (146 timed points) / F/A-18E (152) | all met; middle error 1.1 / 0.8 s, worst 38 / 11 s |
+| The same in pairs, 30 routes: destroyers (76) / F/A-18Es (80) | all met; worst 20 / 12 s |
+| Reported arrival against the truly nearest moment, worst: ships / aircraft | 24 / 3 s |
+| Plan's fuel against fuel left, worst: ships / one F/A-18E / a pair | 0.5 / 3.1 / 3.5% of a tank |
+| Impossible times, destroyer asked for up to 45 kn: missed / flagged beforehand / flagged but met | 84 / 84 / 0 of 146 |
+| Impossible times, F/A-18E asked for up to 1,700 kn: the same | 79 / 79 / 1 of 118 |
+| Missed times that also raised an alert on the way | all |
+| Destroyer and two aircraft at H, H-5 and H+2 min, H-hour moved 20 min on the way, 20 seeds | worst error 15 s |
+| Return at 40% fuel, 30 F/A-18Es: turned back at / got back with | 39.8-40.0% / 25-31% |
+| Return at 30%, 10 destroyers | 30.0% |
+| Return level too low to get home (350 nm out): ran dry / warned of beforehand / false warnings | 18 / 18 / 0 of 36 |
+| Search, F/A-18E 200 x 160 nm / destroyer 60 x 45 nm | 98% in 1.8 h / 99% in 9.6 h |
+| Patrol, time outside the area | 0% |
+| Escort of a turning destroyer: by destroyer (2.5 nm wanted) / F/A-18E (10 nm) | 2.1-2.5 / 9.8-10.3 nm |
+| Two F/A-18Es in formation (1 nm wanted) | 0.8-0.9 nm |
+| Strike: time over target / passing over a ship doing 25 kn, from the plot alone | on time / 0.4 nm |
+| Steered away for 5 min, then given back | 1 s off its time |
+| J-16 hears a destroyer in 3 min at 30, 80, 150, 200 nm: silent / navigation radar / all radars | 0, 0, 0, 0 / 100, 60, 30, 0 / 100, 100, 100, 100% |
+| Same seed | identical at 60x and 3600x, and rebuilt from the command log |
+
+The tests also showed two faults in step 2's tracks, now fixed: a circling aircraft's error area held it only a third of the time (tracks now learn how much a target manoeuvres), and rounding could slowly ruin a track. Truth inside the ellipse is now 89-90% over about 3,700 contacts (was 84%, 86% intended); a circling aircraft 72-80%.
+
+Decisions made in step 3, for the owner to overrule:
+
+- A unit steered by hand stays on the player's heading until given back ("Back to mission", key J); it does not rejoin by itself. The rest of its group carries on if it was not the leader, and follows it if it was. A speed or height set by hand lasts only until the next waypoint.
+- Times are typed and shown in UTC, or against one H-hour per side. Moving H-hour moves every mission timed against it.
+- A ship that would be early waits rather than go below 5 kn; an aircraft circles at a slow speed. Both leave when it is time.
+- Slows time: a hostile contact, a time that cannot be met, a unit idle, fuel low, and anything worse. Only listed: mission complete, turning back, over the target.
+- The planner warns but does not forbid: only plans that make no sense are refused. It warns when a unit would get back with under 5% fuel.
+- Each unit turns back on its own fuel or damage; the next in the group takes the lead. The planner suggests 40% fuel for aircraft, 30% for ships and 30% damage.
+- Weapons start "tight", with self-defence allowed. Neither does anything until step 4, nor does damage.
+- An intercepted warship navigation radar shows only that a ship is there, not whose.
+- USS Dewey and Mace 202 were added to the starting scenario so there is something to group.
+
+Known limits: aircraft still have nowhere to land, so one back at its return point circles until it runs out; formation places are fixed, not chosen; a group moves as fast as its slowest unit; routes are not drawn round land, only flagged; no order delay yet. The AN/SPS-73's figures, apart from its name and use, are those of a generic navigation radar. With two destroyers, the AIS check above now identifies 8 of 8 merchants even when they are silent.
 
 ## Open questions
 

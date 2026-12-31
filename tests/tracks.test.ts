@@ -43,7 +43,7 @@ describe('the horizon', () => {
   it('lets hills hide a ship', () => {
     const seen = (terrain: typeof deepSea) => {
       const w = new World({ seed: 1, sheets: SHEETS, terrain, likelyValues: true, scenario: { ...scenario, units: [
-        { id: 'a', side: 'US', name: 'A', type: DDG.id, lat: 24, lon: 121.9, course: 0, speedKn: 0, fuelFraction: 1 },
+        { id: 'a', side: 'US', name: 'A', type: DDG.id, lat: 24, lon: 121.9, course: 0, speedKn: 0, fuelFraction: 1, radar: true },
         { id: 'b', side: 'PRC', name: 'B', type: 'fa-18e', lat: 24, lon: 120.0, course: 90, speedKn: 420, altitudeFt: 15000, fuelFraction: 1, radar: false }] } });
       w.units[1]!.nav = { kind: 'course', course: 90 }; w.run(120);
       return w.contacts('US').length;
@@ -116,7 +116,7 @@ describe('tracks', () => {
     record('Type 052D held on radar at 15 nm: ellipse half-length', held, undefined, 'nm');
     record('  its speed worked out (true 15)', e()!.speed / KNOT, 15, 'kn');
     expect(held).toBeLessThan(0.5); expect(Math.abs(e()!.speed / KNOT - 15)).toBeLessThan(2.5);
-    w.issue({ side: 'US', unitId: 'u0', order: { type: 'radar', on: false } });
+    w.issue({ side: 'US', unitId: 'u0', order: { type: 'radar', mode: 'off' } });
     w.units[1]!.pos = destination(HERE, 60, 200 * NM); // gone beyond everything
     const sizes = [600, 1800, 3600, 7200].map((t) => { w.run(600 + t - w.time); return nm(e()!.a); });
     console.log(`  radar off, then 10 min, 30 min, 1 h, 2 h: ${sizes.map((s) => s.toFixed(1)).join(', ')} nm`);

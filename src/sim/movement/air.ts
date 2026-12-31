@@ -118,3 +118,42 @@ export function moveAir(u: Unit, perf: Performance, { dt, terrain, emit }: MoveC
     emit('unitLost', u, `${u.name} has gone down${u.fuel <= 0 ? ' out of fuel' : ''}.`);
   }
 }
+
+// ---------- for planning: the same physics, in coarse steps ----------
+
+/** Turning circle at a speed, in the ordinary manoeuvring turn. */
+export const airTurnRadius = (perf: Performance, speed: number): number => (speed * speed) / (G * Math.sqrt(perf.get('turnLoad') ** 2 - 1));
+
+/** Slow and economical: about the speed that stays up longest. */
+export const loiterSpeed = (u: Unit, perf: Performance, altitude: number): number => {
+  const lim = speedLimits(u, perf, altitude);
+  return Math.min(lim.max, 1.35 * lim.min);
+};
+
+/** Kilograms per second while circling. */
+export function holdBurn(u: Unit, perf: Performance, altitude: number, speed: number): number {
+  const air = atmosphere(altitude), f = forces(perf, air, mass(u, perf), speed, HOLD_LOAD);
+  return fuelFlow(perf, air, f.mach, f.drag, f.dry, f.wet);
+}
+
+/** How far before a waypoint to start down so as to be level at it. */
+export const descentDistance = (perf: Performance, drop: number, speed: number): number =>
+  drop <= 0 ? 0 : speed * (drop / perf.get('descentRateMax') + 25);
+
+/**
+ * Flies a ghost along a leg at a set speed: climbs at once, comes down as late as possible, and
+ * burns fuel as moveAir does. Changes the ghost's fuel and altitude; true if it got to the height in time.
+ */
+export function flyGhost(g: Unit, perf: Performance, dist: number, speed: number, altitude: number): boolean {
+  const steps = Math.max(1, Math.ceil(dist / speed / 20)), dt = dist / speed / steps;
+  for (let i = 0; i < steps; i++) {
+    const air = atmosphere(g.altitude), m = mass(g, perf), f = forces(perf, air, m, speed, 1), left = dist - i * speed * dt;
+    const thrustMax = f.drag > f.dry * 0.97 ? f.wet : f.dry;
+    let vs = 0;
+    if (altitude > g.altitude) vs = Math.min(perf.get('climbRateMax'), Math.max(0, ((thrustMax - f.drag) * speed) / (m * G)), (altitude - g.altitude) / dt);
+    else if (left <= descentDistance(perf, g.altitude - altitude, speed) + speed * dt) vs = -Math.min(perf.get('descentRateMax'), (g.altitude - altitude) / dt);
+    g.altitude += vs * dt;
+    g.fuel = Math.max(0, g.fuel - fuelFlow(perf, air, f.mach, Math.max(0, f.drag + (m * G * vs) / speed), f.dry, f.wet) * dt);
+  }
+  return Math.abs(g.altitude - altitude) < 150;
+}

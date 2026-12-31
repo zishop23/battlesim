@@ -18,10 +18,11 @@ const truthOf = (w: World, side: string, c: Contact) => {
 const median = (x: number[]) => x.slice().sort((a, b) => a - b)[Math.floor(x.length / 2)] ?? NaN;
 
 describe('error areas', () => {
-  it('holds the truth inside its error areas', () => {
+  it.each(['radars on', 'as the scenario starts'] as const)('holds the truth inside its error areas, %s', (how) => {
+    const setting = how === 'radars on' ? { ...scenario, units: scenario.units.map((u) => ({ ...u, ...(u.side === 'US' ? { radar: true } : {}) })) } : scenario;
     const tally = new Map<string, { in: number; n: number; size: number[]; off: number[] }>();
     for (let seed = 1; seed <= 20; seed++) {
-      const w = new World({ seed, scenario, sheets: SHEETS, terrain: realMap() });
+      const w = new World({ seed, scenario: setting, sheets: SHEETS, terrain: realMap() });
       w.issue({ side: 'US', unitId: 'ddg-115', order: { type: 'route', points: [{ lat: 25.5, lon: 126.4 }, { lat: 25.9, lon: 126 }] } });
       w.issue({ side: 'US', unitId: 'ddg-115', order: { type: 'speed', speed: 14 * KNOT } });
       w.run(300);

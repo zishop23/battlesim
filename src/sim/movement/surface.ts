@@ -6,7 +6,7 @@ import type { Unit } from '../unit';
 import type { MoveContext } from './index';
 import { guide } from './navigation';
 
-const ARRIVAL = 40; // metres
+export const ARRIVAL = 40; // metres
 
 export const waterNeeded = (perf: Performance): number => perf.get('draft') + 5; // keel clearance
 

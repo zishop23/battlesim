@@ -1,26 +1,35 @@
 import { type DataSheet, Performance } from './datasheet';
 import { CALM, Environment, type Weather } from './environment';
-import { type EventKind, type SimEvent } from './events';
+import { EVENT_LEVEL, type EventKind, type Level, type SimEvent } from './events';
 import { type LatLon, bearing, wrap180, wrap360 } from './geo';
 import { FOOT, KNOT, clamp } from './measure';
 import { MOVERS } from './movement';
 import { MIN_ALTITUDE, speedLimits } from './movement/air';
+import { keepStation } from './movement/station';
 import { waterNeeded } from './movement/surface';
-import type { Command, LoggedCommand, Order, OrderResult } from './orders';
+import { type Plan, type PlanContext, makePlan } from './missions/plan';
+import { Missions } from './missions/runner';
+import type { MissionSpec } from './missions/types';
+import type { Command, LoggedCommand, Order, OrderResult, UnitCommand } from './orders';
 import type { Contact } from './picture';
 import { NEUTRAL, Sensing } from './sensors/sensing';
 import { type Terrain, firstShoal } from './terrain';
-import type { Side, Unit } from './unit';
+import { EMISSIONS, type EmissionState, type Side, type StandingOrders, type Unit, emissionSettings, emissionStates, fitted } from './unit';
 
 export interface ScenarioUnit {
   id: string; side: Side; name: string; type: string;
   lat: number; lon: number; course: number; speedKn: number; altitudeFt?: number; fuelFraction: number;
   /** A set route, for units nobody commands yet. `loop` sends them round it again. */
   route?: [number, number][]; loop?: boolean;
-  /** Emission state at the start. Radars start on unless told otherwise. */
+  /** Emission state at the start. Ships start with only a navigation radar on, aircraft with their radar. */
+  emissions?: EmissionState;
   /** Whether it broadcasts AIS; without this, only civil ships do. */
   ais?: boolean;
-  radar?: boolean; activeSonar?: boolean; towedArray?: boolean;
+  /** All radars on or off, whatever the state above says. */
+  radar?: boolean; activeSonar?: boolean;
+  /** Ships that have one start with it out. */
+  towedArray?: boolean;
+  weapons?: StandingOrders['weapons']; selfDefence?: boolean;
 }
 export interface Scenario { id: string; name: string; start: string; playerSide: Side; weather?: Weather; units: ScenarioUnit[] }
 
@@ -43,6 +52,8 @@ export class World {
   readonly terrain: Terrain;
   readonly seed: number;
   readonly env: Environment;
+  /** Missions, groups and H-hour, for every side. The screen shows only the player's. */
+  readonly missions: Missions;
   private sensing: Sensing;
   private perf = new Map<string, Performance>();
 
@@ -58,17 +69,19 @@ export class World {
       const perf = this.perf.get(u.type);
       if (!perf) throw new Error(`Scenario unit ${u.id}: no data sheet ${u.type}`);
       const altitude = (u.altitudeFt ?? 0) * FOOT, speed = u.speedKn * KNOT, air = perf.sheet.domain === 'air';
+      const has = fitted(perf), start = emissionSettings(u.emissions ?? (air ? 'radars' : 'navigation'), perf);
       this.units.push({
         id: u.id, side: u.side, name: u.name, typeId: u.type, domain: perf.sheet.domain, status: 'active',
         pos: { lat: u.lat, lon: u.lon }, course: u.course, speed, altitude, verticalSpeed: 0,
         fuel: perf.get('fuelCapacity') * u.fuelFraction, fuelFlow: 0, fuelLowWarned: false,
-        nav: u.route ? { kind: 'route', points: u.route.map(([lat, lon]) => ({ lat, lon })), next: 0, ...(u.loop ? { loop: true } : {}) } : { kind: air ? 'hold' : 'none' },
+        nav: u.route ? { kind: 'route', points: u.route.map(([lat, lon]) => ({ lat, lon })), next: 0, ...(u.loop ? { loopFrom: 0 } : {}) } : { kind: air ? 'hold' : 'none' },
         orderedSpeed: speed, orderedAltitude: altitude,
         sensors: {
-          radar: (u.radar ?? true) && perf.sensors.some((s) => s.sheet.kind === 'radar'), pinging: u.activeSonar ?? false,
-          ais: (u.ais ?? perf.sheet.country === 'civil') && perf.sensors.some((s) => s.sheet.kind === 'ais'),
-          array: !perf.sensors.some((s) => s.sheet.mount === 'towed') ? 'none' : u.towedArray ? 'out' : 'stowed', arrayReady: 0,
+          ...start, ...(u.radar === undefined ? {} : { radar: u.radar && has.radar ? 'full' : 'off' }), pinging: (u.activeSonar ?? start.pinging) && has.pinging,
+          ais: (u.ais ?? (start.ais || perf.sheet.country === 'civil')) && has.ais,
+          array: !perf.sensors.some((s) => s.sheet.mount === 'towed') ? 'none' : u.towedArray ?? true ? 'out' : 'stowed', arrayReady: 0,
         },
+        standing: { weapons: u.weapons ?? 'tight', selfDefence: u.selfDefence ?? true }, damage: 0,
       });
     }
     const world = this;
@@ -76,9 +89,30 @@ export class World {
       units: this.units, env: this.env, get time() { return world.time; }, performance: (u) => this.performance(u),
       emit: (kind, side, unitId, text, trackId) => {
         const named = text.replace(/\{([^}]+)\}/g, (_, id: string) => this.perf.get(id)?.sheet.shortName ?? this.unit(id)?.name ?? id);
-        this.events.push({ id: this.events.length + 1, tick: this.tick, side, unitId, kind, text: named, ...(trackId === undefined ? {} : { trackId }) });
+        this.events.push({ id: this.events.length + 1, tick: this.tick, side, unitId, kind, level: EVENT_LEVEL[kind], text: named, ...(trackId === undefined ? {} : { trackId }) });
       },
     });
+    this.missions = new Missions({
+      get time() { return world.time; }, plan: (side) => this.planContext(side), unit: (id) => this.unit(id),
+      order: (_, unitId, order) => this.carryOut(this.unit(unitId), { side: this.unit(unitId)!.side, unitId, order }, true),
+      emit: this.emit, say: (s) => this.clock(s),
+    });
+  }
+
+  private planContext(side: Side): PlanContext {
+    return {
+      time: this.time, hHour: this.missions.hHour[side] ?? null, side, terrain: this.terrain,
+      unit: (id) => this.unit(id), performance: (u) => this.performance(u), contacts: () => this.contacts(side),
+    };
+  }
+
+  /** Works a mission through without starting it: what the player's plan check shows. */
+  planMission(side: Side, spec: MissionSpec): Plan { return makePlan(this.planContext(side), spec, (s) => this.clock(s)); }
+
+  /** A simulated second as hours and minutes UTC. */
+  clock(seconds: number): string {
+    const m = Math.round((this.startMs / 1000 + seconds) / 60), pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
   }
 
   /** Simulated seconds since the start. */
@@ -96,10 +130,15 @@ export class World {
 
   step(): void {
     this.tick++;
+    this.missions.step();
     const ctx = { dt: World.STEP, terrain: this.terrain, emit: this.emit };
     for (const u of this.units) {
       if (u.status !== 'active') continue;
       const perf = this.performance(u);
+      if (u.nav.kind === 'station') {
+        const lead = this.unit(u.nav.leadId);
+        if (lead?.status === 'active') keepStation(u, lead, perf); else u.nav = u.domain === 'air' ? { kind: 'hold' } : { kind: 'none' };
+      }
       MOVERS[u.domain](u, perf, ctx);
       this.burn(u, perf);
     }
@@ -110,8 +149,14 @@ export class World {
   run(seconds: number): void { for (let i = 0; i < seconds / World.STEP; i++) this.step(); }
 
   issue(cmd: Command): OrderResult {
+    if ('plan' in cmd) {
+      const result = this.missions.issue(cmd.side, cmd.plan);
+      if (result.ok) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
+      return result;
+    }
     const u = this.unit(cmd.unitId);
     const result = this.carryOut(u, cmd);
+    if (result.ok) this.missions.overridden(u!, cmd.order);
     if (result.ok) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
     else if (u && u.side === cmd.side) this.emit('orderRefused', u, `${u.name}: ${result.reason}`);
     return result;
@@ -119,11 +164,12 @@ export class World {
 
   /** The complete changing state as plain data: equal snapshots mean identical runs. */
   snapshot(): string {
-    return JSON.stringify({ tick: this.tick, seed: this.seed, units: this.units, events: this.events, sensing: this.sensing.state() });
+    return JSON.stringify({ tick: this.tick, seed: this.seed, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
   }
 
-  private emit = (kind: EventKind, u: Unit, text: string): void => {
-    this.events.push({ id: this.events.length + 1, tick: this.tick, side: u.side, unitId: u.id, kind, text });
+  private emit = (kind: EventKind, u: Unit, text: string, level: Level = EVENT_LEVEL[kind]): void => {
+    if (kind === 'orderComplete' && this.missions.of(u.id)) return; // the mission reports its own progress
+    this.events.push({ id: this.events.length + 1, tick: this.tick, side: u.side, unitId: u.id, kind, level, text });
   };
 
   private burn(u: Unit, perf: Performance): void {
@@ -134,11 +180,13 @@ export class World {
       this.emit('fuelOut', u, `${u.name} is out of fuel.`);
     } else if (!u.fuelLowWarned && left <= perf.get('fuelLowFraction')) {
       u.fuelLowWarned = true;
-      this.emit('fuelLow', u, `${u.name} is low on fuel: ${Math.round(left * 100)}% left.`);
+      this.emit('fuelLow', u, `${u.name} is low on fuel: ${Math.round(left * 100)}% left.`, this.missions.of(u.id)?.member.state === 'returning' ? 'log' : undefined);
     }
   }
 
-  private carryOut(u: Unit | undefined, { side, order }: Command): OrderResult {
+  /** Checks an order and does it. `quiet` for orders a mission gives, which would swamp the log. */
+  private carryOut(u: Unit | undefined, { side, order }: UnitCommand, quiet = false): OrderResult {
+    const say = (kind: EventKind, about: Unit, text: string) => { if (!quiet) this.emit(kind, about, text); };
     const no = (reason: string): OrderResult => ({ ok: false, reason });
     if (!u) return no('no such unit');
     if (u.side !== side) return no('that unit is not under your command');
@@ -154,7 +202,7 @@ export class World {
         const course = order.type === 'course' ? wrap360(order.course) : bearing(u.pos, order.toward);
         u.nav = { kind: 'course', course };
         const making = this.getUnderway(u, perf);
-        this.emit('order', u, `${u.name}: steer ${formatCourse(course)}${making}.`);
+        say('order', u, `${u.name}: steer ${formatCourse(course)}${making}.`);
         break;
       }
       case 'route': {
@@ -163,13 +211,13 @@ export class World {
         const adding = order.append && u.nav.kind === 'route';
         const from = adding && u.nav.kind === 'route' ? u.nav.points[u.nav.points.length - 1]! : u.pos;
         if (adding && u.nav.kind === 'route') u.nav.points.push(...points);
-        else u.nav = { kind: 'route', points, next: 0 };
+        else u.nav = { kind: 'route', points, next: clamp(Math.floor(order.from ?? 0), 0, points.length - 1), ...(order.loopFrom === undefined ? {} : { loopFrom: clamp(Math.floor(order.loopFrom), 0, points.length - 1) }) };
         const making = this.getUnderway(u, perf);
-        this.emit('order', u, `${u.name}: ${adding ? 'route extended by' : 'follow route of'} ${points.length} waypoint${points.length > 1 ? 's' : ''}${making}.`);
-        if (u.domain === 'surface') {
+        say('order', u, `${u.name}: ${adding ? 'route extended by' : 'follow route of'} ${points.length} waypoint${points.length > 1 ? 's' : ''}${making}.`);
+        if (u.domain === 'surface' && !quiet) {
           const legs = [from, ...points];
           if (legs.some((p, i) => i > 0 && firstShoal(this.terrain, legs[i - 1]!, p, waterNeeded(perf)))) {
-            this.emit('shoalAhead', u, `${u.name} warns: that route crosses land or shoal water.`);
+            say('shoalAhead', u, `${u.name} warns: that route crosses land or shoal water.`);
           }
         }
         break;
@@ -178,43 +226,67 @@ export class World {
         const lim = u.domain === 'air'
           ? speedLimits(u, perf, u.orderedAltitude) : { min: 0, max: perf.get('maxSpeed') };
         u.orderedSpeed = clamp(order.speed, lim.min, Math.max(lim.min, lim.max));
-        this.emit('order', u, `${u.name}: make ${Math.round(u.orderedSpeed / KNOT)} kn.`);
+        say('order', u, `${u.name}: make ${Math.round(u.orderedSpeed / KNOT)} kn.`);
         break;
       }
       case 'altitude':
         if (u.domain !== 'air') return no('only aircraft take an altitude');
         u.orderedAltitude = clamp(order.altitude, MIN_ALTITUDE, perf.get('ceiling'));
-        this.emit('order', u, `${u.name}: ${u.orderedAltitude > u.altitude ? 'climb' : 'descend'} to ${Math.round(u.orderedAltitude / FOOT).toLocaleString('en-US')} ft.`);
+        say('order', u, `${u.name}: ${u.orderedAltitude > u.altitude ? 'climb' : 'descend'} to ${Math.round(u.orderedAltitude / FOOT).toLocaleString('en-US')} ft.`);
         break;
       case 'stop':
         if (u.domain === 'air') u.nav = { kind: 'hold' };
         else { u.nav = { kind: 'none' }; u.orderedSpeed = 0; }
-        this.emit('order', u, `${u.name}: ${u.domain === 'air' ? 'circle here' : 'all stop'}.`);
+        say('order', u, `${u.name}: ${u.domain === 'air' ? 'circle here' : 'all stop'}.`);
         break;
       case 'radar':
         if (!perf.sensors.some((s) => s.sheet.kind === 'radar')) return no('no radar fitted');
-        u.sensors.radar = order.on;
-        this.emit('order', u, `${u.name}: radar ${order.on ? 'on' : 'off'}.`);
+        if (order.mode === 'navigation' && !fitted(perf).navigation) return no('no navigation radar fitted');
+        u.sensors.radar = order.mode;
+        say('order', u, `${u.name}: ${order.mode === 'full' ? 'radar on' : order.mode === 'off' ? 'radar off' : 'navigation radar only'}.`);
         break;
+      case 'emissions': {
+        if (!emissionStates(perf).includes(order.state) && order.state === 'navigation') return no('no navigation radar fitted');
+        Object.assign(u.sensors, emissionSettings(order.state, perf));
+        say('order', u, `${u.name}: emissions ${EMISSIONS[order.state].name}.`);
+        break;
+      }
+      case 'standing':
+        if (order.weapons) u.standing.weapons = order.weapons;
+        if (order.selfDefence !== undefined) u.standing.selfDefence = order.selfDefence;
+        say('order', u, `${u.name}: weapons ${u.standing.weapons}, self-defence ${u.standing.selfDefence ? 'allowed' : 'not allowed'}.`);
+        break;
+      case 'station': {
+        const lead = this.unit(order.leadId);
+        if (!lead || lead === u || lead.side !== side || lead.status !== 'active') return no('no such unit to keep station on');
+        u.nav = { kind: 'station', leadId: lead.id, angle: order.angle, distance: order.distance, course: u.course };
+        say('order', u, `${u.name}: keep station on ${lead.name}.`);
+        break;
+      }
       case 'ais':
         if (!perf.sensors.some((s) => s.sheet.kind === 'ais')) return no('no AIS set fitted');
         u.sensors.ais = order.on;
-        this.emit('order', u, `${u.name}: ${order.on ? 'broadcast on AIS' : 'AIS silent, still receiving'}.`);
+        say('order', u, `${u.name}: ${order.on ? 'broadcast on AIS' : 'AIS silent, still receiving'}.`);
         break;
       case 'activeSonar':
         if (!perf.sensors.some((s) => s.figures.has('pingLevel'))) return no('no active sonar fitted');
         u.sensors.pinging = order.on;
-        this.emit('order', u, `${u.name}: ${order.on ? 'go active on sonar' : 'stop pinging'}.`);
+        say('order', u, `${u.name}: ${order.on ? 'go active on sonar' : 'stop pinging'}.`);
         break;
       case 'towedArray': {
         const fitted = perf.sensors.find((s) => s.sheet.mount === 'towed')?.figures, s = u.sensors;
         if (!fitted) return no('no towed array fitted');
         if (order.out === (s.array === 'out' || s.array === 'streaming')) break;
-        if (order.out && u.speed > fitted.get('streamSpeed') + 0.1) return no(`slow to ${Math.round(fitted.get('streamSpeed') / KNOT)} kn to stream the towed array`);
+        if (order.out && this.tick > 0 && u.speed > fitted.get('streamSpeed') + 0.1) return no(`slow to ${Math.round(fitted.get('streamSpeed') / KNOT)} kn to stream the towed array`);
         if (order.out && this.env.waterDepth(u.pos) < 50) return no('too shallow to stream the towed array');
+        if (this.tick === 0) { // before the start there is time to do it properly
+          s.array = order.out ? 'out' : 'stowed';
+          say('order', u, `${u.name}: start with the towed array ${order.out ? 'out' : 'in'}.`);
+          break;
+        }
         s.array = order.out ? 'streaming' : 'recovering';
         s.arrayReady = this.time + Math.round(fitted.get('streamTime'));
-        this.emit('order', u, `${u.name}: ${order.out ? 'stream' : 'recover'} the towed array, ${Math.round(fitted.get('streamTime') / 60)} min.`);
+        say('order', u, `${u.name}: ${order.out ? 'stream' : 'recover'} the towed array, ${Math.round(fitted.get('streamTime') / 60)} min.`);
         break;
       }
     }
@@ -239,6 +311,8 @@ function numbersIn(o: Order): number[] {
     case 'route': return o.points.flatMap(p);
     case 'speed': return [o.speed];
     case 'altitude': return [o.altitude];
+    case 'station': return [o.angle, o.distance];
+    case 'emissions': case 'standing':
     case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
   }
 }

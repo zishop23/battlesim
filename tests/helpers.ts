@@ -5,6 +5,7 @@ import { CALM, type Weather } from '../src/sim/environment';
 import { type LatLon, destination } from '../src/sim/geo';
 import { NM } from '../src/sim/measure';
 import { GridTerrain, type MapManifest, type Terrain } from '../src/sim/terrain';
+import type { Order } from '../src/sim/orders';
 import { type Scenario, World, type ScenarioUnit } from '../src/sim/world';
 
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
@@ -33,7 +34,7 @@ export function lone(unit: Partial<ScenarioUnit>, opts: { terrain?: Terrain; see
     seed: opts.seed ?? 1, sheets: SHEETS, terrain: opts.terrain ?? deepSea, likelyValues: opts.likelyValues ?? true,
     scenario: { ...scenario, units: [{ id: 'u', side: 'US', name: 'Test', type: DDG.id, lat: 20, lon: 128, course: 90, speedKn: 0, fuelFraction: 1, ...unit }] },
   });
-  return { world, u: world.units[0]!, order: (order: Parameters<World['issue']>[0]['order']) => world.issue({ side: 'US', unitId: 'u', order }) };
+  return { world, u: world.units[0]!, order: (order: Order) => world.issue({ side: 'US', unitId: 'u', order }) };
 }
 
 /** Prints one measured number beside its reference. These lines are what CLAUDE.md records. */
@@ -43,10 +44,10 @@ export function record(what: string, got: number, want?: number, unit = ''): voi
 }
 export const nm = (metres: number): number => metres / NM;
 
-/** A few units on an endless deep ocean in ordinary weather, each at 21 N 129 E unless placed. */
+/** A few units on an endless deep ocean in ordinary weather, radars on and arrays in, each at 21 N 129 E unless placed. */
 export const duel = (units: (Partial<ScenarioUnit> & { type: string; side: string })[], opts: { seed?: number; weather?: Weather; sheets?: DataSheet[]; likely?: boolean } = {}) => new World({
   seed: opts.seed ?? 1, sheets: [...SHEETS, ...(opts.sheets ?? [])], terrain: deepSea, likelyValues: opts.likely ?? false,
-  scenario: { ...scenario, weather: opts.weather ?? CALM, units: units.map((u, i) => ({ id: `u${i}`, name: `Unit ${i}`, lat: 21, lon: 129, course: 0, speedKn: 0, fuelFraction: 1, ...u })) },
+  scenario: { ...scenario, weather: opts.weather ?? CALM, units: units.map((u, i) => ({ id: `u${i}`, name: `Unit ${i}`, lat: 21, lon: 129, course: 0, speedKn: 0, fuelFraction: 1, emissions: 'radars' as const, towedArray: false, ...u })) },
 });
 
 export const HERE: LatLon = { lat: 21, lon: 129 };

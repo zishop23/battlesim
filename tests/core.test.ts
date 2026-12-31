@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { TimeControl } from '../src/sim/clock';
 import { checkSheet } from '../src/sim/datasheet';
 import { type LatLon, bearing, destination, distance, greatCirclePath, lineOfSight, turnBetween } from '../src/sim/geo';
+import type { Order } from '../src/sim/orders';
 import { KNOT, NM } from '../src/sim/measure';
 import { Rng } from '../src/sim/rng';
 import { World } from '../src/sim/world';
@@ -75,7 +76,7 @@ function play(seed: number, rate: number): World {
   const w = new World({ seed, scenario, sheets: SHEETS, terrain: realMap() });
   const t = new TimeControl(w, 'US');
   t.paused = false;
-  const us = (unitId: string, order: Parameters<World['issue']>[0]['order']) => w.issue({ side: 'US', unitId, order });
+  const us = (unitId: string, order: Order) => w.issue({ side: 'US', unitId, order });
   us('ddg-115', { type: 'route', points: [{ lat: 25.7, lon: 127 }, { lat: 25.4, lon: 126.9 }] });
   us('mace-201', { type: 'steer', toward: { lat: 24, lon: 123 } });
   us('mace-201', { type: 'altitude', altitude: 9000 });

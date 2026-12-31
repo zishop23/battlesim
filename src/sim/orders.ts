@@ -1,5 +1,6 @@
 import type { LatLon } from './geo';
-import type { Side } from './unit';
+import type { PlanOrder } from './missions/types';
+import type { EmissionState, RadarMode, Side, StandingOrders } from './unit';
 
 /**
  * Every order to a unit, from the player now and from missions and the enemy AI later, is one
@@ -11,20 +12,28 @@ export type Order =
   /** Right-click steering: turn toward this point now and keep that heading. */
   | { type: 'steer'; toward: LatLon }
   /** Follow these waypoints; one point is a plain destination. `append` adds to a route in progress. */
-  | { type: 'route'; points: LatLon[]; append?: boolean }
+  | { type: 'route'; points: LatLon[]; append?: boolean; /** Start at this point, and go round again from that one. */ from?: number; loopFrom?: number }
+  /** Keep a place beside another of the side's units: degrees off its bow, metres away. */
+  | { type: 'station'; leadId: string; angle: number; distance: number }
   /** Metres per second. */
   | { type: 'speed'; speed: number }
   /** Metres above sea level. */
   | { type: 'altitude'; altitude: number }
   /** Ships stop, aircraft circle where they are. */
   | { type: 'stop' }
-  /** Emission control: all of the unit's radars on or off. */
-  | { type: 'radar'; on: boolean }
+  /** Emission control as a named state, or switch by switch. */
+  | { type: 'emissions'; state: EmissionState }
+  | { type: 'radar'; mode: RadarMode }
   | { type: 'activeSonar'; on: boolean }
   /** Broadcast who and where this ship is, as merchant ships do. */
   | { type: 'ais'; on: boolean }
-  | { type: 'towedArray'; out: boolean };
+  | { type: 'towedArray'; out: boolean }
+  /** What the unit may do without asking. */
+  | { type: 'standing'; weapons?: StandingOrders['weapons']; selfDefence?: boolean };
 
-export interface Command { side: Side; unitId: string; order: Order }
-export interface LoggedCommand extends Command { tick: number }
+export interface UnitCommand { side: Side; unitId: string; order: Order }
+/** Orders about groups, missions and H-hour rather than one unit. */
+export interface PlanCommand { side: Side; plan: PlanOrder }
+export type Command = UnitCommand | PlanCommand;
+export type LoggedCommand = Command & { tick: number };
 export type OrderResult = { ok: true } | { ok: false; reason: string };

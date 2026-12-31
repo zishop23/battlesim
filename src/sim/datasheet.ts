@@ -24,6 +24,8 @@ export interface SensorSheet {
   mount?: 'hull' | 'towed';
   /** A radar that also measures height. */
   measuresHeight?: boolean;
+  /** An ordinary navigation radar: the only one on in the "navigation radar only" state. */
+  navigation?: boolean;
   /** Other types that carry this radar but have no sheet yet: intercepting it does not prove the type. */
   alsoFitted?: string;
   figures: Record<string, Figure>;

@@ -9,6 +9,9 @@ import places from '../../data/places.json';
 import { drawContact } from './contacts';
 import { drawSilhouette, drawSymbol } from './silhouette';
 import { drawTruth } from './truth';
+import type { Planner } from './planner';
+import { resolveTime } from '../sim/missions/types';
+import { formatTime } from './format';
 import type { View } from './view';
 
 const FRIEND = '#5cc8ff', ROUTE = '#ffc14d', DANGER = '#ff5f6d', GRID = '#b9d3e020', INK = '#c9d8e0';
@@ -22,6 +25,7 @@ export interface OverlayState {
   since: number;
   /** Route being plotted, and where the cursor is. */
   plot: LatLon[] | null; cursor: LatLon | null;
+  planner: Planner;
 }
 
 /** Where a unit is right now, between simulation steps. */
@@ -39,7 +43,9 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, s: OverlayState, rati
   for (const u of s.units) if (u.nav.kind === 'route') drawUnitRoute(ctx, s, u);
   for (const c of s.contacts) if (c.id !== s.contact) drawContact(ctx, view, s.world, c, false, s.symbols);
   if (s.truthBeside !== null) drawTruth(ctx, view, s.world, s.truthBeside);
+  drawMissionArea(ctx, s);
   if (s.plot) drawPlot(ctx, s);
+  if (s.planner.draft) drawDraft(ctx, s);
   for (const u of s.units) if (u.id !== s.selected) drawUnit(ctx, s, u);
   const sel = s.units.find((u) => u.id === s.selected);
   if (sel) drawUnit(ctx, s, sel);
@@ -112,7 +118,7 @@ function drawLegs(ctx: CanvasRenderingContext2D, view: View, points: LatLon[], b
   ctx.setLineDash([]);
 }
 
-function waypoint(ctx: CanvasRenderingContext2D, view: View, p: LatLon, n: number): void {
+function waypoint(ctx: CanvasRenderingContext2D, view: View, p: LatLon, n: number | string): void {
   const { x, y } = view.toScreen(p);
   ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = '#0d1b26'; ctx.fill();
   ctx.strokeStyle = ROUTE; ctx.lineWidth = 1.6; ctx.stroke();
@@ -138,8 +144,42 @@ function drawUnitRoute(ctx: CanvasRenderingContext2D, s: OverlayState, u: Unit):
   const left = u.nav.points.slice(u.nav.next), first = u.nav.next;
   ctx.globalAlpha = u.id === s.selected ? 1 : 0.45;
   drawLegs(ctx, s.view, [shownPosition(u, s.since), ...left], (i) => i > 1 && crossesShoal(s, u, left[i - 2]!, left[i - 1]!), [7, 5]);
-  left.forEach((p, i) => waypoint(ctx, s.view, p, first + i + 1));
+  const at = s.world.missions.of(u.id)?.mission, led = at && at.status === 'running' && s.world.missions.leader(at)?.unit === u && at.path.length === u.nav.points.length ? at : null;
+  left.forEach((p, i) => {
+    const t = led ? resolveTime(led.path[first + i]!.time, s.world.missions.hHour[u.side] ?? null) : null;
+    waypoint(ctx, s.view, p, `${first + i + 1}${t === null ? '' : `  ${formatTime(s.world.startMs + t * 1000, false)}`}`);
+  });
   ctx.globalAlpha = 1;
+}
+
+function outline(ctx: CanvasRenderingContext2D, view: View, area: LatLon[], colour: string): void {
+  if (!area.length) return;
+  ctx.beginPath(); area.forEach((p, i) => { const { x, y } = view.toScreen(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath();
+  ctx.fillStyle = `${colour}18`; ctx.fill(); ctx.strokeStyle = colour; ctx.lineWidth = 1.3; ctx.stroke();
+}
+
+/** The area the selected unit is patrolling or searching. */
+function drawMissionArea(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  const m = s.selected ? s.world.missions.of(s.selected)?.mission : undefined;
+  if (m?.spec.area && !s.planner.draft) outline(ctx, s.view, m.spec.area, ROUTE);
+}
+
+/** The mission being planned: the area, and the track the simulation worked out, with its times. */
+function drawDraft(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  const d = s.planner.draft!, plan = s.planner.plan, lead = s.units.find((u) => u.id === d.unitIds[0]);
+  if (d.kind === 'patrol' || d.kind === 'search') outline(ctx, s.view, d.area, ROUTE);
+  if (!lead) return;
+  const from = shownPosition(lead, s.since), path: LatLon[] = plan?.path.length ? plan.path : d.kind === 'escort' ? [] : d.route, all = [from, ...path];
+  drawLegs(ctx, s.view, all, (i) => crossesShoal(s, lead, all[i - 1]!, all[i]!) || !!plan?.problems.some((p) => p.level === 'bad' && p.leg === i - 1), []);
+  if (plan && plan.loopFrom !== null && path.length) drawLegs(ctx, s.view, [path[path.length - 1]!, path[plan.loopFrom]!], () => false, [7, 5]);
+  path.forEach((p, i) => {
+    const leg = plan?.legs.find((l) => l.to === i), home = plan?.path[i]?.role === 'home';
+    waypoint(ctx, s.view, p, `${home ? 'back' : i + 1}${leg ? `  ${formatTime(s.world.startMs + Math.round(leg.arrive / 60) * 60e3, false)}` : ''}`);
+  });
+  const guarded = d.kind === 'escort' ? s.units.find((u) => u.id === d.escortId) : undefined;
+  if (guarded) drawLegs(ctx, s.view, [from, shownPosition(guarded, s.since)], () => false, [2, 4]);
+  if (s.cursor && s.planner.drawing === 'route') drawLegs(ctx, s.view, [d.route[d.route.length - 1] ?? from, s.cursor], () => false, [2, 4]);
+  if (s.cursor && s.planner.drawing === 'area' && d.area.length) drawLegs(ctx, s.view, [d.area[d.area.length - 1]!, s.cursor, d.area[0]!], () => false, [2, 4]);
 }
 
 function drawPlot(ctx: CanvasRenderingContext2D, s: OverlayState): void {

@@ -4,15 +4,19 @@ import { TimeControl } from '../sim/clock';
 import { checkSheet } from '../sim/datasheet';
 import { type LatLon, bearing, distance } from '../sim/geo';
 import { FOOT, KNOT } from '../sim/measure';
+import type { PlanOrder } from '../sim/missions/types';
 import type { Order } from '../sim/orders';
 import type { Contact } from '../sim/picture';
 import { GridTerrain } from '../sim/terrain';
+import { emissionStates } from '../sim/unit';
 import { type Scenario, World, formatCourse } from '../sim/world';
 import { loadMap } from './basemap';
 import { LOCAL_OFFSET, formatDate, formatNm, formatPosition, formatTime, whole } from './format';
 import { attachMapInput } from './input';
 import { drawOverlay, shownPosition } from './overlay';
+import { Planner } from './planner';
 import { ContactList, EventLog, UnitList, UnitPanel } from './panel';
+import { offset } from './times';
 import { type Point, View } from './view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -41,7 +45,7 @@ async function start(): Promise<void> {
   const order = (o: Order) => { if (selected) world.issue({ side, unitId: selected, order: o }); };
   const select = (id: string | null) => { if (id !== selected) { selected = id; setPlot(null); } };
   const centre = (id: string) => { const u = world.unit(id); if (u) { view.centre(u.pos); baseStale = true; } };
-  const setPlot = (p: LatLon[] | null) => { plot = p; $('plotting').hidden = !p; topCanvas.classList.toggle('plotting', !!p); };
+  const setPlot = (p: LatLon[] | null) => { if (p) planner.draw(null); plot = p; $('plotting').hidden = !p; };
   const beginPlot = () => { if (chosen()?.status === 'active') setPlot([]); };
   const finishPlot = () => { if (plot?.length) order({ type: 'route', points: plot }); setPlot(null); };
   const fit = () => { view.fit(); baseStale = true; };
@@ -52,14 +56,21 @@ async function start(): Promise<void> {
     if (at) { view.centre(at); baseStale = true; }
   };
   const toggle = {
-    radar: () => { const u = chosen(); if (u) order({ type: 'radar', on: !u.sensors?.radar }); },
+    radar: () => { const u = chosen(); if (u) order({ type: 'radar', mode: u.sensors.radar === 'full' ? (emissionStates(world.performance(u)).includes('navigation') ? 'navigation' : 'off') : 'full' }); },
     activeSonar: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'activeSonar', on: !u.sensors?.pinging }); },
     ais: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'ais', on: !u.sensors.ais }); },
     towedArray: () => { const u = chosen(), a = u?.sensors?.array; if (u?.domain === 'surface') order({ type: 'towedArray', out: a === 'stowed' || a === 'recovering' }); },
   };
-  const actions = { order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
+  const issue = (plan: PlanOrder) => { world.issue({ side, plan }); };
+  const openPlan = (ids: string[]) => { setPlot(null); planner.open(ids); };
+  const group = (ids: string[]) => {
+    const jets = ids.every((id) => world.unit(id)?.domain === 'air'), n = world.missions.groups.filter((g) => g.side === side).length + 1;
+    issue({ type: 'group', name: `${jets ? 'Flight' : 'Group'} ${n}`, unitIds: ids });
+  };
+  const actions = { plan: openPlan, group, issue, order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
 
-  const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), actions), contactList = new ContactList($('contacts'), world, actions);
+  const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), world, side, actions), contactList = new ContactList($('contacts'), world, actions);
+  const planner = new Planner($('planner'), $('drawing'), world, side, (ids) => { if (ids[0]) select(ids[0]); });
   const log = new EventLog($('log'), $('alerts'), world, side, actions);
 
   new ResizeObserver(() => {
@@ -85,8 +96,12 @@ async function start(): Promise<void> {
 
   attachMapInput(topCanvas, view, {
     steer(p) { setPlot(null); order({ type: 'steer', toward: view.toMap(p) }); },
-    click(p) { if (plot) plot.push(view.toMap(p)); else { const id = unitAt(p), c = contactAt(p); if (id) select(id); else contact = c; } },
+    click(p) {
+      if (planner.drawing) { planner.click(view.toMap(p), unitAt(p), contacts.find((c) => c.id === contactAt(p))); return; }
+      if (plot) plot.push(view.toMap(p)); else { const id = unitAt(p), c = contactAt(p); if (id) select(id); else contact = c; }
+    },
     doubleClick(p) {
+      if (planner.drawing) { planner.undo(); planner.draw(null); return; } // the pair's second click added the same point again
       if (!plot) { const id = unitAt(p); if (id) centre(id); return; }
       plot.pop(); // the second click of the pair added the same point again
       finishPlot();
@@ -104,6 +119,9 @@ async function start(): Promise<void> {
   $('plot-done').onclick = finishPlot;
   $('plot-undo').onclick = () => { plot?.pop(); };
   $('plot-cancel').onclick = () => setPlot(null);
+  $('draw-done').onclick = () => planner.draw(null);
+  $('draw-undo').onclick = () => planner.undo();
+  $('plan').onclick = () => { if (planner.draft) planner.close(); else openPlan(list.picked.size ? [...list.picked] : world.missions.groups.find((g) => g.unitIds.includes(selected ?? ''))?.unitIds ?? (selected ? [selected] : [])); };
   // Give the keyboard back to the map after a button press, so Space always means pause.
   document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) topCanvas.focus({ preventScroll: true }); });
 
@@ -123,14 +141,17 @@ async function start(): Promise<void> {
     PageUp: () => nudge('altitude', 1000), PageDown: () => nudge('altitude', -1000),
     Tab: () => { const all = mine(); select(all[(all.findIndex((u) => u.id === selected) + 1) % all.length]!.id); },
     '1': runAt(1), '2': runAt(60), '3': runAt(600), '4': runAt(3600), // as SUBSIM's 1-4
-    Enter: finishPlot, Escape: () => setPlot(null), Backspace: () => { plot?.pop(); },
+    Enter: () => { if (planner.drawing) planner.draw(null); else finishPlot(); },
+    Escape: () => { if (planner.drawing) planner.draw(null); else if (plot) setPlot(null); else planner.close(); },
+    Backspace: () => { if (planner.drawing) planner.undo(); else plot?.pop(); },
+    p: () => $('plan').click(), j: () => { if (selected) issue({ type: 'resume', unitId: selected }); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
     e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray,
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
-    if (e.metaKey || e.ctrlKey || e.altKey || t instanceof HTMLInputElement) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
     if (e.key === 'Tab' && t !== topCanvas && t !== document.body) return; // leave normal tabbing alone inside the panels
     if ((e.key === 'Enter' || e.key === ' ') && t.closest('button, summary')) return;
     const f = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
@@ -150,12 +171,15 @@ async function start(): Promise<void> {
     if (baseStale) { base.draw(baseCtx, view, ratio); baseStale = false; }
     const at = cursor && view.toMap(cursor), u = chosen(), since = Math.min(World.STEP, time.pending);
     if (contactsAt !== world.tick) { contacts = world.contacts(side); contactsAt = world.tick; }
-    drawOverlay(topCtx, { world, view, units: mine(), selected, symbols, contacts, contact, truthBeside, since, plot, cursor: at }, ratio);
-    panel.update(u); list.update(mine(), selected); contactList.update(contacts, contact, u); log.update();
+    drawOverlay(topCtx, { world, view, units: mine(), selected, symbols, contacts, contact, truthBeside, since, plot, cursor: at, planner }, ratio);
+    panel.update(u); list.update(mine(), selected); contactList.update(contacts, contact, u); log.update(); planner.update(contacts);
+    topCanvas.classList.toggle('plotting', !!plot || !!planner.drawing);
 
     const ms = world.startMs + world.time * 1000;
     text('utc', `${formatDate(ms)}  ${formatTime(ms)} UTC`);
     text('local', `${formatTime(ms + LOCAL_OFFSET, false)} Taiwan`);
+    const h = world.missions.hHour[side] ?? null;
+    text('hhour', h === null ? '' : `H-hour ${formatTime(world.startMs + h * 1000, false)}, now H${offset(world.time - h - ((world.time - h) % 60))}`);
     text('rate', `${time.rate}×`);
     text('pause', time.paused ? 'Run' : 'Pause');
     text('symbols', symbols ? 'Silhouettes' : 'Map symbols');

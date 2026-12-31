@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>BATTLESIM</h1>
-    <div class="clock"><span id="utc"></span><span id="local"></span></div>
+    <div class="clock"><span id="utc"></span><span id="local"></span><span id="hhour"></span></div>
     <div class="time">
       <button id="pause" title="Space"></button>
       <button id="slower" title="Slower: −" aria-label="Slower">−</button>
@@ -17,6 +17,7 @@
       <button id="faster" title="Faster: +" aria-label="Faster">+</button>
     </div>
     <div class="tools">
+      <button id="plan" title="P">Plan mission</button>
       <button id="symbols" title="M"></button>
       <button id="fit" title="0">Whole theatre</button>
       <button id="help-button" title="H">Controls</button>
@@ -32,12 +33,20 @@
         <span>Click the map to add waypoints.</span>
         <button id="plot-done">Give order</button><button id="plot-undo">Undo point</button><button id="plot-cancel">Cancel</button>
       </div>
+      <div id="drawing" hidden>
+        <span></span>
+        <button id="draw-done">Done</button><button id="draw-undo">Undo point</button>
+      </div>
+      <div id="planner" hidden aria-label="Mission planner"></div>
       <div id="help" hidden>
         <table>
           <tr><th>Right-click</th><td>Turn the selected unit toward that point. Control+click and Option+click do the same.</td></tr>
           <tr><th>Click</th><td>Select a unit or a contact. The ring round a contact is where it probably is.</td></tr>
           <tr><th>Drag, scroll or pinch</th><td>Move the map, zoom</td></tr>
           <tr><th>R</th><td>Plot a route. Enter gives the order, Backspace removes a point, Escape cancels.</td></tr>
+          <tr><th>P</th><td>Plan a mission. Times are UTC (14:30) or set against H-hour (H−20, H+1:30).</td></tr>
+          <tr><th>J</th><td>Give a unit you have steered back to its mission</td></tr>
+          <tr><th>Shift+click a unit’s name</th><td>Pick several to group or send together</td></tr>
           <tr><th>← →</th><td>Course 5° left or right (1° with Shift)</td></tr>
           <tr><th>↑ ↓</th><td>Speed up or down</td></tr>
           <tr><th>Page Up, Page Down</th><td>Altitude 1,000 ft up or down</td></tr>
@@ -55,7 +64,7 @@
       <section id="units" aria-label="Your units"></section>
       <section id="panel" aria-label="Selected unit"></section>
       <section id="contacts" aria-label="Contacts"></section>
-      <section id="log" aria-label="Event log"></section>
+      <section id="log" aria-label="Alerts and event log"></section>
     </aside>
   </main>
   <script type="module" src="/src/ui/main.ts"></script>

@@ -86,9 +86,8 @@
       "speedKn": 15,
       "route": [[25.35, 126.15], [26.2, 125.5]],
       "loop": true,
-      "radar": false,
-      "towedArray": true,
-      "fuelFraction": 0.8
+      "fuelFraction": 0.8,
+      "emissions": "silent"
     },
     {
       "id": "ffg-530",
@@ -101,8 +100,8 @@
       "speedKn": 14,
       "route": [[26.5, 124.9], [25.6, 124.6]],
       "loop": true,
-      "towedArray": true,
-      "fuelFraction": 0.8
+      "fuelFraction": 0.8,
+      "emissions": "radars"
     },
     {
       "id": "j16-1",
@@ -131,6 +130,29 @@
       "route": [[26.4, 122.4], [27.7, 122.9]],
       "loop": true,
       "fuelFraction": 0.9
+    },
+    {
+      "id": "ddg-105",
+      "side": "US",
+      "name": "USS Dewey",
+      "type": "ddg-51-flight-iia",
+      "lat": 25.55,
+      "lon": 127.75,
+      "course": 270,
+      "speedKn": 0,
+      "fuelFraction": 0.9
+    },
+    {
+      "id": "mace-202",
+      "side": "US",
+      "name": "Mace 202",
+      "type": "fa-18e",
+      "lat": 26.28,
+      "lon": 126.83,
+      "course": 250,
+      "speedKn": 420,
+      "altitudeFt": 25000,
+      "fuelFraction": 1
     }
   ],
   "weather": {
