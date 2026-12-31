@@ -19,13 +19,16 @@ Read this file first, then the build guide's section for the step. Work on one b
 - The game alerts the player when a unit finishes its orders, is idle, or comes under threat, and slows time compression automatically for it.
 - The enemy AI does act on its own initiative, by its doctrine.
 - The AI never cheats. Every AI commander and unit acts only on what its own sensors and reports give it, with their delays and errors, the same rules as the player.
+- **Right-click steering is standard for every unit that moves** (ships, submarines, aircraft, later ground units), as in SUBSIM: with a unit selected, right-click on the map turns it toward that point at once. On a Mac trackpad, Control+click and Option+click do the same (two-finger click counts as a right-click). It stays a quick, always-available control alongside planned routes and missions, and it is recorded as an ordinary order.
 - Weapons are finite: loadout choice, weapon-to-target choice, salvo size, depletion, resupply and attrition are central, above all for air and sea.
 - Every platform, weapon and sensor type has its own data sheet. Modern figures come from public sources and are estimates: store a likely value plus a range and a source.
 
 ## Decided so far
 
 - **First setting:** a Taiwan conflict, China against the United States and its allies. The player commands the allied navies, air wings and submarines (one at a time when taking direct command; all through planned missions).
-- **First version:** sea and air only. Land forces come later, starting with coastal targets, airfields and missile sites as fixed objects.
+- **First version:** sea and air only (navy and air force). The owner wants these first; land forces come after.
+- **Specific types, not generic ones:** a Ford-class carrier is not a Nimitz, an F-35C is not an F/A-18E/F or an EA-18G Growler, a Virginia is not a Los Angeles or a Seawolf. Every unit references the data sheet of its exact type and variant. Step 1 starts with two real types; step 4 adds the types its weapons and loadouts need; step 6 fills out the first 10-20 per side.
+- Land targets in the first version are fixed objects: coastal sites, airfields and missile sites.
 - **Map: three rings.**
   1. Core theatre, full detail: about 15-35°N, 112-135°E (Taiwan Strait, China's coast from Shanghai to Hong Kong, the Ryukyus and Okinawa, Luzon Strait, northern Luzon, southern Kyushu, western Philippine Sea). Fine sea floor and coastline near the strait and islands, coarser in open ocean.
   2. Wider ocean, coarser detail: out to about 150°E and 10°N (Guam, mainland Japan, the transit routes).

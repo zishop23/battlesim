@@ -25,7 +25,8 @@ Contents:
 - **Projection and view:** a map projection suited to the theatre, zoom and pan (gentle trackpad zoom, as SUBSIM's `wheelK`), a latitude/longitude grid, a scale bar, the cursor's position and range/bearing from the selected unit.
 - **Time:** a fixed simulation step, a clock showing date and time (UTC and local), pause, and time compression from 1x up to about 3600x (one hour per second). Compression drops automatically when an alert is raised (only "order complete" exists in this step).
 - **Seeded randomness:** one random generator with a seed; simulation code never uses `Math.random()` or the clock.
-- **Units (core shape for all later units):** id, side, name, type, position, course, speed, altitude or depth, orders, and a reference to a data sheet. Two units: a destroyer and an aircraft, each with minimal data sheets in `data/` (top speed, cruise speed, turn rate, fuel capacity and burn, with value, range and source fields, even if only roughly filled).
+- **Units (core shape for all later units):** id, side, name, type, position, course, speed, altitude or depth, orders, and a reference to a data sheet. Two units of real, specific types: an Arleigh Burke-class destroyer (Flight IIA) and an F/A-18E Super Hornet, each with minimal data sheets in `data/` (top speed, cruise speed, turn rate, fuel capacity and burn, with value, range and source fields, even if only roughly filled).
+- **Right-click steering (standard for every unit, now and later):** with a unit selected, right-click on the map turns it toward that point immediately; Control+click and Option+click do the same for Mac trackpads. Also keyboard and panel controls for course, speed and altitude.
 - **Orders:** select a unit, then order a course, a speed (and altitude for the aircraft), or a destination or route of waypoints clicked on the map. Units do nothing without orders: no drifting, no automatic actions. Movement follows great circles, with realistic turn rates and acceleration.
 - **Fuel:** burns by speed (and altitude for the aircraft). The aircraft returns nothing on its own: running out is shown, and an alert warns before it.
 - **Display:** unit symbols with heading lines, the planned route, a unit panel (course, speed, altitude, fuel, current order), an event log.
@@ -51,6 +52,8 @@ Checks:
 - Alerts with triage and automatic slowing of time compression.
 
 ## Step 4: weapons, loadouts and damage
+
+- The specific types the weapons need, each with its own data sheet: for example a Ford- and a Nimitz-class carrier, F-35C, F/A-18E/F and EA-18G Growler, and Virginia- and Los Angeles-class submarines on the allied side, with their Chinese counterparts.
 
 - Weapon data sheets, magazines and loadouts (aircraft loads from base stocks, ship missile cells, submarine torpedo rooms).
 - Weapon flight and guidance, seekers and countermeasures, chance of a hit from the physics, salvo size and fire doctrine.
