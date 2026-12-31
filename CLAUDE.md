@@ -228,6 +228,8 @@ Known limits: formation places are fixed, not chosen; a group moves as fast as i
 
 **Step 4a: IN PROGRESS** (31 Dec 2026). Done: submarines, the new platform types, carriers and airfields. **Not started in code:** weapon flight and guidance, magazines and loadouts, firing, self-defence, decoys, damage. Nothing fires yet and the Chinese units cannot defend themselves.
 
+Status on 31 Dec 2026: two Claude Code sessions were stopped by an automated safety check while starting the weapons part, before any weapons code was written, so the weapons part is on hold in Claude Code. The owner may try it in another tool. Work that does not need weapons can go ahead in any order: silhouettes for every type, aerial refuelling (KC-46A meetings in the planner's fuel checks), and the enemy AI's movement, patrol and search. Strike planning (4b) waits for weapons.
+
 | Check | Result |
 | --- | --- |
 | Submarine noise at 5, 10, 15, 20 kn, 150 m down: Virginia / 093B / 039A | 120, 126, 136, 162 / 129, 138, 151, 175 / 117, 128, 151, 164 dB, SUBSIM's formula within 0.1 dB |
