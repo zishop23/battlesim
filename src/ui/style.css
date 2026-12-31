@@ -142,3 +142,9 @@ select, .field input, .points input { font: inherit; color: var(--ink); backgrou
   #credits, .clock #local { display: none; }
   #status { flex-wrap: wrap; gap: 0 16px; }
 }
+
+.armament { margin: 8px 0; padding: 6px; border: 1px solid #39525d; }
+.armament summary { cursor: pointer; color: #ffcd74; }
+.armament select { width: 100%; margin: 3px 0; }
+.armament input { width: 4em; margin-right: 6px; }
+.armament p { overflow-wrap: anywhere; }

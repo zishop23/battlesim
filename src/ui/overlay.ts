@@ -52,6 +52,16 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, s: OverlayState, rati
   if (sel && sel.status !== 'landed') drawUnit(ctx, s, sel);
   const c = s.contacts.find((x) => x.id === s.contact);
   if (c) drawContact(ctx, view, s.world, c, true, s.symbols);
+  ctx.save();
+  for (const r of s.world.combat.state.rounds) {
+    if (r.side !== s.units[0]?.side) continue;
+    const { x, y } = view.toScreen(r.pos);
+    ctx.fillStyle = '#ffcd74';
+    ctx.translate(x, y); ctx.rotate(r.course * Math.PI / 180);
+    ctx.fillRect(-1, -5, 2, 9); ctx.fillRect(-2, -3, 4, 2);
+    ctx.rotate(-r.course * Math.PI / 180); ctx.translate(-x, -y);
+  }
+  ctx.restore();
   drawScaleBar(ctx, view);
 }
 

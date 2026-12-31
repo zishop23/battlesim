@@ -220,15 +220,32 @@ Decisions made in step 3, for the owner to overrule:
 - Slows time: a hostile contact, a time that cannot be met, a unit idle, fuel low, and anything worse. Only listed: mission complete, turning back, over the target.
 - The planner warns but does not forbid: only plans that make no sense are refused. It warns when a unit would get back with under 5% fuel.
 - Each unit turns back on its own fuel or damage; the next in the group takes the lead. The planner suggests 40% fuel for aircraft, 30% for ships and 30% damage.
-- Weapons start "tight", with self-defence allowed. Neither does anything until step 4, nor does damage.
+- Weapons start "tight", with self-defence allowed. Step 4a implements these orders and damage.
 - An intercepted warship navigation radar shows only that a ship is there, not whose.
 - USS Dewey and Mace 202 were added to the starting scenario so there is something to group.
 
 Known limits: formation places are fixed, not chosen; a group moves as fast as its slowest unit; routes are not drawn round land, only flagged; no order delay yet. The AN/SPS-73's figures, apart from its name and use, are those of a generic navigation radar. With two destroyers, the AIS check above now identifies 8 of 8 merchants even when they are silent.
 
-**Step 4a: IN PROGRESS** (31 Dec 2026). Done: submarines, the new platform types, carriers and airfields. **Not started in code:** weapon flight and guidance, magazines and loadouts, firing, self-defence, decoys, damage. Nothing fires yet and the Chinese units cannot defend themselves.
+**Step 4a: weapons, self-defence and damage** (31 Dec 2026)
 
-Status on 31 Dec 2026: two Claude Code sessions were stopped by an automated safety check while starting the weapons part, before any weapons code was written, so the weapons part is on hold in Claude Code. The owner may try it in another tool. Work that does not need weapons can go ahead in any order: silhouettes and aerial refuelling are done (below); the enemy AI's movement, patrol and search is left. Strike planning (4b) waits for weapons.
+- Open **Weapons & damage** on a selected unit. Before time starts, trade one packed cell at a time on ships with a choice. Airframes begin clean. Select a ready aircraft, choose its load and press Rearm. The base takes back unused rounds on exchange. Service tries to restore the selected load after landing.
+- Choose a contact, weapon, salvo size and doctrine. Hold blocks offensive shots, tight requires hostile identification and free allows unknown tracks. Self-defence is a separate switch. Both sides use the same defensive code. Fixed enemy fields are treated as charted positions. A chart gives no live damage report.
+- For step 4b, share the reach and eligibility checks in `src/sim/combat.ts`. Use the fire order with track ID, weapon ID and count at release. The simulation checks the current track and orders again before each launch. Flight, magazines, tubes, countermeasures, damaged systems, fire and flooding live in the headless simulation. The event log and map report own launches. No timeline or AI commander yet.
+- SUBSIM was cloned as a read-only reference. Adapted the heavy torpedo's acceleration, wire updates and speed break, search and homing turn limits, depth tracking and decoy checks to BattleSim's one-second steps and contact estimates.
+
+| Headless check | Result |
+| --- | --- |
+| US destroyer facing 1 / 4 / 12 inbound YJ-18s | 1 / 4 / 9 intercepted, 0 / 0 / 2 hits |
+| Type 055 facing 1 / 4 / 12 inbound MSTs | 1 / 4 / 12 intercepted, 0 hits |
+| Evading Type 093B, 20 Mk 48 runs each | 19 hits without noisemakers, 12 with |
+| F-35A clean / full, 450 kn at 30,000 ft | 1,397.6 / 1,268.0 nm steady cruise estimate, down 9.3% |
+| Four-round raid repeated, seed 17 | Identical snapshots for each defending side |
+
+Raid checks use simultaneous launchers, fixed track estimates, full radar and seed 17. An incoming weapon can also miss. Torpedo checks use seeds 1–20. These are game regression checks, not estimates of real combat effectiveness. Chromium checked rearming at Kadena, changing doctrine, firing at a charted base and a magazine count going from 20 to 19.
+
+Limits: weapon figures use sheet central values. Warning distances, seeker visibility, decoy signatures and damage effects are simplified. The tube model has independent reload clocks and a common room, with ammunition selected on firing. Countermeasure dispensers refill at service without a separate depot inventory. Step 7 handles full supply. No strike release schedule until 4b.
+
+**Step 4a foundations: submarine movement, platform types, carriers and airfields**
 
 | Check | Result |
 | --- | --- |
@@ -245,7 +262,7 @@ Status on 31 Dec 2026: two Claude Code sessions were stopped by an automated saf
 | Same seed | identical, and rebuilt from the command log |
 
 - `src/sim/bases.ts` runs landing, refuelling, launching and turning back for fuel. Landed aircraft have the status `landed`: no sensor sees them. Orders `land` (key L) and `launch`; a mission given to aircraft on deck launches them first. Bases are units of domain `land`, which never move and are not sensed.
-- Data written ahead, read by no code yet: `data/weapons` (40 sheets) and `mounts`, `loadouts`, `dispensers`, `compartments` and base `stock` in the unit sheets. An unused figure in a sheet's `figures` shifts that type's random draws, so add one only with the code that reads it.
+- Combat data used by step 4a: `data/weapons` (40 sheets) and `mounts`, `loadouts`, `dispensers`, `compartments` and base `stock` in the unit sheets. An unused figure in a sheet's `figures` shifts that type's random draws, so add one only with the code that reads it.
 
 Decisions for the owner to overrule:
 
@@ -253,7 +270,7 @@ Decisions for the owner to overrule:
 - The scenario now has USS Gerald R. Ford (two F-35Cs, one EA-18G), Kadena (two F-35As), two US and two Chinese submarines, and Longtian.
 - The Type 093 is the 093B and the Type 039 the 039A; the Los Angeles is the 688i, the Virginia a Block III.
 
-Known limits: refuelling at a base always fills the tanks and draws on no stock (step 7); no jamming; airfields cannot be damaged.
+Known limits: refuelling at a base always fills the tanks and draws on no stock (step 7); no jamming. Step 4a adds damage to charted fields.
 
 **Silhouettes and map symbols** (31 Dec 2026). Every type has its own outline in its data sheet; `tests/silhouettes.test.ts` checks each beam or span against the public figure (within 4%).
 

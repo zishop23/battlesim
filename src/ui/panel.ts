@@ -1,3 +1,4 @@
+import {weapons,reach} from '../sim/combat';
 import type { Level, SimEvent } from '../sim/events';
 import type { Figure } from '../sim/datasheet';
 import { cavitationSpeed, depthOf, submarineNoise } from '../sim/movement/subsurface';
@@ -88,7 +89,7 @@ export class UnitPanel {
     this.root.append(el('h2', '', u.name), el('p', 'quiet', perf.sheet.name));
 
     if (u.domain === 'land') { this.root.append(this.aircraftHere(u)); return; }
-    if (u.status === 'landed') { this.onTheGround(u); return; }
+    if (u.status === 'landed') { this.root.append(this.armament(u)); this.onTheGround(u); return; }
 
     const table = el('table', 'readings');
     const row = (name: string, value: (u: Unit) => string) => {
@@ -176,7 +177,7 @@ export class UnitPanel {
     }
     if (perf.receiver) { const b = el('button', '', 'Refuel'); b.title = 'F: go to the nearest tanker in the air'; b.onclick = () => this.act.refuel(); buttons.append(b); }
     if (perf.base) this.root.append(this.aircraftHere(u));
-    this.root.append(mission, buttons, this.standingOrders(u), this.sensorSwitches(u));
+    this.root.append(mission, buttons, this.standingOrders(u), this.armament(u), this.sensorSwitches(u));
 
     const more = el('details'), sheet = el('table', 'sheet');
     more.append(el('summary', '', 'Data sheet'), el('p', 'quiet', 'Public estimates. This run’s true figures lie somewhere in each range.'), sheet);
@@ -231,6 +232,136 @@ export class UnitPanel {
   }
 
   /** What it may do without asking, and what it may transmit. */
+  private armament(u: Unit) {
+    const box = el('details', 'armament'),
+      title = el('summary', '', 'Weapons & damage'),
+      inventory = el('p', 'quiet'),
+      damage = el('p'),
+      a = u.arms!,
+      sim = this.world.combat;
+    box.append(title, inventory, damage);
+    const kits = sim.fit(u).loadouts;
+    if (u.status === 'landed' && kits) {
+      const load = el('select'),
+        go = el('button', '', 'Rearm');
+      load.ariaLabel = 'Aircraft loadout';
+      for (const k of kits) load.add(new Option(k.name, k.id));
+      load.value = a.kit;
+      go.onclick = () => this.act.order({ type: 'load', kit: load.value });
+      box.append(load, go);
+      this.refreshers.push(() => {
+        const stock = this.world.unit(u.aboard?.baseId ?? '')?.arms?.stock ?? {};
+        const rack = a.bays.find((x) => x.id === 'pylons')!;
+        const need = Object.entries(kits.find((k) => k.id === load.value)?.items ?? {});
+        go.disabled =
+          u.aboard?.state !== 'ready' || need.some(([id, n]) => n > (stock[id] ?? 0) + (rack.load[id] ?? 0));
+        setText(
+          inventory,
+          'Loaded: ' +
+            a.kit +
+            ' · ' +
+            Math.round(a.mass) +
+            ' kg. ' +
+            need.map(([id, n]) => id + ' × ' + n + ' (' + (stock[id] ?? 0) + ' in stock)').join(', '),
+        );
+      });
+    } else if (u.status === 'active') {
+      const target = el('select'),
+        weapon = el('select'),
+        count = el('input'),
+        fire = el('button', '', 'Fire'),
+        pair = el('select'),
+        why = el('p', 'quiet');
+      pair.add(new Option('Shoot one and look', 'one'));
+      pair.add(new Option('Fire in pairs', 'two'));
+      pair.value = a.pair ? 'two' : 'one';
+      pair.onchange = () => this.act.order({ type: 'doctrine', pair: pair.value === 'two' });
+      count.type = 'number';
+      count.min = '1';
+      count.max = '32';
+      count.value = '1';
+      count.ariaLabel = 'Salvo size';
+      target.ariaLabel = 'Target track';
+      weapon.ariaLabel = 'Weapon';
+      pair.ariaLabel = 'Fire doctrine';
+      fire.onclick = () =>
+        this.act.order({
+          type: 'fire',
+          weapon: weapon.value,
+          count: Number(count.value),
+          track: Number(target.value),
+        });
+      box.append(pair, target, weapon, count, fire, why);
+      for (const b of a.bays.filter((b) => b.kind === 'cells' && b.accepts && Object.keys(b.accepts).length > 1)) {
+        const change = el('details'),
+          from = el('select'),
+          to = el('select'),
+          swap = el('button', '', 'Exchange one cell');
+        change.append(el('summary', '', b.name + ' · before sailing'), from, to, swap);
+        for (const [id, pack] of Object.entries(b.accepts!)) {
+          for (const select of [from, to]) select.add(new Option(weapons.get(id)!.shortName + ' × ' + pack, id));
+        }
+        from.ariaLabel = 'Unload cell';
+        to.ariaLabel = 'Load cell';
+        to.selectedIndex = 1;
+        swap.onclick = () => this.act.order({ type: 'exchange', bay: b.id, from: from.value, to: to.value });
+        this.refreshers.push(() => {
+          change.hidden = this.world.tick !== 0;
+          swap.disabled = from.value === to.value || (b.load[from.value] ?? 0) < b.accepts![from.value]!;
+        });
+        box.append(change);
+      }
+      const options = (select: HTMLSelectElement, items: [string, string][]) => {
+        const key = JSON.stringify(items);
+        if (key === select.dataset.key) return;
+        select.dataset.key = key;
+        const before = select.value;
+        select.replaceChildren(...items.map(([k, v]) => new Option(v, k)));
+        if (items.some(([k]) => k === before)) select.value = before;
+      };
+      this.refreshers.push(() => {
+        if (!box.open) return;
+        const contacts = sim.tracks(u.side).filter((c) => !c.lost && c.estimate && c.affiliation !== 'neutral');
+        options(
+          target,
+          contacts.map((c) => [String(c.id), c.label + ' · ' + c.affiliation]),
+        );
+        const c = contacts.find((x) => x.id === Number(target.value));
+        const n: Record<string, number> = {};
+        for (const b of a.bays) for (const [id, num] of Object.entries(b.load)) n[id] = (n[id] ?? 0) + num;
+        const tubes = a.bays.flatMap((b) => b.tubes);
+        setText(
+          inventory,
+          (tubes.length
+            ? tubes.filter((t) => t <= this.world.time).length + '/' + tubes.length + ' tubes ready · '
+            : '') +
+            Object.entries(n)
+              .map(([k, v]) => weapons.get(k)!.shortName + ' × ' + v)
+              .join(' · ') || 'No stores',
+        );
+        options(
+          weapon,
+          Object.keys(n)
+            .filter((id) => c && weapons.get(id)!.targets.includes(c.domain) && weapons.get(id)!.kind !== 'gun')
+            .map((id) => [id, weapons.get(id)!.shortName + ' × ' + n[id]]),
+        );
+        const w = weapons.get(weapon.value);
+        const reason = !c ? 'No target with a fix' : !w ? 'No matching weapon' : sim.check(u, w, c);
+        fire.disabled = !!reason || !count.validity.valid || !Number(count.value);
+        setText(why, reason || (w ? 'Reach ' + (reach(w, u) / NM).toFixed(1) + ' nm' : ''));
+      });
+    }
+    this.refreshers.push(() =>
+      setText(
+        damage,
+        a.hits.length
+          ? 'Hit: ' + a.hits.join(', ') + (a.fire ? ' · Fire' : '') + (a.water ? ' · Flooding' : '')
+          : '',
+      ),
+    );
+    return box;
+  }
+
   private standingOrders(u: Unit): HTMLElement {
     const box = el('div', 'standing'), perf = this.world.performance(u);
     const pick = (name: string, title: string, options: [string, string][], get: (x: Unit) => string, set: (v: string) => void) => {
@@ -239,8 +370,8 @@ export class UnitPanel {
       lab.append(s); box.append(lab);
       this.refreshers.push((x) => { if (document.activeElement !== s && s.value !== get(x)) s.value = get(x); });
     };
-    pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral. Nothing fires until weapons are added.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
-    pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold. Nothing to defend against until weapons are added.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
+    pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
+    pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
     if (u.homeId) pick('Fuel', 'Go back to base when there is only enough fuel left to get there, with a reserve.', [['yes', 'return in time'], ['no', 'stay out']], (x) => (x.standing.returnToBase ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', returnToBase: v === 'yes' }));
     const states = emissionStates(perf);
     if (states.length > 1) {

@@ -96,6 +96,7 @@ export class Sensing {
       if (u.side === NEUTRAL) return;
       const perf = this.ctx.performance(u), deep = u.domain === 'subsurface' && !atPeriscopeDepth(u, perf);
       for (const s of perf.sensors) {
+        if (u.arms?.disabled.includes('sensor:' + s.sheet.id)) continue;
         if (deep && s.sheet.kind !== 'sonar') continue; // masts are down
         const every = Math.round(s.figures.get('lookTime'));
         if ((time + i) % every === 0) this[LOOK[s.sheet.kind]](u, s);

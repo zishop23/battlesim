@@ -1,3 +1,4 @@
+import { Combat } from './combat';
 import { type BaseContext, approach, cannotLand, runBases, takeOff } from './bases';
 import { type DataSheet, Performance } from './datasheet';
 import { CALM, Environment, type Weather } from './environment';
@@ -46,6 +47,7 @@ export interface WorldOptions {
 
 /** The true state of everything. The screen and the AI must not read other sides' units from here, only contacts(). */
 export class World {
+  readonly combat: Combat;
   /** Seconds of simulated time per step. */
   static readonly STEP = 1;
 
@@ -99,6 +101,7 @@ export class World {
       u.aboard = { baseId: s.base!, state: 'ready', readyAt: 0 };
     }
     const world = this;
+    this.combat = new Combat(this, this.emit);
     this.sensing = new Sensing(seed, sheets, {
       units: this.units, env: this.env, get time() { return world.time; }, performance: (u) => this.performance(u),
       emit: (kind, side, unitId, text, trackId) => {
@@ -171,6 +174,7 @@ export class World {
       this.burn(u, perf);
     }
     this.env.time = this.time;
+    this.combat.step();
     this.sensing.step();
   }
 
@@ -200,7 +204,7 @@ export class World {
 
   /** The complete changing state as plain data: equal snapshots mean identical runs. */
   snapshot(): string {
-    return JSON.stringify({ tick: this.tick, seed: this.seed, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
+    return JSON.stringify({ tick: this.tick, seed: this.seed, combat:this.combat.state, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
   }
 
   private emit = (kind: EventKind, u: Unit, text: string, level: Level = EVENT_LEVEL[kind]): void => {
@@ -228,13 +232,14 @@ export class World {
     if (u.side !== side) return no('that unit is not under your command');
     if (u.status === 'lost') return no('the unit is lost');
     if (u.domain === 'land') return no('a base cannot be ordered about');
-    if (u.status === 'landed' && order.type !== 'launch' && order.type !== 'standing') return no('it is on the ground: launch it first');
-    if (u.fuel <= 0 && u.domain !== 'subsurface') return no('out of fuel, cannot carry out orders');
+    if (u.status === 'landed' && order.type !== 'load' && order.type !== 'launch' && order.type !== 'standing') return no('it is on the ground: launch it first');
+    if (order.type !== 'load' && u.fuel <= 0 && u.domain !== 'subsurface') return no('out of fuel, cannot carry out orders');
     const bad = numbersIn(order).some((n) => !Number.isFinite(n));
     if (bad) return no('the order has a missing or invalid number');
 
     const perf = this.performance(u);
     switch (order.type) {
+      case 'exchange': case 'fire': case 'load': case 'doctrine': return this.combat.order(u,order);
       case 'course':
       case 'steer': {
         const course = order.type === 'course' ? wrap360(order.course) : bearing(u.pos, order.toward);
@@ -393,6 +398,7 @@ function numbersIn(o: Order): number[] {
     case 'depth': return [o.depth];
     case 'refuel': return [o.upTo ?? 1];
     case 'station': return [o.angle, o.distance];
+    case 'fire': return [o.track,o.count]; case 'exchange': case 'load': case 'doctrine': return [];
     case 'emissions': case 'standing':
     case 'land': case 'launch': case 'snorkel': case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
   }

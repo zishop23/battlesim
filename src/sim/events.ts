@@ -8,6 +8,7 @@ export type Level = 'critical' | 'alert' | 'notice' | 'log';
 
 /** Every kind of report and its usual level; later steps add kinds here. */
 export const EVENT_LEVEL = {
+  combat: 'notice', impact: 'alert',
   order: 'log',
   levelled: 'log',
   shoalAhead: 'log',

@@ -8,6 +8,7 @@ import type { EmissionState, RadarMode, Side, StandingOrders } from './unit';
  * run is fully described by its seed, its scenario and its orders.
  */
 export type Order =
+  | import("./combat").CombatOrder
   | { type: 'course'; course: number }
   /** Right-click steering: turn toward this point now and keep that heading. */
   | { type: 'steer'; toward: LatLon }

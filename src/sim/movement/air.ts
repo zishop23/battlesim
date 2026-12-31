@@ -11,17 +11,17 @@ const HOLD_LOAD = 1.15;           // a gentle 30-degree bank
 const TERRAIN_CLEARANCE = 500 * FOOT;
 export const MIN_ALTITUDE = 100 * FOOT;
 
-const mass = (u: Unit, perf: Performance): number => perf.get('zeroFuelMass') + u.fuel; // step 4 adds what it carries
+const mass = (u: Unit, perf: Performance): number => perf.get('zeroFuelMass') + u.fuel + (u.arms?.mass ?? 0);
 
 /** Lift, drag and thrust for a true airspeed and load factor. */
-function forces(perf: Performance, air: Air, m: number, v: number, load: number) {
+function forces(unit: Unit, perf: Performance, air: Air, m: number, v: number, load: number) {
   const mach = v / air.soundSpeed, S = perf.get('wingArea');
   const q = 0.5 * air.density * v * v;
   const cl = (load * m * G) / (q * S);
   const cd = perf.get('zeroLiftDrag') * perf.at('waveDrag', mach) + perf.get('inducedDrag') * cl * cl;
   const lapse = air.sigma ** 0.75 * (1 + 0.15 * mach); // thinner air, less thrust; ram pressure gives a little back
   return {
-    drag: q * S * cd,
+    drag: q * (S * cd + (unit.arms?.drag ?? 0)),
     dry: perf.get('thrustDry') * lapse,
     wet: perf.get('thrustAfterburner') * air.sigma ** 0.75 * (1 + 0.35 * mach),
     maxLoad: (q * S * perf.get('maxLift')) / (m * G),
@@ -42,12 +42,12 @@ function fuelFlow(perf: Performance, air: Air, mach: number, thrust: number, dry
 export function speedLimits(u: Unit, perf: Performance, altitude = u.altitude): { min: number; max: number } {
   const air = atmosphere(altitude);
   const stall = Math.sqrt((2 * mass(u, perf) * G) / (air.density * perf.get('wingArea') * perf.get('maxLift')));
-  return { min: 1.2 * stall, max: perf.at('maxMach', altitude) * air.soundSpeed };
+  return { min: 1.2 * stall, max: perf.at('maxMach', altitude) * air.soundSpeed * (u.arms?.disabled.includes('propulsion:1') ? 0.65 : 1) };
 }
 
 /** Fuel flow in steady level flight, in kg/s; the panel uses it for endurance. */
 export function cruiseBurn(u: Unit, perf: Performance, altitude: number, speed: number): number {
-  const air = atmosphere(altitude), f = forces(perf, air, mass(u, perf), speed, 1);
+  const air = atmosphere(altitude), f = forces(u, perf, air, mass(u, perf), speed, 1);
   return fuelFlow(perf, air, f.mach, f.drag, f.dry, f.wet);
 }
 
@@ -63,7 +63,7 @@ export function moveAir(u: Unit, perf: Performance, { dt, terrain, emit }: MoveC
   const vWanted = clamp(u.orderedSpeed, min, Math.max(min, max));
 
   // Turn: bank gives a load factor, limited by what the wing can lift at this speed and height.
-  const available = Math.max(1.02, forces(perf, air, m, u.speed, 1).maxLoad * 0.85);
+  const available = Math.max(1.02, forces(u, perf, air, m, u.speed, 1).maxLoad * 0.85);
   const load = Math.min(u.nav.kind === 'hold' ? HOLD_LOAD : perf.get('turnLoad'), available);
   const rate = (G * Math.sqrt(load * load - 1)) / u.speed; // rad/s
   const g = guide(u, u.speed / rate, Math.max(150, 0.6 * u.speed * dt));
@@ -76,7 +76,7 @@ export function moveAir(u: Unit, perf: Performance, { dt, terrain, emit }: MoveC
   const usedLoad = 1 + (load - 1) * Math.abs(turn / maxTurn);
   u.course = wrap360(u.course + turn);
 
-  const f = forces(perf, air, m, u.speed, usedLoad);
+  const f = forces(u, perf, air, m, u.speed, usedLoad);
   const safe = terrain.highest + TERRAIN_CLEARANCE;
   const ground = Math.min(u.altitude, u.orderedAltitude) > safe ? 0 : groundAhead(terrain, u);
   const floor = ground > 0 ? ground + TERRAIN_CLEARANCE : MIN_ALTITUDE;
@@ -90,7 +90,7 @@ export function moveAir(u: Unit, perf: Performance, { dt, terrain, emit }: MoveC
     u.fuelFlow = 0;
   } else {
     // Dry thrust, unless the ordered speed cannot be held without the afterburner.
-    const needed = forces(perf, air, m, vWanted, usedLoad).drag;
+    const needed = forces(u, perf, air, m, vWanted, usedLoad).drag;
     const thrustMax = needed > f.dry * 0.97 || u.speed < min ? f.wet : f.dry;
     const specificPower = ((thrustMax - f.drag) * u.speed) / (m * G); // climb rate with everything put into climbing
     const vsWanted = clamp((goal - u.altitude) / 8, -perf.get('descentRateMax'), perf.get('climbRateMax'));
@@ -132,7 +132,7 @@ export const loiterSpeed = (u: Unit, perf: Performance, altitude: number): numbe
 
 /** Kilograms per second while circling. */
 export function holdBurn(u: Unit, perf: Performance, altitude: number, speed: number): number {
-  const air = atmosphere(altitude), f = forces(perf, air, mass(u, perf), speed, HOLD_LOAD);
+  const air = atmosphere(altitude), f = forces(u, perf, air, mass(u, perf), speed, HOLD_LOAD);
   return fuelFlow(perf, air, f.mach, f.drag, f.dry, f.wet);
 }
 
@@ -147,7 +147,7 @@ export const descentDistance = (perf: Performance, drop: number, speed: number):
 export function flyGhost(g: Unit, perf: Performance, dist: number, speed: number, altitude: number): boolean {
   const steps = Math.max(1, Math.ceil(dist / speed / 20)), dt = dist / speed / steps;
   for (let i = 0; i < steps; i++) {
-    const air = atmosphere(g.altitude), m = mass(g, perf), f = forces(perf, air, m, speed, 1), left = dist - i * speed * dt;
+    const air = atmosphere(g.altitude), m = mass(g, perf), f = forces(g, perf, air, m, speed, 1), left = dist - i * speed * dt;
     const thrustMax = f.drag > f.dry * 0.97 ? f.wet : f.dry;
     let vs = 0;
     if (altitude > g.altitude) vs = Math.min(perf.get('climbRateMax'), Math.max(0, ((thrustMax - f.drag) * speed) / (m * G)), (altitude - g.altitude) / dt);

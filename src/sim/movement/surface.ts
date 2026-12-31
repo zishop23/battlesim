@@ -18,15 +18,17 @@ function shoalAhead(terrain: Terrain, u: Unit, course: number, range: number, wa
 }
 
 export function moveSurface(u: Unit, perf: Performance, { dt, terrain, emit }: MoveContext, water = waterNeeded(perf), flat = 0): void {
-  const R = perf.get('turnRadius'), decel = perf.get('deceleration'), vMax = perf.get('maxSpeed');
-  const g = guide(u, R, ARRIVAL);
+  const R = perf.get('turnRadius'), decel = perf.get('deceleration'), enginesLost = new Set(u.arms?.disabled.filter(x => x.startsWith('propulsion:'))).size;
+  const vMax = perf.get('maxSpeed') * Math.max(0, 1 - enginesLost * 0.45);
+  const evade = u.arms?.evasion;
+  const g = evade ? { course: evade.course, arrived: false, toGo: null } : guide(u, R, ARRIVAL);
   if (g.arrived) {
     u.nav = { kind: 'none' };
     u.orderedSpeed = 0;
     emit('orderComplete', u, `${u.name} has reached its destination and is stopping.`);
   }
 
-  let target = u.fuel > 0 ? Math.min(u.orderedSpeed, vMax) : Math.min(u.orderedSpeed, flat);
+  let target = u.fuel > 0 ? Math.min(evade ? vMax : u.orderedSpeed, vMax) : Math.min(u.orderedSpeed, flat);
   if (g.toGo !== null) target = Math.min(target, Math.sqrt(2 * decel * 0.9 * g.toGo));
 
   // The bridge does not run its own ship aground: it stops and reports.
@@ -44,7 +46,7 @@ export function moveSurface(u: Unit, perf: Performance, { dt, terrain, emit }: M
   }
 
   const rate = Math.max((u.speed / R) * (180 / Math.PI), perf.get('twistRate'));
-  const wanted = u.fuel > 0 || u.speed > 1 ? turnBetween(u.course, g.course) : 0;
+  const wanted = u.arms?.disabled.includes('steering') ? 0 : u.fuel > 0 || u.speed > 1 ? turnBetween(u.course, g.course) : 0;
   const turn = clamp(wanted, -rate * dt, rate * dt);
   u.course = wrap360(u.course + turn);
   target *= 1 - (perf.get('turnSpeedLoss') * Math.abs(turn)) / (rate * dt);

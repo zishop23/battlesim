@@ -68,7 +68,7 @@ export interface Contact {
   id: number; label: string; domain: Domain; level: 0 | 1 | 2 | 3; category?: Category; typeId?: string; name?: string; affiliation: Affiliation;
   firstSeen: number; age: number; lost: boolean; methods: Method[];
   /** Null while there are only ambiguous bearings. The ellipse is drawn at twice the likely error. */
-  estimate: { pos: LatLon; a: number; b: number; angle: number; course: number; speed: number; speedError: number; method: Fix['method']; stale: boolean } | null;
+  estimate: { pos: LatLon; a: number; b: number; angle: number; course: number; speed: number; speedError: number; method: Fix['method'] | 'chart'; stale: boolean } | null;
   altitude: number | null;
   lines: { unitId: string; method: Method; age: number; from: LatLon; bearing: number; mirror?: number }[];
 }

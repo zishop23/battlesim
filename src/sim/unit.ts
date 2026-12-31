@@ -54,11 +54,12 @@ export interface Unit {
   given?: number;
   sensors: SensorState;
   standing: StandingOrders;
-  /** 0 is undamaged, 1 is destroyed. Nothing causes damage until step 4. */
+  /** Fraction of compartments hit, used by mission abort rules. */
   damage: number;
+  arms?: import("./combat").Arms;
 }
 
-/** What the unit may do without asking. Read by step 4's weapons; until then nothing fires. */
+/** What the unit may do without asking. */
 export interface StandingOrders {
   /** hold: never fire. tight: only at contacts known to be hostile. free: at anything not known to be friendly or neutral. */
   weapons: 'hold' | 'tight' | 'free';
@@ -84,7 +85,7 @@ export interface SensorState {
 export type RadarMode = 'off' | 'navigation' | 'full';
 /** Whether this radar is transmitting now. */
 export const radiates = (u: Unit, s: SensorSheet): boolean =>
-  s.kind === 'radar' && (u.sensors.radar === 'full' || (u.sensors.radar === 'navigation' && !!s.navigation));
+  !u.arms?.blind && s.kind === 'radar' && (u.sensors.radar === 'full' || (u.sensors.radar === 'navigation' && !!s.navigation));
 
 /** Named emission states. A unit without the equipment for part of one simply leaves that part out. */
 export type EmissionState = 'silent' | 'navigation' | 'radars' | 'full';
