@@ -1,0 +1,368 @@
+{
+  "id": "h-6k",
+  "name": "Xian H-6K bomber",
+  "shortName": "H-6K",
+  "symbol": "BMR",
+  "domain": "air",
+  "role": "Missile-carrying bomber",
+  "notes": "Public estimates; some published weights are those of the older Tu-16.",
+  "country": "CN",
+  "category": "bomber",
+  "figures": {
+    "emptyMass": {
+      "value": 38500.0,
+      "min": 37000.0,
+      "max": 40000.0,
+      "unit": "kg",
+      "source": "Databases: 37,200 kg, probably the older Tu-16's, seen in search results Dec 2026; raised a little"
+    },
+    "zeroFuelMass": {
+      "value": 41000.0,
+      "min": 39400.0,
+      "max": 42600.0,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, oil and fixed equipment; weapons are not included"
+    },
+    "fuelCapacity": {
+      "value": 33000.0,
+      "min": 32000.0,
+      "max": 34000.0,
+      "unit": "kg",
+      "source": "Estimate: the Tu-16 family carries about 33 t"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 415.0,
+      "min": 398.0,
+      "max": 432.0,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 33000.0,
+      "min": 29000.0,
+      "max": 37000.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 42000.0,
+      "min": 40300.0,
+      "max": 43700.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "climbRateMax": {
+      "value": 3500.0,
+      "min": 2620.0,
+      "max": 4380.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "descentRateMax": {
+      "value": 4000.0,
+      "min": 2800.0,
+      "max": 5200.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 1.5,
+      "min": 1.32,
+      "max": 1.68,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 165.0,
+      "min": 163.0,
+      "max": 167.0,
+      "unit": "m2",
+      "source": "Deagel: 165 m², seen in search results Dec 2026"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0263,
+      "min": 0.0242,
+      "max": 0.0285,
+      "unit": "",
+      "source": "Worked back from the range: about 6,000 km is usually quoted; a 3,500 km combat radius is also reported, seen in search results Dec 2026"
+    },
+    "inducedDrag": {
+      "value": 0.0603,
+      "min": 0.0543,
+      "max": 0.0663,
+      "unit": "",
+      "source": "Worked out from span and wing area at 80% efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.45,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 235000.0,
+      "min": 226000.0,
+      "max": 244000.0,
+      "unit": "N",
+      "source": "Two D-30KP-2 at about 118 kN, seen in search results Dec 2026"
+    },
+    "thrustAfterburner": {
+      "value": 235000.0,
+      "min": 226000.0,
+      "max": 244000.0,
+      "unit": "N",
+      "source": "No afterburner: same as dry"
+    },
+    "sfcDry": {
+      "value": 0.62,
+      "min": 0.577,
+      "max": 0.663,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 0.62,
+      "min": 0.577,
+      "max": 0.663,
+      "unit": "lb/lbf/h",
+      "source": "No afterburner: same as dry"
+    },
+    "idleFuelFlow": {
+      "value": 705.0,
+      "min": 493.0,
+      "max": 916.0,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate",
+      "points": [
+        [0, 0.6, 0.57, 0.63],
+        [25000, 0.82, 0.7999999999999999, 0.84],
+        [50000, 0.82, 0.7999999999999999, 0.84]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "",
+      "source": "Estimate: a thick subsonic wing",
+      "points": [
+        [0, 1, 1, 1],
+        [0.82, 1, 1, 1],
+        [0.88, 1.4, 1.25, 1.6],
+        [0.95, 2.6, 2.2, 3]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: large unstealthy bomber",
+        "points": [
+          [0, 15, 7, 23],
+          [30, 16, 8, 24],
+          [60, 21, 13, 29],
+          [90, 32, 24, 40],
+          [120, 21, 13, 29],
+          [150, 16, 8, 24],
+          [180, 18, 10, 26]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 200, 100.0, 400],
+          [90, 600, 300.0, 1200],
+          [180, 1200, 600.0, 2400]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "h6k-nose",
+      "kind": "radar",
+      "name": "H-6K nose radar",
+      "figures": {
+        "frequency": {
+          "value": 9.3,
+          "min": 8.5,
+          "max": 10,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 104,
+          "min": 99,
+          "max": 109,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 90,
+          "min": 60,
+          "max": 130,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 130,
+          "min": 130,
+          "max": 130,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2.5,
+          "min": 2,
+          "max": 3.2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 30,
+          "min": 15.0,
+          "max": 60,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 40,
+          "min": 34,
+          "max": 46,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.4,
+          "min": 0.2,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 80,
+          "min": 40.0,
+          "max": 160,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "H-6K radar warning receiver",
+      "figures": {
+        "sensitivity": {
+          "value": -54,
+          "min": -64,
+          "max": -46,
+          "unit": "dBm",
+          "source": "Estimate; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 4,
+          "min": 2.0,
+          "max": 8,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 34.8,
+    "source": "Drawn in-house from public three-view drawings: 34.8 m long, 33 m span, swept wing with engines at the root",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 17.4],
+          [0.9, 16.2],
+          [1.25, 13.5],
+          [1.3, 8.4],
+          [2.9, 7.6],
+          [3.1, 4.6],
+          [7.6, 0.6],
+          [16.3, -6.6],
+          [16.5, -8.6],
+          [7.2, -4.8],
+          [6.9, -7.4],
+          [6.3, -7.4],
+          [6.1, -4.4],
+          [3.1, -3.8],
+          [2.6, -5],
+          [1.3, -5.2],
+          [1.1, -11],
+          [5.8, -14.6],
+          [5.8, -16.2],
+          [0.6, -15.2],
+          [0.4, -17.4],
+          [0, -17.4]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -10],
+          [0.25, -11.6],
+          [0.25, -16.4],
+          [0, -16.4]
+        ]
+      }
+    ]
+  }
+}

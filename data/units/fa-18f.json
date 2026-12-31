@@ -1,0 +1,389 @@
+{
+  "id": "fa-18f",
+  "name": "F/A-18F Super Hornet",
+  "shortName": "F/A-18F",
+  "symbol": "FTR",
+  "domain": "air",
+  "role": "Two-seat carrier strike fighter",
+  "notes": "As the F/A-18E with a second seat and less fuel.",
+  "figures": {
+    "emptyMass": {
+      "value": 32100,
+      "min": 31458.0,
+      "max": 33063.0,
+      "unit": "lb",
+      "source": "Estimate: within a few hundred pounds of the F/A-18E"
+    },
+    "zeroFuelMass": {
+      "value": 34000,
+      "min": 33320.0,
+      "max": 35360.0,
+      "unit": "lb",
+      "source": "Estimate: empty mass plus two crew, pylons and equipment"
+    },
+    "fuelCapacity": {
+      "value": 13760,
+      "min": 13484.8,
+      "max": 14035.2,
+      "unit": "lb",
+      "source": "Estimate: about 13,760 lb, less than the E to make room for the second seat; not confirmed"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 490,
+      "min": 470,
+      "max": 510,
+      "unit": "kn",
+      "source": "Estimate: about Mach 0.85 at 35,000 ft"
+    },
+    "cruiseAltitude": {
+      "value": 35000,
+      "min": 30000,
+      "max": 40000,
+      "unit": "ft",
+      "source": "Estimate: usual best-range height for the type"
+    },
+    "ceiling": {
+      "value": 50000,
+      "min": 50000,
+      "max": 52300,
+      "unit": "ft",
+      "source": "50,000 ft (flugzeuginfo.net, defencedb.com); 52,300 ft (militarydex.com)"
+    },
+    "climbRateMax": {
+      "value": 30000,
+      "min": 20000,
+      "max": 44882,
+      "unit": "ft/min",
+      "source": "44,882 ft/min peak on public sites; likely value lowered as an ordinary-climb limit. Actual climb comes from thrust and weight"
+    },
+    "descentRateMax": {
+      "value": 8000,
+      "min": 6000,
+      "max": 15000,
+      "unit": "ft/min",
+      "source": "Estimate: ordinary idle descent"
+    },
+    "turnLoad": {
+      "value": 2,
+      "min": 1.5,
+      "max": 2.5,
+      "unit": "g",
+      "source": "Estimate: 60-degree bank for a course change. The airframe limit of about 7.5 g is for combat, in a later step"
+    },
+    "wingArea": {
+      "value": 500,
+      "min": 500,
+      "max": 501,
+      "unit": "ft2",
+      "source": "500 ft2 on most public sites; 501 ft2 on flugzeuginfo.net"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0265,
+      "min": 0.024,
+      "max": 0.029,
+      "unit": "",
+      "source": "Estimate: typical for a twin-engine fighter with pylons, fitted to the published range"
+    },
+    "inducedDrag": {
+      "value": 0.14,
+      "min": 0.125,
+      "max": 0.155,
+      "unit": "",
+      "source": "Estimate: from aspect ratio 4.0 and a typical fighter span efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.4,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate: manoeuvring flaps, moderate angle of attack"
+    },
+    "thrustDry": {
+      "value": 26000,
+      "min": 26000,
+      "max": 29400,
+      "unit": "lbf",
+      "source": "Two F414-GE-400: 13,000 lbf each (recalled) to 14,700 lbf (Wikipedia F414 page, via search)"
+    },
+    "thrustAfterburner": {
+      "value": 44000,
+      "min": 42000,
+      "max": 44000,
+      "unit": "lbf",
+      "source": "Two F414-GE-400 at 22,000 lbf each (GE F414 datasheet)"
+    },
+    "sfcDry": {
+      "value": 0.81,
+      "min": 0.724,
+      "max": 0.84,
+      "unit": "lb/lbf/h",
+      "source": "0.84 (Wikipedia F414 page) and 0.724 (Wikipedia fuel-consumption table), via search; likely value between them"
+    },
+    "sfcAfterburner": {
+      "value": 1.8,
+      "min": 1.7,
+      "max": 1.85,
+      "unit": "lb/lbf/h",
+      "source": "1.85 on Wikipedia F414 page, marked there as uncited"
+    },
+    "idleFuelFlow": {
+      "value": 1400,
+      "min": 1000,
+      "max": 1800,
+      "unit": "lb/h",
+      "source": "Estimate: two engines at flight idle"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Mach 1.6-1.8 at height on public sites; low-altitude limit is an estimate",
+      "points": [
+        [0, 1.05, 1.0, 1.15],
+        [15000, 1.25, 1.2, 1.4],
+        [36000, 1.6, 1.6, 1.8],
+        [50000, 1.6, 1.5, 1.8]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "ratio",
+      "source": "Estimate: usual rise in fighter drag near and above the speed of sound, as a multiple of low-speed drag",
+      "points": [
+        [0, 1, 1, 1],
+        [0.85, 1, 1, 1],
+        [0.92, 1.25, 1.15, 1.35],
+        [1.0, 2.0, 1.8, 2.2],
+        [1.1, 2.3, 2.1, 2.5],
+        [1.4, 2.2, 2.0, 2.4],
+        [1.8, 2.0, 1.8, 2.2]
+      ]
+    }
+  },
+  "country": "US",
+  "category": "fighter",
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: forum figures of about 1 m² head-on, seen in search results Dec 2026; other angles by judgement",
+        "points": [
+          [0, 0, -8, 5],
+          [30, 3, -5, 8],
+          [60, 8, 0, 13],
+          [80, 14, 6, 19],
+          [90, 20, 12, 25],
+          [100, 14, 6, 19],
+          [120, 9, 1, 14],
+          [150, 7, -1, 12],
+          [180, 9, 1, 14]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 40, 20.0, 80],
+          [90, 150, 75.0, 300],
+          [180, 1000, 500.0, 2000]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "apg-79",
+      "kind": "radar",
+      "name": "AN/APG-79",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 9.7,
+          "min": 8.5,
+          "max": 10.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 105,
+          "min": 100,
+          "max": 110,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 110,
+          "min": 80,
+          "max": 150,
+          "unit": "km",
+          "source": "Wikipedia: up to 150 km, target size not given, seen in search results Dec 2026; 1 m² figure is an estimate. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 100,
+          "min": 100,
+          "max": 100,
+          "unit": "nm",
+          "source": "Estimate: set beside the published figure of up to 150 km"
+        },
+        "beamwidth": {
+          "value": 3,
+          "min": 2.5,
+          "max": 3.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 60,
+          "min": 54,
+          "max": 66,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 5,
+          "min": 5,
+          "max": 5,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.15,
+          "max": 0.6,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "alr-67",
+      "kind": "esm",
+      "name": "AN/ALR-67(V)3",
+      "figures": {
+        "sensitivity": {
+          "value": -50,
+          "min": -60,
+          "max": -42,
+          "unit": "dBm",
+          "source": "Estimate for a fighter's warning receiver; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 18.31,
+    "source": "Drawn in-house from public three-view drawings: as the F/A-18E, with the longer two-seat canopy",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 9.15],
+          [0.35, 8.2],
+          [0.62, 6.8],
+          [0.78, 5.2],
+          [1.0, 4.6],
+          [1.75, 2.9],
+          [2.05, 1.2],
+          [2.15, 0.55],
+          [6.55, -1.75],
+          [6.7, -0.9],
+          [6.84, -0.9],
+          [6.84, -4.0],
+          [6.6, -4.0],
+          [2.1, -4.55],
+          [2.0, -5.3],
+          [4.05, -7.0],
+          [4.05, -8.55],
+          [1.95, -8.2],
+          [1.5, -7.7],
+          [1.35, -8.7],
+          [0.25, -8.7],
+          [0.2, -7.9],
+          [0, -7.9]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 7.0],
+          [0.42, 6.3],
+          [0.48, 5],
+          [0.46, 3.2],
+          [0.25, 1.7],
+          [0, 1.3]
+        ]
+      },
+      {
+        "role": "detail",
+        "bothSides": true,
+        "full": [
+          [1.25, -3.4],
+          [1.75, -5.4],
+          [2.35, -6.6],
+          [2.15, -6.7],
+          [1.2, -5.6]
+        ]
+      }
+    ]
+  }
+}

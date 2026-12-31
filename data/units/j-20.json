@@ -1,0 +1,382 @@
+{
+  "id": "j-20",
+  "name": "Chengdu J-20 stealth fighter",
+  "shortName": "J-20",
+  "symbol": "FTR",
+  "domain": "air",
+  "role": "Stealth air-superiority fighter",
+  "notes": "Public estimates that disagree widely.",
+  "country": "CN",
+  "category": "fighter",
+  "figures": {
+    "emptyMass": {
+      "value": 18500.0,
+      "min": 17800.0,
+      "max": 19200.0,
+      "unit": "kg",
+      "source": "Databases: 17,000 to 19,400 kg, seen in search results Dec 2026"
+    },
+    "zeroFuelMass": {
+      "value": 19000.0,
+      "min": 18200.0,
+      "max": 19800.0,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, oil and fixed equipment; weapons are not included"
+    },
+    "fuelCapacity": {
+      "value": 11900.0,
+      "min": 11500.0,
+      "max": 12300.0,
+      "unit": "kg",
+      "source": "Aerocorner: 11,900 kg, seen in search results Dec 2026"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 490.0,
+      "min": 470.0,
+      "max": 510.0,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 36000.0,
+      "min": 31700.0,
+      "max": 40300.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 60000.0,
+      "min": 57600.0,
+      "max": 62400.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "climbRateMax": {
+      "value": 40000.0,
+      "min": 30000.0,
+      "max": 50000.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "descentRateMax": {
+      "value": 8000.0,
+      "min": 5600.0,
+      "max": 10400.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 2.0,
+      "min": 1.76,
+      "max": 2.24,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 73.0,
+      "min": 72.3,
+      "max": 73.7,
+      "unit": "m2",
+      "source": "Several: 73 m², seen in search results Dec 2026"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0236,
+      "min": 0.0217,
+      "max": 0.0255,
+      "unit": "",
+      "source": "Worked back from the range: estimate from ferry ranges of about 5,500 km with outside tanks, seen in search results Dec 2026"
+    },
+    "inducedDrag": {
+      "value": 0.172,
+      "min": 0.155,
+      "max": 0.189,
+      "unit": "",
+      "source": "Worked out from span and wing area at 80% efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.45,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 170000.0,
+      "min": 163000.0,
+      "max": 177000.0,
+      "unit": "N",
+      "source": "Two WS-10C at 142-147 kN each with afterburner, seen in search results Dec 2026; dry thrust estimated"
+    },
+    "thrustAfterburner": {
+      "value": 288000.0,
+      "min": 276000.0,
+      "max": 300000.0,
+      "unit": "N",
+      "source": "Two WS-10C at 142-147 kN each with afterburner, seen in search results Dec 2026; dry thrust estimated"
+    },
+    "sfcDry": {
+      "value": 0.8,
+      "min": 0.744,
+      "max": 0.856,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 1.95,
+      "min": 1.81,
+      "max": 2.09,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "idleFuelFlow": {
+      "value": 765.0,
+      "min": 535.0,
+      "max": 994.0,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate: Mach 2 is usually quoted",
+      "points": [
+        [0, 1.1, 1.05, 1.1500000000000001],
+        [36000, 2.0, 1.95, 2.05],
+        [50000, 1.9, 1.8, 2.0]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "ratio",
+      "source": "Estimate: usual rise in fighter drag near and above the speed of sound, as a multiple of low-speed drag",
+      "points": [
+        [0, 1, 1, 1],
+        [0.85, 1, 1, 1],
+        [0.92, 1.25, 1.15, 1.35],
+        [1.0, 2.0, 1.8, 2.2],
+        [1.1, 2.3, 2.1, 2.5],
+        [1.4, 2.2, 2.0, 2.4],
+        [1.8, 2.0, 1.8, 2.2]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: canards and round nozzles make it easier to see than an F-35, most of all from behind",
+        "points": [
+          [0, -22, -30, -14],
+          [30, -17, -25, -9],
+          [60, -10, -18, -2],
+          [80, -4, -12, 4],
+          [90, 4, -4, 12],
+          [100, -4, -12, 4],
+          [120, -10, -18, -2],
+          [150, -13, -21, -5],
+          [180, -12, -20, -4]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 40, 20.0, 80],
+          [90, 200, 100.0, 400],
+          [180, 1400, 700.0, 2800]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "j20-aesa",
+      "kind": "radar",
+      "name": "J-20 active-array radar",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 9.7,
+          "min": 8.5,
+          "max": 10.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 106,
+          "min": 101,
+          "max": 111,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 130,
+          "min": 91.0,
+          "max": 175.5,
+          "unit": "km",
+          "source": "Estimate; no published figure. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 110,
+          "min": 110,
+          "max": 110,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2.8,
+          "min": 2.4,
+          "max": 3.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 60,
+          "min": 54,
+          "max": 66,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 5,
+          "min": 5,
+          "max": 5,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.15,
+          "max": 0.6,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "J-20 radar warning receiver",
+      "figures": {
+        "sensitivity": {
+          "value": -56,
+          "min": -66,
+          "max": -48,
+          "unit": "dBm",
+          "source": "Estimate; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 3,
+          "min": 1.5,
+          "max": 6,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 21.2,
+    "source": "Drawn in-house from public three-view drawings: 21.2 m long, 13 m span, canards ahead of a delta wing",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 10.6],
+          [0.4, 9.4],
+          [0.95, 7.2],
+          [1.3, 5.4],
+          [1.9, 4.6],
+          [3.6, 3.3],
+          [3.75, 2.4],
+          [2.15, 2.6],
+          [2.2, 1.6],
+          [6.5, -4.0],
+          [6.5, -5.3],
+          [3.0, -6.9],
+          [2.6, -7.2],
+          [3.1, -9.2],
+          [2.6, -9.6],
+          [1.7, -8.6],
+          [1.6, -9.9],
+          [0.3, -10],
+          [0.25, -9],
+          [0, -9]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 8.0],
+          [0.5, 7.0],
+          [0.5, 5.4],
+          [0, 4.2]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [1.9, -6.6],
+          [2.2, -6.4],
+          [3.1, -9.1],
+          [2.75, -9.2]
+        ],
+        "bothSides": true
+      }
+    ]
+  }
+}

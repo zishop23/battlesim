@@ -1,0 +1,378 @@
+{
+  "id": "f-35c",
+  "name": "F-35C Lightning II",
+  "shortName": "F-35C",
+  "symbol": "F35",
+  "domain": "air",
+  "role": "Stealth strike fighter, carrier",
+  "notes": "Larger wing and tail than the F-35A for landing on a carrier.",
+  "country": "US",
+  "category": "fighter",
+  "figures": {
+    "emptyMass": {
+      "value": 15800.0,
+      "min": 15200.0,
+      "max": 16400.0,
+      "unit": "kg",
+      "source": "Lockheed Martin fast facts, seen in search results Dec 2026: 34,800 lb"
+    },
+    "zeroFuelMass": {
+      "value": 16200.0,
+      "min": 15600.0,
+      "max": 16900.0,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, oil and fixed equipment; weapons are not included"
+    },
+    "fuelCapacity": {
+      "value": 8960.0,
+      "min": 8690.0,
+      "max": 9230.0,
+      "unit": "kg",
+      "source": "Lockheed Martin fast facts, seen in search results Dec 2026: 19,750 lb; product card 19,200 lb"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 470.0,
+      "min": 451.0,
+      "max": 489.0,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 35000.0,
+      "min": 30800.0,
+      "max": 39200.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 50000.0,
+      "min": 48000.0,
+      "max": 52000.0,
+      "unit": "ft",
+      "source": "Estimate: 50,000 ft is usually quoted"
+    },
+    "climbRateMax": {
+      "value": 30000.0,
+      "min": 22500.0,
+      "max": 37500.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "descentRateMax": {
+      "value": 8000.0,
+      "min": 5600.0,
+      "max": 10400.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 2.0,
+      "min": 1.76,
+      "max": 2.24,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 62.1,
+      "min": 61.5,
+      "max": 62.7,
+      "unit": "m2",
+      "source": "Lockheed Martin fast facts, seen in search results Dec 2026: 668 sq ft"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0224,
+      "min": 0.0206,
+      "max": 0.0242,
+      "unit": "",
+      "source": "Worked back from the range: about 600 nm combat radius (Lockheed Martin fast facts, seen in search results Dec 2026), taken as 1,700 nm in still air once combat and reserve fuel are added; that step is an estimate"
+    },
+    "inducedDrag": {
+      "value": 0.144,
+      "min": 0.13,
+      "max": 0.158,
+      "unit": "",
+      "source": "Worked out from span and wing area at 80% efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.45,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 111000.0,
+      "min": 107000.0,
+      "max": 115000.0,
+      "unit": "N",
+      "source": "Lockheed Martin fast facts, seen in search results Dec 2026: 25,000 lbf dry, 40,000 lbf with afterburner"
+    },
+    "thrustAfterburner": {
+      "value": 178000.0,
+      "min": 171000.0,
+      "max": 185000.0,
+      "unit": "N",
+      "source": "Lockheed Martin fast facts, seen in search results Dec 2026: 25,000 lbf dry, 40,000 lbf with afterburner"
+    },
+    "sfcDry": {
+      "value": 0.8,
+      "min": 0.744,
+      "max": 0.856,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 1.95,
+      "min": 1.81,
+      "max": 2.09,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "idleFuelFlow": {
+      "value": 499.0,
+      "min": 350.0,
+      "max": 649.0,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate: Mach 1.6 is usually quoted",
+      "points": [
+        [0, 1.03, 0.98, 1.08],
+        [36000, 1.6, 1.55, 1.6500000000000001],
+        [50000, 1.5, 1.4000000000000001, 1.6]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "ratio",
+      "source": "Estimate: usual rise in fighter drag near and above the speed of sound, as a multiple of low-speed drag",
+      "points": [
+        [0, 1, 1, 1],
+        [0.85, 1, 1, 1],
+        [0.92, 1.25, 1.15, 1.35],
+        [1.0, 2.0, 1.8, 2.2],
+        [1.1, 2.3, 2.1, 2.5],
+        [1.4, 2.2, 2.0, 2.4],
+        [1.8, 2.0, 1.8, 2.2]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: published guesses run from a golf ball to a tenth of a square metre nose-on; no official figure",
+        "points": [
+          [0, -30, -38, -22],
+          [30, -25, -33, -17],
+          [60, -18, -26, -10],
+          [80, -12, -20, -4],
+          [90, -4, -12, 4],
+          [100, -12, -20, -4],
+          [120, -18, -26, -10],
+          [150, -21, -29, -13],
+          [180, -20, -28, -12]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 30, 15.0, 60],
+          [90, 120, 60.0, 240],
+          [180, 800, 400.0, 1600]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "apg-81",
+      "kind": "radar",
+      "name": "AN/APG-81",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 9.7,
+          "min": 8.5,
+          "max": 10.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 106,
+          "min": 101,
+          "max": 111,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 125,
+          "min": 87.5,
+          "max": 168.75,
+          "unit": "km",
+          "source": "Estimate: often quoted as about 150 km against 1 m²; not confirmed. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 110,
+          "min": 110,
+          "max": 110,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2.8,
+          "min": 2.4,
+          "max": 3.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 60,
+          "min": 54,
+          "max": 66,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 5,
+          "min": 5,
+          "max": 5,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.15,
+          "max": 0.6,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "AN/ASQ-239",
+      "figures": {
+        "sensitivity": {
+          "value": -60,
+          "min": -70,
+          "max": -52,
+          "unit": "dBm",
+          "source": "Estimate; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 2,
+          "min": 1.0,
+          "max": 4,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 15.7,
+    "source": "Drawn in-house from public three-view drawings: 15.7 m long, 13.1 m span, the widest F-35 wing",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 7.85],
+          [0.45, 6.35],
+          [1.0, 4.25],
+          [1.75, 2.8499999999999996],
+          [2.05, 1.25],
+          [6.55, -1.7],
+          [6.55, -3.3],
+          [5.6, -4.2],
+          [1.95, -4.6],
+          [4.0, -6.4],
+          [4.0, -7.6],
+          [1.8, -7.2],
+          [1.5, -5.9],
+          [0.75, -6.0],
+          [0.7, -7.1],
+          [0, -7.3]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 5.25],
+          [0.5, 4.449999999999999],
+          [0.5, 3.05],
+          [0, 2.05]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [1.55, -3.4],
+          [1.9, -3.2],
+          [2.5, -6.3],
+          [2.2, -6.4]
+        ],
+        "bothSides": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "id": "kc-46a",
+  "name": "KC-46A Pegasus tanker",
+  "shortName": "KC-46A",
+  "symbol": "KC",
+  "domain": "air",
+  "role": "Aerial refuelling tanker",
+  "notes": "Passing fuel to other aircraft is not modelled yet.",
+  "country": "US",
+  "category": "tanker",
+  "figures": {
+    "emptyMass": {
+      "value": 82400.0,
+      "min": 79100.0,
+      "max": 85700.0,
+      "unit": "kg",
+      "source": "Aerocorner: 181,610 lb, seen in search results Dec 2026"
+    },
+    "zeroFuelMass": {
+      "value": 84500.0,
+      "min": 81100.0,
+      "max": 87900.0,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, oil and fixed equipment; weapons are not included"
+    },
+    "fuelCapacity": {
+      "value": 96300.0,
+      "min": 93400.0,
+      "max": 99200.0,
+      "unit": "kg",
+      "source": "Boeing: 212,299 lb, seen in search results Dec 2026"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 460.0,
+      "min": 442.0,
+      "max": 478.0,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 35000.0,
+      "min": 30800.0,
+      "max": 39200.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 41000.0,
+      "min": 39400.0,
+      "max": 42600.0,
+      "unit": "ft",
+      "source": "Air Mobility Command 40,100 ft; Air & Space Forces and Air Force fact sheets 43,000 ft, seen in search results Dec 2026"
+    },
+    "climbRateMax": {
+      "value": 3500.0,
+      "min": 2620.0,
+      "max": 4380.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "descentRateMax": {
+      "value": 4000.0,
+      "min": 2800.0,
+      "max": 5200.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 1.4,
+      "min": 1.23,
+      "max": 1.57,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 283.0,
+      "min": 280.0,
+      "max": 286.0,
+      "unit": "m2",
+      "source": "Estimate: Boeing 767 wing, 283.3 m²"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0208,
+      "min": 0.0191,
+      "max": 0.0224,
+      "unit": "",
+      "source": "Worked back from the range: about 6,385 nm ferry range is usually quoted; not confirmed"
+    },
+    "inducedDrag": {
+      "value": 0.0493,
+      "min": 0.0444,
+      "max": 0.0543,
+      "unit": "",
+      "source": "Worked out from span and wing area at 80% efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.45,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 552000.0,
+      "min": 530000.0,
+      "max": 574000.0,
+      "unit": "N",
+      "source": "Boeing: two PW4062 at 62,000 lbf, seen in search results Dec 2026"
+    },
+    "thrustAfterburner": {
+      "value": 552000.0,
+      "min": 530000.0,
+      "max": 574000.0,
+      "unit": "N",
+      "source": "No afterburner: same as dry"
+    },
+    "sfcDry": {
+      "value": 0.6,
+      "min": 0.558,
+      "max": 0.642,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 0.6,
+      "min": 0.558,
+      "max": 0.642,
+      "unit": "lb/lbf/h",
+      "source": "No afterburner: same as dry"
+    },
+    "idleFuelFlow": {
+      "value": 1660.0,
+      "min": 1160.0,
+      "max": 2150.0,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate",
+      "points": [
+        [0, 0.6, 0.57, 0.63],
+        [25000, 0.86, 0.84, 0.88],
+        [50000, 0.86, 0.84, 0.88]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "",
+      "source": "Estimate: a thick subsonic wing",
+      "points": [
+        [0, 1, 1, 1],
+        [0.82, 1, 1, 1],
+        [0.88, 1.4, 1.25, 1.6],
+        [0.95, 2.6, 2.2, 3]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: airliner-size airframe",
+        "points": [
+          [0, 18, 10, 26],
+          [30, 19, 11, 27],
+          [60, 23, 15, 31],
+          [90, 35, 27, 43],
+          [120, 24, 16, 32],
+          [150, 19, 11, 27],
+          [180, 20, 12, 28]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 200, 100.0, 400],
+          [90, 500, 250.0, 1000],
+          [180, 900, 450.0, 1800]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "wx-kc46",
+      "kind": "radar",
+      "name": "airliner weather radar",
+      "alsoFitted": "most airliners",
+      "figures": {
+        "frequency": {
+          "value": 9.4,
+          "min": 9.3,
+          "max": 9.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 92,
+          "min": 88,
+          "max": 96,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 30,
+          "min": 20,
+          "max": 45,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 3.5,
+          "min": 3,
+          "max": 4,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 100,
+          "min": 50.0,
+          "max": 200,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 20,
+          "min": 14,
+          "max": 26,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 1,
+          "min": 0.5,
+          "max": 2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 200,
+          "min": 100.0,
+          "max": 400,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "AN/ALR-69A",
+      "figures": {
+        "sensitivity": {
+          "value": -58,
+          "min": -68,
+          "max": -50,
+          "unit": "dBm",
+          "source": "Estimate; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 50.5,
+    "source": "Drawn in-house from public three-view drawings: 50.5 m long, 47.8 m span, two engines, refuelling boom at the tail",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 25],
+          [1.4, 23.8],
+          [2.5, 20.5],
+          [2.5, 9.6],
+          [7.4, 5.4],
+          [7.3, 8.6],
+          [9.9, 8.6],
+          [9.9, 3.6],
+          [23.4, -6.4],
+          [23.9, -8.6],
+          [8.6, -3.6],
+          [2.5, -3.0],
+          [2.4, -13],
+          [1.5, -17.6],
+          [9.2, -22.4],
+          [9.3, -24.2],
+          [0.8, -22.6],
+          [0.3, -25.3],
+          [0, -25.3]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 23.4],
+          [1, 22.6],
+          [1, 21.8],
+          [0, 22.2]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -15],
+          [0.3, -17],
+          [0.3, -23.6],
+          [0, -23.6]
+        ]
+      }
+    ]
+  }
+}

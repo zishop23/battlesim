@@ -1,0 +1,637 @@
+{
+  "id": "cvn-68-nimitz",
+  "name": "Nimitz-class aircraft carrier",
+  "shortName": "Nimitz",
+  "symbol": "CVN",
+  "domain": "surface",
+  "role": "Nuclear aircraft carrier",
+  "notes": "Radar fit as on the later ships of the class.",
+  "country": "US",
+  "category": "warship",
+  "figures": {
+    "displacement": {
+      "value": 100000,
+      "min": 97000,
+      "max": 104000,
+      "unit": "t",
+      "source": "GlobalMilitary: about 100,000 t, seen in search results Dec 2026"
+    },
+    "maxSpeed": {
+      "value": 31,
+      "min": 30,
+      "max": 34,
+      "unit": "kn",
+      "source": "Officially 30 kn or more, seen in search results Dec 2026"
+    },
+    "cruiseSpeed": {
+      "value": 18,
+      "min": 18,
+      "max": 18,
+      "unit": "kn",
+      "source": "Estimate: usual transit speed"
+    },
+    "acceleration": {
+      "value": 0.12,
+      "min": 0.08,
+      "max": 0.16,
+      "unit": "m/s2",
+      "source": "Estimate from engine power and displacement"
+    },
+    "deceleration": {
+      "value": 0.07,
+      "min": 0.05,
+      "max": 0.1,
+      "unit": "m/s2",
+      "source": "Estimate: easing down on hull drag"
+    },
+    "turnRadius": {
+      "value": 900,
+      "min": 750,
+      "max": 1100,
+      "unit": "m",
+      "source": "Estimate: tactical diameter of about 5 ship lengths"
+    },
+    "turnSpeedLoss": {
+      "value": 0.3,
+      "min": 0.2,
+      "max": 0.4,
+      "unit": "ratio",
+      "source": "Estimate for this kind of hull"
+    },
+    "twistRate": {
+      "value": 0.12,
+      "min": 0.08,
+      "max": 0.2,
+      "unit": "deg/s",
+      "source": "Estimate: turning on the spot with two shafts"
+    },
+    "draft": {
+      "value": 12,
+      "min": 11.3,
+      "max": 12.5,
+      "unit": "m",
+      "source": "Estimate: about 12 m is usually quoted"
+    },
+    "mastHeight": {
+      "value": 62,
+      "min": 57,
+      "max": 67,
+      "unit": "m",
+      "source": "Estimate from public profile drawings"
+    },
+    "fuelCapacity": {
+      "value": 100,
+      "min": 100,
+      "max": 100,
+      "unit": "t",
+      "source": "Two reactors: a stand-in figure that never falls"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    }
+  },
+  "curves": {
+    "fuelBurn": {
+      "xUnit": "kn",
+      "unit": "kg/h",
+      "source": "Reactors: fuel for ship movement does not run out in a scenario",
+      "points": [
+        [0, 0, 0, 0],
+        [33, 0, 0, 0]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {
+      "toneStrength": {
+        "value": -3,
+        "min": -5,
+        "max": -1,
+        "unit": "dB",
+        "source": "Steady machinery tones against broadband noise: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      }
+    },
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Skolnik's ship formula (NRL 1973, 52 f^1/2 D^3/2) gives about 70 dBsm at S-band; held near 45-64, an estimate for a hull this size. Formula seen in search results Dec 2026",
+        "points": [
+          [0, 45, 37, 53],
+          [30, 45, 37, 53],
+          [60, 49, 41, 57],
+          [80, 55, 47, 63],
+          [90, 64, 56, 72],
+          [100, 55, 47, 63],
+          [120, 49, 41, 57],
+          [150, 46, 38, 54],
+          [180, 48, 40, 56]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 2000, 1000.0, 4000],
+          [90, 6000, 3000.0, 12000],
+          [180, 4000, 2000.0, 8000]
+        ]
+      },
+      "sonarEcho": {
+        "xUnit": "deg",
+        "unit": "dB",
+        "source": "SUBSIM's echo-by-angle law for submarines, 6 dB stronger for a ship this size: strongest side-on, weakest end-on",
+        "points": [
+          [0, 14.0, 11.0, 17.0],
+          [15, 15.5, 12.5, 18.5],
+          [30, 18.51, 15.51, 21.51],
+          [45, 20.44, 17.44, 23.44],
+          [60, 21.82, 18.82, 24.82],
+          [75, 25.4, 22.4, 28.4],
+          [90, 28.0, 25.0, 31.0],
+          [105, 25.4, 22.4, 28.4],
+          [120, 21.82, 18.82, 24.82],
+          [135, 20.44, 17.44, 23.44],
+          [150, 18.51, 15.51, 21.51],
+          [165, 15.5, 12.5, 18.5],
+          [180, 14.0, 11.0, 17.0]
+        ]
+      },
+      "noise": {
+        "xUnit": "kn",
+        "unit": "dB",
+        "source": "Estimate on SUBSIM's scale: a very large warship, 165 dB at 15 kn; rises as 22 log10(speed/15 kn), SUBSIM, the owner's tuned submarine game (its own dB scale)",
+        "points": [
+          [3, 149.62, 146.62, 152.62],
+          [5, 154.5, 151.5, 157.5],
+          [8, 158.99, 155.99, 161.99],
+          [12, 162.87, 159.87, 165.87],
+          [15, 165.0, 162.0, 168.0],
+          [20, 167.75, 164.75, 170.75],
+          [25, 169.88, 166.88, 172.88],
+          [31, 171.94, 168.94, 174.94]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "sps-48g",
+      "kind": "radar",
+      "name": "AN/SPS-48G",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 3,
+          "min": 2.9,
+          "max": 3.1,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 130,
+          "min": 125,
+          "max": 134,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 230,
+          "min": 170,
+          "max": 300,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 220,
+          "min": 220,
+          "max": 220,
+          "unit": "nm",
+          "source": "Estimate: about 220 nm is usually quoted"
+        },
+        "beamwidth": {
+          "value": 1.6,
+          "min": 1.4,
+          "max": 2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 45,
+          "min": 39,
+          "max": 51,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 48,
+          "min": 40.8,
+          "max": 55.199999999999996,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.2,
+          "min": 0.1,
+          "max": 0.4,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "spq-9b",
+      "kind": "radar",
+      "name": "AN/SPQ-9B",
+      "figures": {
+        "frequency": {
+          "value": 9.3,
+          "min": 8.5,
+          "max": 10,
+          "unit": "GHz",
+          "source": "X-band: Navy fact file, seen in search results Dec 2026"
+        },
+        "power": {
+          "value": 103,
+          "min": 99,
+          "max": 107,
+          "unit": "dBm",
+          "source": "1.2 kW peak, seen in search results Dec 2026; 42 dB gain is an estimate. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 90,
+          "min": 65,
+          "max": 120,
+          "unit": "km",
+          "source": "Estimate: enough to see a 0.1 m² sea-skimmer as it crosses the horizon, the radar's purpose. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 20,
+          "min": 20,
+          "max": 20,
+          "unit": "nm",
+          "source": "GlobalSecurity: up to 20 nmi in the anti-ship missile sector, seen in search results Dec 2026"
+        },
+        "beamwidth": {
+          "value": 1,
+          "min": 1,
+          "max": 1.2,
+          "unit": "deg",
+          "source": "FAS: one-degree beam, seen in search results Dec 2026"
+        },
+        "rangeCell": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 50,
+          "min": 44,
+          "max": 56,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 48,
+          "min": 42,
+          "max": 54,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "s",
+          "source": "FAS: 30 turns a minute, seen in search results Dec 2026"
+        },
+        "bearingError": {
+          "value": 0.1,
+          "min": 0.05,
+          "max": 0.2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "sps-73",
+      "kind": "radar",
+      "name": "AN/SPS-73(V)12",
+      "figures": {
+        "frequency": {
+          "value": 9.41,
+          "min": 9.38,
+          "max": 9.44,
+          "unit": "GHz",
+          "source": "Navy fact file: surface search and navigation radar that also shows AIS tracks, seen in search results Dec 2026; X-band assumed"
+        },
+        "power": {
+          "value": 105,
+          "min": 102,
+          "max": 108,
+          "unit": "dBm",
+          "source": "Estimate: 25 kW set with a 31 dB antenna. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 14,
+          "min": 8,
+          "max": 20,
+          "unit": "km",
+          "source": "Estimate: civil set built to see ships and buoys. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 48,
+          "min": 48,
+          "max": 48,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.3,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 40,
+          "min": 20.0,
+          "max": 80,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 0,
+          "min": -6,
+          "max": 6,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 45,
+          "min": 38,
+          "max": 52,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.5,
+          "min": 0.25,
+          "max": 1.0,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 40,
+          "min": 20.0,
+          "max": 80,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      },
+      "navigation": true
+    },
+    {
+      "id": "slq-32",
+      "kind": "esm",
+      "name": "AN/SLQ-32(V)",
+      "figures": {
+        "sensitivity": {
+          "value": -64,
+          "min": -72,
+          "max": -57,
+          "unit": "dBm",
+          "source": "Estimate for a shipboard intercept receiver; no published figure"
+        },
+        "height": {
+          "value": 45,
+          "min": 38.25,
+          "max": 51.74999999999999,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 1.5,
+          "min": 0.75,
+          "max": 3.0,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    },
+    {
+      "id": "ais",
+      "kind": "ais",
+      "name": "AIS set",
+      "figures": {
+        "frequency": {
+          "value": 0.162,
+          "min": 0.16198,
+          "max": 0.16203,
+          "unit": "GHz",
+          "source": "The two AIS channels, 161.975 and 162.025 MHz"
+        },
+        "power": {
+          "value": 40,
+          "min": 38,
+          "max": 43,
+          "unit": "dBm",
+          "source": "ITU-R M.1371: Class A sets send at 12.5 W, seen in search results Dec 2026 (41 dBm); antenna gain less cable loss is an estimate"
+        },
+        "sensitivity": {
+          "value": -107,
+          "min": -110,
+          "max": -104,
+          "unit": "dBm",
+          "source": "ITU-R M.1371 and Raymarine AIS4000 data sheet: -107 dBm, seen in search results Dec 2026"
+        },
+        "height": {
+          "value": 45,
+          "min": 38.25,
+          "max": 51.74999999999999,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Ships under way report every 2 to 10 s; not confirmed from a source this session"
+        },
+        "positionError": {
+          "value": 10,
+          "min": 5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate: ordinary satellite navigation"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 333,
+    "source": "Drawn in-house from public overhead photographs: 333 m long, 77 m flight deck, larger island nearer midships, four lifts",
+    "parts": [
+      {
+        "role": "hull",
+        "full": [
+          [-6, 166.5],
+          [14, 164.5],
+          [17, 146.5],
+          [20, 106.5],
+          [27.7, 61.5],
+          [33.1, 36.5],
+          [38.5, -3.5],
+          [38.5, -71.5],
+          [34.6, -106.5],
+          [21.2, -136.5],
+          [19.2, -163.5],
+          [-17.3, -166.5],
+          [-20.0, -124.5],
+          [-27.7, -96.5],
+          [-37.7, -56.5],
+          [-38.5, 8.5],
+          [-33.1, 46.5],
+          [-23.9, 71.5],
+          [-20, 111.5],
+          [-17, 148.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-12.705, -162.5],
+          [-4.62, -162.5],
+          [-30.8, 38.5],
+          [-35.805, 24.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [3, 160.5],
+          [4, 160.5],
+          [4, 71.5],
+          [3, 71.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-9, 160.5],
+          [-8, 160.5],
+          [-8, 71.5],
+          [-9, 71.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [29.26, 49.5],
+          [37.73, 49.5],
+          [37.73, 33.5],
+          [29.26, 33.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [29.26, 9.5],
+          [37.73, 9.5],
+          [37.73, -6.5],
+          [29.26, -6.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [29.26, -86.5],
+          [37.73, -86.5],
+          [37.73, -102.5],
+          [29.26, -102.5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [26, -18],
+          [35, -18],
+          [35, -55],
+          [26, -55]
+        ]
+      }
+    ]
+  }
+}

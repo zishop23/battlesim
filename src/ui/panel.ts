@@ -99,7 +99,8 @@ export class UnitPanel {
     if (!air) row('Sea', (x) => { const l = this.world.env.layer(x.pos); return `State ${this.world.env.seaState}, sound layer ${l === null ? 'none' : `${whole(l)} m`}`; });
     this.root.append(table);
 
-    if (!sub || battery) {
+    if (!air && !battery && perf.at('fuelBurn', perf.get('maxSpeed')) === 0) this.root.append(el('p', 'quiet', 'Nuclear powered: no fuel limit'));
+    else {
     const fuel = el('div', 'fuel'), bar = el('div', 'bar'), fill = el('i'), text = el('p');
     bar.append(fill); fuel.append(bar, text); this.root.append(fuel);
     this.refreshers.push((x) => {

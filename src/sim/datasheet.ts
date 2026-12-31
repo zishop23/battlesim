@@ -34,7 +34,7 @@ export interface SensorSheet {
 export interface Signatures { figures: Record<string, Figure>; curves: Record<string, Curve> }
 
 /** What a type is, as far as a commander's plot cares. */
-export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'early-warning aircraft';
+export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'bomber' | 'tanker' | 'early-warning aircraft';
 
 /** One JSON file per exact type and variant in data/units. Later steps add sections (weapons, supply). */
 export interface DataSheet {

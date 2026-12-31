@@ -1,0 +1,367 @@
+{
+  "id": "b-2",
+  "name": "B-2A Spirit stealth bomber",
+  "shortName": "B-2",
+  "symbol": "BMR",
+  "domain": "air",
+  "role": "Stealth heavy bomber",
+  "notes": "Flies from the United States or forward bases.",
+  "country": "US",
+  "category": "bomber",
+  "figures": {
+    "emptyMass": {
+      "value": 71700.0,
+      "min": 68800.0,
+      "max": 74600.0,
+      "unit": "kg",
+      "source": "Aerocorner: 158,000 lb, seen in search results Dec 2026"
+    },
+    "zeroFuelMass": {
+      "value": 73500.0,
+      "min": 70600.0,
+      "max": 76400.0,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, oil and fixed equipment; weapons are not included"
+    },
+    "fuelCapacity": {
+      "value": 75800.0,
+      "min": 73500.0,
+      "max": 78000.0,
+      "unit": "kg",
+      "source": "Air Force fact sheet: 167,000 lb, seen in search results Dec 2026"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 475.0,
+      "min": 456.0,
+      "max": 494.0,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 40000.0,
+      "min": 35200.0,
+      "max": 44800.0,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 50000.0,
+      "min": 48000.0,
+      "max": 52000.0,
+      "unit": "ft",
+      "source": "Air Force fact sheet: 50,000 ft, seen in search results Dec 2026"
+    },
+    "climbRateMax": {
+      "value": 6000.0,
+      "min": 4500.0,
+      "max": 7500.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "descentRateMax": {
+      "value": 4000.0,
+      "min": 2800.0,
+      "max": 5200.0,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 1.5,
+      "min": 1.32,
+      "max": 1.68,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 477.0,
+      "min": 472.0,
+      "max": 482.0,
+      "unit": "m2",
+      "source": "Estimate: 5,140 sq ft is usually quoted; not confirmed"
+    },
+    "zeroLiftDrag": {
+      "value": 0.013,
+      "min": 0.012,
+      "max": 0.014,
+      "unit": "",
+      "source": "Worked back from the range: about 6,000 nm without refuelling, the figure usually quoted by the Air Force"
+    },
+    "inducedDrag": {
+      "value": 0.0691,
+      "min": 0.0622,
+      "max": 0.076,
+      "unit": "",
+      "source": "Worked out from span and wing area at 80% efficiency"
+    },
+    "maxLift": {
+      "value": 1.6,
+      "min": 1.45,
+      "max": 1.8,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 308000.0,
+      "min": 296000.0,
+      "max": 320000.0,
+      "unit": "N",
+      "source": "Air Force fact sheet: four F118 at 17,300 lbf, seen in search results Dec 2026"
+    },
+    "thrustAfterburner": {
+      "value": 308000.0,
+      "min": 296000.0,
+      "max": 320000.0,
+      "unit": "N",
+      "source": "No afterburner: same as dry"
+    },
+    "sfcDry": {
+      "value": 0.62,
+      "min": 0.577,
+      "max": 0.663,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 0.62,
+      "min": 0.577,
+      "max": 0.663,
+      "unit": "lb/lbf/h",
+      "source": "No afterburner: same as dry"
+    },
+    "idleFuelFlow": {
+      "value": 924.0,
+      "min": 647.0,
+      "max": 1200.0,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate",
+      "points": [
+        [0, 0.75, 0.72, 0.78],
+        [25000, 0.85, 0.83, 0.87],
+        [50000, 0.85, 0.83, 0.87]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "",
+      "source": "Estimate: a thick subsonic wing",
+      "points": [
+        [0, 1, 1, 1],
+        [0.82, 1, 1, 1],
+        [0.88, 1.4, 1.25, 1.6],
+        [0.95, 2.6, 2.2, 3]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: published guesses are around -20 to -40 dBsm; no official figure",
+        "points": [
+          [0, -25, -33, -17],
+          [30, -22, -30, -14],
+          [60, -18, -26, -10],
+          [90, -15, -23, -7],
+          [120, -18, -26, -10],
+          [150, -22, -30, -14],
+          [180, -22, -30, -14]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 40, 20.0, 80],
+          [90, 60, 30.0, 120],
+          [180, 150, 75.0, 300]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "apq-181",
+      "kind": "radar",
+      "name": "AN/APQ-181",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 12.8,
+          "min": 12.4,
+          "max": 18,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 100,
+          "min": 95,
+          "max": 106,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 60,
+          "min": 40,
+          "max": 90,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 80,
+          "min": 80,
+          "max": 80,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2.5,
+          "min": 2,
+          "max": 3,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 20,
+          "min": 10.0,
+          "max": 40,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 45,
+          "min": 39,
+          "max": 51,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.4,
+          "min": 0.2,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 80,
+          "min": 40.0,
+          "max": 160,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "AN/APR-50",
+      "figures": {
+        "sensitivity": {
+          "value": -65,
+          "min": -75,
+          "max": -57,
+          "unit": "dBm",
+          "source": "Estimate; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 2,
+          "min": 1.0,
+          "max": 4,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 21,
+    "source": "Drawn in-house from public three-view drawings: 21 m long, 52.4 m span, flying wing with a saw-tooth rear edge",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 10.5],
+          [1.2, 9.6],
+          [26.2, -7.0],
+          [24.6, -9.2],
+          [17.2, -3.9],
+          [9.4, -10.0],
+          [4.6, -6.2],
+          [0, -10.4]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 8.6],
+          [1.6, 7.2],
+          [1.9, 5.4],
+          [1.2, 4.2],
+          [0, 4.4]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [3.4, 4.6],
+          [4.7, 3.6],
+          [6.2, 2.6],
+          [6.0, -0.8],
+          [3.6, -1.6]
+        ],
+        "bothSides": true
+      }
+    ]
+  }
+}
