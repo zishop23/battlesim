@@ -770,7 +770,7 @@
         ]
       },
       {
-        "role": "detail",
+        "role": "raised",
         "half": [
           [0, 29],
           [4.5, 27],
@@ -781,7 +781,7 @@
         ]
       },
       {
-        "role": "detail",
+        "role": "raised",
         "half": [
           [0, -2],
           [3.2, -2],
@@ -790,7 +790,7 @@
         ]
       },
       {
-        "role": "detail",
+        "role": "raised",
         "half": [
           [0, -17],
           [3.4, -17],

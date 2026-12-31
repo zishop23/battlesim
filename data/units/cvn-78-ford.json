@@ -543,7 +543,7 @@
   ],
   "silhouette": {
     "length": 337,
-    "source": "Drawn in-house from public overhead photographs: 337 m long, 78 m flight deck, small island set far aft, three lifts",
+    "source": "Drawn in-house from public overhead photographs: 337 m long, 78 m flight deck, small island set far aft, two lifts ahead of it to starboard and one to port",
     "parts": [
       {
         "role": "hull",
@@ -600,28 +600,37 @@
       {
         "role": "detail",
         "full": [
-          [29.64, 26.5],
-          [38.22, 26.5],
-          [38.22, 10.5],
-          [29.64, 10.5]
+          [29.6, 40],
+          [38.2, 40],
+          [38.2, 24],
+          [29.6, 24]
         ]
       },
       {
         "role": "detail",
         "full": [
-          [29.64, -98.5],
-          [38.22, -98.5],
-          [38.22, -114.5],
-          [29.64, -114.5]
+          [29.6, -24],
+          [38.2, -24],
+          [38.2, -40],
+          [29.6, -40]
         ]
       },
       {
-        "role": "detail",
+        "role": "raised",
         "full": [
           [27, -62],
           [35, -62],
           [35, -80],
           [27, -80]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-32, -78],
+          [-24, -78],
+          [-24, -94],
+          [-32, -94]
         ]
       }
     ]

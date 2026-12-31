@@ -2,7 +2,7 @@ import { type LatLon, destination, distance, greatCirclePath } from '../sim/geo'
 import { KNOT, NM } from '../sim/measure';
 import type { Affiliation, Contact } from '../sim/picture';
 import type { World } from '../sim/world';
-import { drawFrame, drawSilhouette } from './silhouette';
+import { drawSilhouette, drawSymbol } from './silhouette';
 import type { View } from './view';
 
 export const CONTACT_COLOUR: Record<Affiliation, string> = { hostile: '#ff5a50', neutral: '#6fdc8c', unknown: '#f2e96b' };
@@ -62,7 +62,7 @@ export function drawContact(ctx: CanvasRenderingContext2D, view: View, world: Wo
   }
   const sheet = c.typeId ? world.sheet(c.typeId) : undefined;
   const size = sheet && !symbols ? drawSilhouette(ctx, sheet, e.course, colour, view.metresPerPixel(e.pos.lat))
-    : drawFrame(ctx, c.domain, c.affiliation, sheet?.symbol ?? (c.category ? CODES[c.category] : '?'), colour);
+    : drawSymbol(ctx, c.domain, c.affiliation, sheet?.symbol ?? (c.category ? CODES[c.category] : '?'), colour);
   const r = Math.min(size / 2, 200) + 7;
   if (chosen) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#ffffffb0'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]); }
   const text = `${c.label}${c.category ? ` ${contactName(c, world)}` : ''}${c.lost ? ' (lost)' : ''}`;

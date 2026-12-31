@@ -13,7 +13,7 @@ export interface Curve { xUnit: string; unit: string; points: [number, number, n
  * `half` shapes list the starboard side only, from the centreline at the bow back to the
  * centreline at the stern, and are mirrored.
  */
-export interface OutlinePart { role: 'hull' | 'detail'; half?: [number, number][]; full?: [number, number][]; bothSides?: boolean }
+export interface OutlinePart { /** raised: what stands out from above and tells types apart: an island, a sail, a canopy. */ role: 'hull' | 'raised' | 'detail'; half?: [number, number][]; full?: [number, number][]; bothSides?: boolean }
 export interface Silhouette { length: number; parts: OutlinePart[]; source: string }
 
 export type SensorKind = 'radar' | 'esm' | 'sonar' | 'ais';
@@ -95,6 +95,7 @@ export function checkSheet(raw: unknown): DataSheet {
   const s = raw as DataSheet;
   const fail = (why: string): never => { throw new Error(`Data sheet ${s?.id ?? '?'}: ${why}`); };
   if (!s?.id || !s.name || !s.silhouette?.parts?.length) fail('needs an id, a name and a silhouette');
+  for (const p of s.silhouette.parts) if (!['hull', 'raised', 'detail'].includes(p.role) || (p.half ?? p.full ?? []).length < 3) fail('silhouette: a part needs a known role and at least three points');
   if (!s.country || !s.category) fail('needs a country and a category');
   if (!s.signatures || !s.sensors) fail('needs signatures and sensors');
   const need = REQUIRED[s.domain] ?? fail(`unknown domain "${s.domain}"`);

@@ -202,7 +202,7 @@ function drawUnit(ctx: CanvasRenderingContext2D, s: OverlayState, u: Unit): void
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(r) * len, -Math.cos(r) * len);
     ctx.strokeStyle = colour; ctx.lineWidth = 1.4; ctx.stroke();
   }
-  const size = s.symbols ? drawSymbol(ctx, sheet, colour) : drawSilhouette(ctx, sheet, u.course, colour, s.view.metresPerPixel(pos.lat));
+  const size = s.symbols ? drawSymbol(ctx, sheet.domain, 'friend', sheet.symbol, colour) : drawSilhouette(ctx, sheet, u.course, colour, s.view.metresPerPixel(pos.lat));
   if (u.status === 'lost') {
     ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, 10); ctx.moveTo(10, -10); ctx.lineTo(-10, 10);
     ctx.strokeStyle = DANGER; ctx.lineWidth = 2.5; ctx.stroke();
