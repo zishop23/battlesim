@@ -409,6 +409,7 @@
       },
       "inside": {}
     },
+    {"id":"echo-j","name":"Exercise decoy pair (fictional)","items":{"echo-j":2},"inside":{}},
     {
       "id": "sea",
       "name": "Anti-ship, 2 YJ-83K",

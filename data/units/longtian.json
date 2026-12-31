@@ -76,6 +76,7 @@
   "base": {
     "serves": "any",
     "stock": {
+      "echo-j": 12,
       "pl-15": 400,
       "pl-10": 200,
       "yj-83": 80,

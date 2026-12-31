@@ -23,13 +23,8 @@ export const firstWatch = {
   loads: { 'j16-1': 'air' } as Record<string, string>,
 };
 export type Doctrine = typeof firstWatch;
-interface Picture extends View {
-  time: number;
-  own: Unit[];
-  contacts: Contact[];
-  issue: (u: Unit, o: Order) => boolean;
+export interface Picture extends View {
   eligible: (u: Unit, id: string, c: Contact) => boolean;
-  low: (u: Unit) => boolean;
 }
 type Task = { id: number; pos: LatLon; seen: number; searching: boolean };
 export class Commander {
@@ -44,8 +39,15 @@ export class Commander {
   step(p: Picture) {
     if (p.time < this.next) return;
     const d = this.doctrine;
+    for (const u of p.own)
+      if (!this.patrol[u.id] && u.nav.kind === 'route')
+        this.patrol[u.id] = {
+          type: 'route',
+          points: u.nav.points.map((x) => ({ ...x })),
+          loopFrom: u.nav.loopFrom,
+        };
     this.theatre.step(p);
-    const assigned = new Set(p.missions().flatMap(m => m.spec.unitIds));
+    const assigned = new Set(p.missions().flatMap((m) => m.spec.unitIds));
     this.next = p.time + d.interval;
     for (const id of Object.keys(this.cooldown)) if (this.cooldown[+id]! <= p.time) delete this.cooldown[+id];
     // Theatre priorities are derived exclusively from delivered plots.
@@ -69,12 +71,10 @@ export class Commander {
       const available: Unit[] = [];
       for (const u of p.own.filter((u) => g.ids.includes(u.id))) {
         if (assigned.has(u.id)) continue;
-        if (!this.patrol[u.id] && u.nav.kind === 'route')
-          this.patrol[u.id] = {
-            type: 'route',
-            points: u.nav.points.map((x) => ({ ...x })),
-            loopFrom: u.nav.loopFrom,
-          };
+        if (u.domain === 'surface' && u.status === 'active' && u.nav.kind === 'none' && this.patrol[u.id]) {
+          this.resume(p, u);
+          p.issue(u, { type: 'speed', speed: 7 });
+        }
         if (u.status === 'landed' && u.aboard?.state === 'ready' && !u.damage) {
           if (p.issue(u, { type: 'launch' })) this.pending[u.id] = true;
           continue;
@@ -93,7 +93,8 @@ export class Commander {
       // Allocate one responder per plot per group. Leave missile defence to local self-defence.
       for (const c of plots) {
         if (
-          c.domain === 'surface' || c.category === 'missile' ||
+          c.domain === 'surface' ||
+          c.category === 'missile' ||
           (g.role === 'air' && c.domain !== 'air') ||
           (g.role === 'undersea' && c.domain === 'air')
         )

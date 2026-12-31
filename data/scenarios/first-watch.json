@@ -230,6 +230,8 @@
       "speedKn": 0,
       "fuelFraction": 1
     },
+    {"id":"j16-2","side":"PRC","type":"j-16","name":"Reserve 2","base":"longtian","landed":true,"lat":25.573,"lon":119.46,"course":40,"speedKn":0,"fuelFraction":1},
+    {"id":"j16-3","side":"PRC","type":"j-16","name":"Reserve 3","base":"longtian","landed":true,"lat":25.573,"lon":119.46,"course":40,"speedKn":0,"fuelFraction":1},
     {
       "id": "longtian",
       "side": "PRC",

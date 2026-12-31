@@ -171,6 +171,8 @@ export class World {
 
   step(): void {
     this.tick++;
+    if (this.commander?.theatre.operations.track !== undefined)
+      this.commander.theatre.operations.guard(this.commandView(this.commander.doctrine.side));
     this.strikes.step();
     this.missions.step();
     const ctx = { dt: World.STEP, terrain: this.terrain, emit: this.emit };
@@ -193,17 +195,18 @@ export class World {
     this.env.time = this.time;
     this.combat.step();
     this.sensing.step();
-    if (this.commander && this.time >= this.commander.next) {
-      const side = this.commander.doctrine.side;
-      this.commander.step({
+    if (this.commander && this.time >= this.commander.next) this.commander.step(this.commandView(this.commander.doctrine.side));
+  }
+
+  private commandView(side: Side): import('./commander').Picture {
+    return {
         missions: () => this.missions.all.filter(m => m.side === side && (m.status === 'running' || m.status === 'waiting')),
         plan: plan => this.issue({side, plan}, false).ok,
         time: this.time, own: this.units.filter(u => u.side === side), contacts: this.contacts(side),
         issue: (u, order) => this.issue({side, unitId:u.id, order}, false).ok,
         eligible: (u, id, c) => !this.combat.check(u, weapons.get(id)!, c),
         low: u => u.fuel < this.performance(u).get('fuelCapacity') * 0.3,
-      });
-    }
+    };
   }
 
   private get refuels(): RefuelContext {

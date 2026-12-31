@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5b · Timed packages and force limits**
+
+First Watch uses World.issue for fleet concentration, paired ship releases, Echo-J and escort missions. docs/FIRST_WATCH.md distinguishes public doctrine from fictional tuning. In tests/theatre.test.ts seeds 1–3, moving a hidden ship left all three package designs identical. Each well-held carrier with one reported escort drew six YJ-18 and six YJ-83 launches from bearings 67 degrees apart. Sheet-speed ETAs rounded to H−5 through H+25 s, with H at 609 s. Echo-J transmitted all 191 sampled seconds from H−180 to H+10. Each firing ship kept at least two rounds. No escort drew eight planned rounds, five escorts exceeded the budget and drew zero. All three degraded-track replay pairs cancelled without a launch and matched exactly. A servicing jet removed air support in all three trials. Seed 17 against a single US destroyer with injected carrier-group reports, 800 s, yielded 11 interceptions and 0 hits, versus step 4a simultaneous 12 YJ-18s at 9 interceptions and 2 hits. Different geometry and stores preclude a direct effectiveness inference.
+
 **Step 5b · Outer watch and contact quality**
 
 Theatre objectives, group and airborne radar missions use the PRC picture and ordinary orders. See docs/FIRST_WATCH.md for public background and assumptions. In tests/theatre.test.ts five seed pairs with a hidden destroyer moved produced identical patrol and search specs. All ten runs issued zero strikes without a report or with a 20 km error. The new airborne watch changed the step 5 real sensor 600 s replay counts to 12, 10, 9 orders across seeds 1–3, still identical in each pair.
@@ -358,11 +362,9 @@ Decisions for the owner to overrule:
 
 Known limits: the tanker flies a steady circle, not a racetrack; no weather or damage limits on refuelling; refuelling at the end of an escort, patrol or search track is not offered, only on the way in or on a transit. How fast each aircraft takes fuel and the refuelling speed are estimates; the KC-46A's largest offload (207,672 lb) could not be confirmed. Check them in step 6.
 
-## Next: step 5b, the enemy theatre commander, then step 6
+## Next: step 6, data sheets
 
-Step 5's First Watch is reactive only: it does not plan its own operations or build strike packages. Step 5b (details in `docs/BUILD_GUIDE.md`) adds the theatre layer: it plans and launches its own operations and strikes with the player's tools through `World.issue`, scouts before it shoots, follows doctrine taken from public descriptions of PLA thinking (each choice with a source, game assumptions marked), weighs cost and risk, and can deceive and be deceived. Then step 6, data sheets.
-
-The step 5 results above supersede earlier notes on fixed decoy labels and preset-only enemy routes.
+The step 5b theatre layer builds on the step 5 reactive commander. See docs/FIRST_WATCH.md for sources, limits and assumptions.
 
 ## Future: do not build until the owner says so
 
