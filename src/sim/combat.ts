@@ -99,7 +99,7 @@ const bay = (id: string, load: Counts = {}): Bay => ({
   next: 0,
   tubes: [],
 });
-const speed = (w: Weapon) => val(w, 'boostSpeed') || KNOT * (val(w, 'cruiseSpeed') || val(w, 'speed'));
+export const speed = (w: Weapon) => val(w, 'boostSpeed') || KNOT * (val(w, 'cruiseSpeed') || val(w, 'speed'));
 const point = (x: Aim, t: number) => destination(x.pos, x.course, x.speed * t);
 const slant = (a: Aim, b: Aim) => Math.hypot(distance(a.pos, b.pos), a.altitude - b.altitude);
 const clamp = (x: number, r: number) => Math.max(-r, Math.min(r, x));
@@ -130,7 +130,7 @@ export class Combat {
     serial: 0,
     rounds: [] as Round[],
     lures: [] as Lure[],
-    queue: [] as { unit: string; track: number; weapon: string; remaining: number; wait: number; burst: number }[],
+    queue: [] as { mission?:number; unit: string; track: number; weapon: string; remaining: number; wait: number; burst: number }[],
     kills: 0,
   };
   constructor(
@@ -202,6 +202,11 @@ export class Combat {
   tracks(side: string) {
     return [...this.world.contacts(side), ...(this.charts.get(side) ?? [])];
   }
+  deploy(u:Unit,count:number){
+    const b=u.arms?.bays.find(x=>x.id==='pylons')
+    if(u.status!=='active'||!b||!Number.isInteger(count)||count<1||!ready(u,b,'echo',this.world.time,count))return false
+    expend(b,'echo',this.world.time,count);this.weigh(u);return true
+  }
   private weigh(u: Unit) {
     const a = u.arms!,
       inside = this.fit(u).loadouts?.find((l) => l.id === a.kit)?.inside;
@@ -234,7 +239,7 @@ export class Combat {
     this.emit('combat', u, u.name + ' loaded ' + kit.name);
     return { ok: true };
   }
-  order(u: Unit, o: CombatOrder): OrderResult {
+  order(u: Unit, o: CombatOrder,mission?:number): OrderResult {
     if (o.type === 'exchange') {
       const b = u.arms!.bays.find((b) => b.id === o.bay && b.kind === 'cells');
       const give = b?.accepts?.[o.from],
@@ -270,7 +275,7 @@ export class Combat {
       .reduce((n, q) => n + q.remaining, 0);
     if (u.arms!.bays.reduce((n, b) => n + (b.load[w.id] ?? 0), 0) < pending + o.count)
       return { ok: false, reason: 'Insufficient rounds' };
-    this.state.queue.push({ unit: u.id, track: c.id, weapon: w.id, remaining: o.count, wait: 0, burst: 0 });
+    this.state.queue.push({ mission,unit: u.id, track: c.id, weapon: w.id, remaining: o.count, wait: 0, burst: 0 });
     this.emit('combat', u, u.name + ' ordered ' + o.count + ' × ' + w.shortName + ' on ' + c.label);
     return { ok: true };
   }
@@ -296,6 +301,9 @@ export class Combat {
       const u = this.world.unit(q.unit)!,
         w = weapons.get(q.weapon)!,
         c = this.tracks(u.side).find((x) => x.id === q.track);
+      if(q.mission!==undefined&&this.world.missions.all.some(m=>m.id===q.mission&&m.status==='cancelled')){
+        q.remaining=0; this.emit('combat',u,'Pending rounds cancelled with mission');continue
+      }
       if (!c || this.check(u, w, c)) {
         q.remaining = 0;
         this.emit('combat', u, 'Salvo cancelled: check track, orders and magazine');

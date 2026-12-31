@@ -76,6 +76,7 @@
   "base": {
     "serves": "any",
     "stock": {
+      "echo": 24,
       "aim-120d": 400,
       "aim-9x": 200,
       "harpoon": 60,

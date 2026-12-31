@@ -53,6 +53,12 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, s: OverlayState, rati
   const c = s.contacts.find((x) => x.id === s.contact);
   if (c) drawContact(ctx, view, s.world, c, true, s.symbols);
   ctx.save();
+  for(const d of s.world.strikes.state.drones){
+    if(d.side!==s.units[0]?.side)continue;
+    const {x,y}=view.toScreen(d.pos);
+    ctx.strokeStyle=ctx.fillStyle='#9ce1df';
+    ctx.strokeRect(x-3,y-3,6,6);ctx.fillText('Echo',x+6,y);
+  }
   for (const r of s.world.combat.state.rounds) {
     if (r.side !== s.units[0]?.side) continue;
     const { x, y } = view.toScreen(r.pos);

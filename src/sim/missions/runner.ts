@@ -11,6 +11,7 @@ import { type Group, type Member, type Mission, type MissionSpec, type PathPoint
 
 export interface RunnerContext {
   readonly time: number;
+  release(m:Mission,u:Unit,index:number):void;
   plan(side: Side): PlanContext;
   unit(id: string): Unit | undefined;
   /** Gives a unit an ordinary order on the mission's behalf: checked like the player's, but neither logged nor reported. */
@@ -294,8 +295,9 @@ export class Missions {
       this.ctx.emit('waypoint', u, `${m.name}: ${u.name} reached ${pointName(at, i)} at ${this.ctx.say(actual)}, ${Math.abs(off) < 2 ? 'on time' : lateness(off)}.`);
       delete at.time;
     }
+    if (at.release&&!at.release.at&&at.role==='way') this.ctx.release(m,u,i);
     if (at.refuel) this.refuel(m, u, i, at.refuel);
-    if (at.role === 'target') this.ctx.emit('overTarget', u, `${m.name}: ${u.name} is at the target. Nothing is released: weapons come in step 4.`);
+    if (at.role === 'target') this.ctx.emit('overTarget', u, `${m.name}: ${u.name} is at the target.`);
   }
 
   /** A tanker at its station: circles at the speed and height for refuelling until its time is up. */
@@ -470,7 +472,7 @@ export class Missions {
   }
 }
 
-const usesH = (m: Mission): boolean => JSON.stringify([m.spec, m.path]).includes('"h":');
+const usesH = (m: Mission): boolean => !!m.spec.task || JSON.stringify([m.spec, m.path]).includes('"h":');
 const names = (units: Unit[]): string => `${units[0]!.name}${units.length > 1 ? ` and ${units.length - 1} more are` : ' is'}`;
 /** "3 min late", "20 s early". */
 export function lateness(seconds: number): string {

@@ -34,7 +34,7 @@ export interface SensorSheet {
 export interface Signatures { figures: Record<string, Figure>; curves: Record<string, Curve> }
 
 /** What a type is, as far as a commander's plot cares. */
-export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'bomber' | 'tanker' | 'early-warning aircraft' | 'air base';
+export type Category = 'missile' | 'decoy' | 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'bomber' | 'tanker' | 'early-warning aircraft' | 'air base';
 
 /** Where aircraft land, refuel and wait. `stock` is what it holds for them. */
 export interface BaseSheet { serves: 'any' | 'carrier'; stock: Record<string, number>; figures: Record<string, Figure> }

@@ -48,6 +48,8 @@ interface Fix {
 }
 
 export interface Track {
+  lowAt?: number;
+  poppedAt?: number;
   id: number; label: string; truthId: string; domain: Domain;
   identity: Identity;
   firstSeen: number; lastSeen: number; lost: boolean;
@@ -169,7 +171,13 @@ export class Picture {
     }
     k.lastSeen = Math.max(k.lastSeen, r.t);
     k.heard[r.method] = Math.max(k.heard[r.method] ?? 0, r.t);
-    if (r.altitude !== undefined) k.altitude = r.altitude;
+    if (r.altitude !== undefined) {
+      k.altitude = r.altitude;
+      if (r.method === 'radar' && k.domain === 'air') {
+        if (r.altitude < 450) k.lowAt = r.t;
+        if (r.altitude > 1300 && k.lowAt !== undefined && r.t - k.lowAt < 90) k.poppedAt = r.t;
+      }
+    }
     if (r.guess) this.line(k, r); else k.lines = k.lines.filter((l) => l.unitId !== r.unitId);
     if (r.mirror === undefined) this.update(k, r);
     if (r.motion && k.fix) { // no need to work out what it says itself
@@ -304,11 +312,19 @@ function show(k: Track, t: number): Contact {
       speedError: 2 * Math.sqrt((c.P[2]![2]! + c.P[3]![3]!) / 2), method: f.method, stale: t - f.t > kind.deadReckon,
     };
   }
+  // A tentative judgement based on the same delayed plot for every air return.
+  // Positive identification by other sensors always takes priority.
+  let category = k.identity.category;
+  if (!category && k.domain === 'air' && best && k.altitude !== null && k.lastSeen - k.firstSeen >= 12 && best.speed > 100) {
+    if (k.poppedAt !== undefined && k.lowAt !== undefined && k.lowAt > k.poppedAt && k.lowAt - k.poppedAt < 90) category = 'decoy';
+    else if (k.altitude < 450 || best.speed > 450) category = 'missile';
+    else if (k.altitude > 1000) category = 'fighter';
+  }
   const lines = k.lines.filter((l) => t - l.t < 180);
   const methods = (Object.keys(k.heard) as Method[]).filter((m) => t - k.heard[m]! < kind.lostAfter);
   return {
     id: k.id, label: k.label, domain: k.domain, level: k.identity.level, affiliation: affiliation(k.identity),
-    ...(k.identity.category ? { category: k.identity.category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}), ...(k.identity.name ? { name: k.identity.name } : {}),
+    ...(category ? { category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}), ...(k.identity.name ? { name: k.identity.name } : {}),
     firstSeen: k.firstSeen, age: t - k.lastSeen, lost: k.lost, methods, estimate: best, altitude: k.altitude,
     lines: lines.map((l) => ({ unitId: l.unitId, method: l.method, age: t - l.t, from: l.from, bearing: l.bearing, ...(l.mirror === undefined ? {} : { mirror: l.mirror }) })),
   };

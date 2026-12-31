@@ -1,0 +1,75 @@
+{
+  "id": "echo",
+  "name": "Echo expendable flight simulator",
+  "shortName": "Echo",
+  "kind": "drone",
+  "country": "US",
+  "role": "Route decoy",
+  "targets": [],
+  "jammer": false,
+  "figures": {
+    "mass": {
+      "value": 100,
+      "min": 100,
+      "max": 100,
+      "unit": "kg",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "drag": {
+      "value": 0.02,
+      "min": 0.02,
+      "max": 0.02,
+      "unit": "m2",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "speed": {
+      "value": 270,
+      "min": 270,
+      "max": 270,
+      "unit": "m/s",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "range": {
+      "value": 180,
+      "min": 180,
+      "max": 180,
+      "unit": "nm",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "ceiling": {
+      "value": 10000,
+      "min": 10000,
+      "max": 10000,
+      "unit": "m",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "floor": {
+      "value": 30,
+      "min": 30,
+      "max": 30,
+      "unit": "m",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "echo": {
+      "value": 4,
+      "min": 4,
+      "max": 4,
+      "unit": "dBsm",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "climb": {
+      "value": 45,
+      "min": 45,
+      "max": 45,
+      "unit": "m/s",
+      "source": "Fictional BattleSim training equipment"
+    },
+    "turn": {
+      "value": 6,
+      "min": 6,
+      "max": 6,
+      "unit": "deg/s",
+      "source": "Fictional BattleSim training equipment"
+    }
+  }
+}

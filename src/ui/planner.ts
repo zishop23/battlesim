@@ -1,3 +1,4 @@
+import {packageEditor} from './package';
 import type { LatLon } from '../sim/geo';
 import { FOOT, KNOT, NM, POUND } from '../sim/measure';
 import { type Plan, defaultSpacing, pointName } from '../sim/missions/plan';
@@ -141,6 +142,7 @@ export class Planner {
     }
     for (const g of w.missions.groups.filter((x) => x.side === this.side)) { const b = el('button', 'group', g.name); b.title = 'Pick the whole group'; b.onclick = () => { d.unitIds = g.unitIds.filter((id) => this.unit(id)?.status !== 'lost'); rebuild(); }; units.append(b); }
     row('Units', units);
+    const joint=el('button','go','Strike package & timeline'); joint.onclick=()=>{this.draw(null);packageEditor(w,this.side,this.spec()!,()=>{this.close();this.done(d.unitIds)})}; this.form.append(joint);
 
     if (d.kind === 'escort') row('Escort', el('b', '', this.unit(d.escortId)?.name ?? 'nobody yet'), drawButton('escort', 'Pick on map'));
     if (d.kind === 'tanker') row('Wait at', el('b', '', d.station ? formatPosition(d.station) : 'not picked'), drawButton('station', 'Pick on map'));

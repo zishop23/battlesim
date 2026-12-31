@@ -102,6 +102,32 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 4b: joint timeline and package orders**
+
+Open Plan mission, choose participants, draw a common route and select Strike package & timeline. Without a drawn route each unit gets an editable starter leg along its current course. Check that leg before starting. A strike mission without an explicit release still flies over the target without firing.
+
+- Each participant gets its own mission. The role templates suggest an arrival relative to H and an altitude. Escort, jammer and tanker routes are shortened from the shared route. An explicit waypoint time wins over the suggested slot. Escorts follow their planned route and standing orders. They do not choose targets or follow another aircraft automatically.
+- Each route point can request one group of stores. Leave the release time empty for waypoint passage, or enter UTC or an H offset for a clock trigger independent of arrival. The timeline shows the first round's estimated arrival, based on the current fix and sheet speed. The preview calls Combat.check and reach, and the runner submits the live order to Combat again. The magazine, interval, doctrine and current track still govern actual launches. A release order is not confirmation of a hit.
+- The timeline checks planned fuel, heights, times, available rounds, reach and tanker bookings. Tanker assignments are checked first regardless of list order. Airspace warnings compare package legs every 15 seconds for horizontal separation below 2 nm and vertical separation below 300 m. This sampling can miss brief crossings. Positions between waypoints are interpolated. Airspace warnings are advisory.
+- Reopen the same panel to retime the side's shared H-hour or abort a unit or package. Abort leaves launched rounds in flight and cancels queued package rounds. Orders are logged through World.issue. The snapshot includes decoys, active jamming and release history.
+- Echo is fictional. Ready compatible aircraft can load two through Weapons & damage, with 24 initially at Kadena and each US carrier. Its sheet limits speed, altitude, climb, turn, range and echo. Echo cannot jam. The low, pop-up, fighter and route profiles share the radar path with actual air returns. The opposing plot uses reported altitude history and estimated speed to suggest a category. Sensor identification takes precedence. A tentative label does not establish hostility.
+- Growler jamming uses a simplified directional reduction to radar detection margin, active from the opening second up to but excluding the end. Aim by sector or follow the bearing to a selected track with a fix. The effect applies to radars in that sector, without modelling individual frequencies or seeker jamming. Decoys generate sensor tracks. There is no autonomous enemy commander to react to them yet.
+
+All 118 tests in 16 files passed. Seeded checks in `tests/strikes.test.ts`:
+
+| Check | Result |
+| --- | --- |
+| Ship waypoint release, seeds 1–12 | 12/12 released, 6–11 seconds early relative to H using the existing waypoint arrival tolerance |
+| Flight end versus first ETA, same runs | 6–11 seconds early, including the waypoint timing error |
+| Clock release retimed from second 300 to 330 | Fired at 330. Hold or abort prevented launch |
+| Opposing plot 169 seconds after Echo release, seeds 1–12 per profile | Low cruise 12/12 missile, pop-up 12/12 decoy, high 12/12 fighter, plain route 12/12 fighter |
+| Jam interval [90,110) | 20 active seconds inside sector, zero effect on the opposite bearing. Cancellation stopped transmission |
+| Four tanker meetings, seeds 1–4 | Completion 21, 46, 19 and 25 seconds early |
+| Replay after cancelling a two-round order | Identical snapshot, one airborne, none queued |
+
+The profile counts describe one test geometry with a Type 055 and an airborne carrier. They are not general detection probabilities. The plain profile holds launch height, so the plot can mistake it for a fighter. Chromium checks covered the stock limit, the combined ship and jammer timeline, starting, moving H-hour, aborting, and loading and scheduling two pop-up decoys.
+
+
 **Step 1: the world, time and movement** (31 Dec 2026). `npm test` prints these; likely values unless a seed is named.
 
 | Check | Result | Reference |
@@ -243,7 +269,7 @@ Known limits: formation places are fixed, not chosen; a group moves as fast as i
 
 Raid checks use simultaneous launchers, fixed track estimates, full radar and seed 17. An incoming weapon can also miss. Torpedo checks use seeds 1–20. These are game regression checks, not estimates of real combat effectiveness. Chromium checked rearming at Kadena, changing doctrine, firing at a charted base and a magazine count going from 20 to 19.
 
-Limits: weapon figures use sheet central values. Warning distances, seeker visibility, decoy signatures and damage effects are simplified. The tube model has independent reload clocks and a common room, with ammunition selected on firing. Countermeasure dispensers refill at service without a separate depot inventory. Step 7 handles full supply. No strike release schedule until 4b.
+Limits: weapon figures use sheet central values. Warning distances, seeker visibility, decoy signatures and damage effects are simplified. The tube model has independent reload clocks and a common room, with ammunition selected on firing. Countermeasure dispensers refill at service without a separate depot inventory. Step 7 handles full supply. Step 4b adds release scheduling.
 
 **Step 4a foundations: submarine movement, platform types, carriers and airfields**
 

@@ -148,3 +148,40 @@ select, .field input, .points input { font: inherit; color: var(--ink); backgrou
 .armament select { width: 100%; margin: 3px 0; }
 .armament input { width: 4em; margin-right: 6px; }
 .armament p { overflow-wrap: anywhere; }
+
+.package { color:var(--ink);background:var(--ground);border:1px solid #36526c;width:min(1100px,96vw);height:88vh;padding:0;border-radius:10px }
+.package[open] { display:grid;grid-template-rows:auto 1fr auto }
+.package::backdrop { background:#030912b8 }
+.package :is(header,footer) { display:flex;align-items:center;gap:12px;padding:14px 20px;background:#101f30;flex-wrap:wrap;height:auto }
+.package :is(h2,footer span) {margin-right:auto}
+.packageColumns {display:grid;grid-template-columns:54% 46%;min-height:0}
+.packageColumns section {overflow:auto;padding:16px;min-width:0}
+.packageColumns section+section {border-left:1px solid var(--line)}
+.package article {margin:12px 0;border:1px solid #314960;padding:12px;border-radius:6px}
+.packagePoint {border-top:1px solid var(--line);margin-top:12px;padding-top:6px}
+.packageRow {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.packageRow strong {color:var(--friend);margin-right:auto}
+.package input {font:inherit;background:#050e19;color:var(--ink);width:100px;border:1px solid #314960;border-radius:4px;padding:5px}
+.package input:invalid {border-color:var(--danger)}
+.package select {max-width:100%}
+.package .error {color:var(--danger)}
+.package .bad,.timelineEvent.action strong {color:var(--amber)}
+.package p {margin:8px 0}
+.timelineEvent {display:grid;grid-template-columns:94px 1fr;padding:10px 0}
+.timelineEvent div {border-left:2px solid var(--friend);padding-left:12px}
+.timelineEvent.action div {border-color:var(--amber)}
+.timelineEvent small {display:block;color:var(--quiet)}
+.timelineEvent b {color:var(--friend)}
+@media(max-width:760px){.packageColumns {grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.packageChart,.activePackage {margin:12px 0;border:1px solid var(--line);padding:10px;border-radius:6px}
+.packageLane {display:grid;grid-template-columns:34% 1fr;align-items:center;font-size:12px;min-height:26px}
+.packageLane>span {text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.package .rail {position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#1b3044 calc(25% - 1px),#1b3044 25%)}
+.package .rail span {position:absolute;top:50%;transform:translate(-50%,-50%)}
+.package .rail .hourMark {color:var(--amber);height:100%;border-left:1px dashed #ffc14d88;line-height:26px}
+.package .rail .flightLine,.package .rail .jamBand {height:2px;background:var(--friend);transform:translateY(-50%)}
+.package .rail .jamBand {height:13px;background:#b28cfb88}
+.tickMark {width:7px;height:7px;border-radius:100%;background:var(--friend)}
+.package .tickMark.release {background:var(--amber);border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+.tickMark.arrival {background:var(--ground);border:2px solid var(--amber);width:10px;height:10px}
+.package footer .go {margin:0;width:auto}

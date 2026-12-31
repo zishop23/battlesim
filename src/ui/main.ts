@@ -161,6 +161,7 @@ async function start(): Promise<void> {
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {
+    if(document.querySelector('dialog[open]'))return;
     const t = e.target as HTMLElement;
     if (e.metaKey || e.ctrlKey || e.altKey || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
     if (e.key === 'Tab' && t !== topCanvas && t !== document.body) return; // leave normal tabbing alone inside the panels

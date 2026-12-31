@@ -376,6 +376,7 @@
     ]
   },
   "loadouts": [
+    { "id": "echo", "name": "Decoy carrier · 2 Echo", "items": { "echo": 2 }, "inside": {} },
     {
       "id": "empty",
       "name": "Unarmed",

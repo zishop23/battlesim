@@ -44,7 +44,7 @@ export type Order =
 
 export interface UnitCommand { side: Side; unitId: string; order: Order }
 /** Orders about groups, missions and H-hour rather than one unit. */
-export interface PlanCommand { side: Side; plan: PlanOrder }
+export interface PlanCommand { side: Side; plan: PlanOrder | {type:"package";hour:number;specs:import("./missions/types").MissionSpec[]} }
 export type Command = UnitCommand | PlanCommand;
 export type LoggedCommand = Command & { tick: number };
 export type OrderResult = { ok: true } | { ok: false; reason: string };

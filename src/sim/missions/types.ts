@@ -4,7 +4,12 @@ import type { EmissionState, Side, StandingOrders } from '../unit';
 /** A moment: a simulated second, or seconds before (negative) or after the side's H-hour. */
 export type TimeSpec = { clock: number } | { h: number };
 
+export type Role='striker'|'escort'|'jammer'|'decoy carrier'|'tanker'
+export type Profile='cruise'|'pop-up'|'fighter'|'route'
+export interface Release { weapon:string; count:number; track?:number; profile?:Profile; route?:LatLon[]; at?:TimeSpec }
+export interface StrikeTask { role:Role; jam?:{from:number;until:number;heading:number;width:number;track?:number} }
 export interface Waypoint extends LatLon {
+  release?:Release;
   /** When to be here. Everything timed against H-hour moves with it. */
   time?: TimeSpec;
   /** Aircraft: metres above the sea to be at on arrival. */
@@ -17,6 +22,7 @@ export type MissionKind = 'transit' | 'patrol' | 'search' | 'escort' | 'strike' 
 
 /** What the player (or later the AI) asks for. Plain data; the planner and the runner work the rest out. */
 export interface MissionSpec {
+  task?:StrikeTask;
   kind: MissionKind;
   name?: string;
   /** The first is the leader, the rest keep formation on it. */
@@ -77,6 +83,8 @@ export interface Mission {
   home: LatLon | null;
   /** Aircraft: height to fly at where no waypoint gives one. */
   height: number;
+  packageId?:number;
+  released?:number[];
   arrivals: Arrival[];
   /** Times already reported as impossible, by path index. */
   missed: number[];

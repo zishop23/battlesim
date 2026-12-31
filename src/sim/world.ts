@@ -1,3 +1,4 @@
+import { Strikes } from './strikes';
 import { Combat } from './combat';
 import { type BaseContext, approach, cannotLand, runBases, takeOff } from './bases';
 import { type DataSheet, Performance } from './datasheet';
@@ -47,6 +48,7 @@ export interface WorldOptions {
 
 /** The true state of everything. The screen and the AI must not read other sides' units from here, only contacts(). */
 export class World {
+  readonly strikes = new Strikes(this);
   readonly combat: Combat;
   /** Seconds of simulated time per step. */
   static readonly STEP = 1;
@@ -103,6 +105,7 @@ export class World {
     const world = this;
     this.combat = new Combat(this, this.emit);
     this.sensing = new Sensing(seed, sheets, {
+      signals:()=>this.strikes.signals(), interference:(u)=>this.strikes.interference(u),
       units: this.units, env: this.env, get time() { return world.time; }, performance: (u) => this.performance(u),
       emit: (kind, side, unitId, text, trackId) => {
         const named = text.replace(/\{([^}]+)\}/g, (_, id: string) => this.perf.get(id)?.sheet.shortName ?? this.unit(id)?.name ?? id);
@@ -110,13 +113,14 @@ export class World {
       },
     });
     this.missions = new Missions({
+      release:(m,u,i)=>this.strikes.release(m,u,i),
       get time() { return world.time; }, plan: (side) => this.planContext(side), unit: (id) => this.unit(id),
       order: (_, unitId, order) => this.carryOut(this.unit(unitId), { side: this.unit(unitId)!.side, unitId, order }, true),
       emit: this.emit, say: (s) => this.clock(s),
     });
   }
 
-  private planContext(side: Side): PlanContext {
+  planContext(side: Side): PlanContext {
     return {
       time: this.time, hHour: this.missions.hHour[side] ?? null, side, terrain: this.terrain,
       unit: (id) => this.unit(id), performance: (u) => this.performance(u), contacts: () => this.contacts(side),
@@ -155,6 +159,7 @@ export class World {
 
   step(): void {
     this.tick++;
+    this.strikes.step();
     this.missions.step();
     const ctx = { dt: World.STEP, terrain: this.terrain, emit: this.emit };
     const bases = this.bases;
@@ -190,7 +195,8 @@ export class World {
 
   issue(cmd: Command): OrderResult {
     if ('plan' in cmd) {
-      const result = this.missions.issue(cmd.side, cmd.plan);
+      if(cmd.plan.type==='mission'&&(cmd.plan.spec.task||cmd.plan.spec.route.some(p=>p.release)))return {ok:false,reason:'Use the strike package planner to schedule releases.'};
+      const result = cmd.plan.type==='package'?this.strikes.start(cmd.side,cmd.plan.hour,cmd.plan.specs):this.missions.issue(cmd.side, cmd.plan);
       if (result.ok) this.commands.push({ ...structuredCloneJson(cmd), tick: this.tick });
       return result;
     }
@@ -204,10 +210,10 @@ export class World {
 
   /** The complete changing state as plain data: equal snapshots mean identical runs. */
   snapshot(): string {
-    return JSON.stringify({ tick: this.tick, seed: this.seed, combat:this.combat.state, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
+    return JSON.stringify({ tick: this.tick, seed: this.seed, strikes:this.strikes.state, combat:this.combat.state, units: this.units, events: this.events, missions: this.missions.all, groups: this.missions.groups, hHour: this.missions.hHour, sensing: this.sensing.state() });
   }
 
-  private emit = (kind: EventKind, u: Unit, text: string, level: Level = EVENT_LEVEL[kind]): void => {
+  emit = (kind: EventKind, u: Unit, text: string, level: Level = EVENT_LEVEL[kind]): void => {
     if (kind === 'orderComplete' && this.missions.of(u.id)) return; // the mission reports its own progress
     this.events.push({ id: this.events.length + 1, tick: this.tick, side: u.side, unitId: u.id, kind, level, text });
   };

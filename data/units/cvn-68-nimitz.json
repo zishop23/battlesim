@@ -882,6 +882,7 @@
   "base": {
     "serves": "carrier",
     "stock": {
+      "echo": 24,
       "aim-120d": 300,
       "aim-9x": 150,
       "harpoon": 40,

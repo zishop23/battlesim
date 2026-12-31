@@ -43,6 +43,8 @@ const LOOK = { radar: 'radar', esm: 'intercept', sonar: 'listen', ais: 'receive'
 interface Emitter { domain: Domain; category?: Category; country?: string; typeId?: string }
 
 export interface SensingContext {
+  signals?():import('../strikes').Signal[];
+  interference?(u:Unit):number;
   units: Unit[]; time: number; env: Environment;
   performance(u: Unit): Performance;
   emit(kind: EventKind, side: Side, unitId: string, text: string, trackId?: number): void;
@@ -119,7 +121,7 @@ export class Sensing {
   }
 
   /** Feeds one look into the operator's certainty. Returns the contact while it is held. */
-  private judge(u: Unit, sensor: string, v: Unit, seen: number, need: number, method: Method): Contact | null {
+  private judge(u: Unit, sensor: string, v: Pick<Unit,'id'>, seen: number, need: number, method: Method): Contact | null {
     const watch = `${u.id}|${sensor}`;
     if (seen <= 0 && !this.watching.has(watch)) return null;
     const key = `${watch}|${v.id}`;
@@ -141,7 +143,7 @@ export class Sensing {
     return h.held && seen > 0 ? h : null;
   }
 
-  private send(u: Unit, v: Unit, h: Contact, r: Omit<Report, 't' | 'due' | 'unitId' | 'truthId' | 'observerCourse'>): void {
+  private send(u: Unit, v: Pick<Unit,'id'>, h: Contact, r: Omit<Report, 't' | 'due' | 'unitId' | 'truthId' | 'observerCourse'>): void {
     const t = this.ctx.time;
     h.reported = t;
     this.picture(u.side).receive({ t, due: t + h.delay, unitId: u.id, truthId: v.id, observerCourse: u.course, ...r });
@@ -161,15 +163,17 @@ export class Sensing {
   private radar(u: Unit, s: FittedSensor): void {
     if (!radiates(u, s.sheet)) return;
     const f = s.figures, env = this.ctx.env, h1 = u.altitude + f.get('height'), reach = f.get('maxRange'), half = f.get('fieldOfView');
-    for (const v of this.targets(u.side)) {
-      if ((v.altitude < 0 && !v.snorkelling) || !within(u.pos, v.pos, reach)) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
+    const jam=this.ctx.interference?.(u)??0
+    const signals=this.ctx.signals?.()??[]
+    for (const v of [...this.targets(u.side), ...signals.filter(x=>x.side!==u.side)]) {
+      if ((v.altitude < 0 && !('snorkelling' in v && v.snorkelling)) || !within(u.pos, v.pos, reach)) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
       const range = Math.max(200, distance(u.pos, v.pos)), brg = bearing(u.pos, v.pos);
       if (range > reach || Math.abs(turnBetween(u.course, brg)) > half) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
-      const p = this.ctx.performance(v), h2 = heightOf(v, p), back = bearing(v.pos, u.pos), aspect = Math.abs(turnBetween(v.course, back));
+      const h2 = 'echo' in v?v.altitude:heightOf(v,this.ctx.performance(v)), back = bearing(v.pos, u.pos), aspect = Math.abs(turnBetween(v.course, back));
       const budget = radarBudget(env, {
         hz: f.get('frequency'), referenceRange: f.get('referenceRange'), beam: f.get('beamwidth'), cell: f.get('rangeCell'), clutterRejection: f.get('clutterRejection'),
-      }, u.pos, h1, v.pos, h2, range, v.domain === 'subsurface' ? p.signatures.get('mastEcho') : p.signatures.at('radarCrossSection', aspect), v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
-      const clear = excess(budget);
+      }, u.pos, h1, v.pos, h2, range, 'echo' in v?v.echo:v.domain === 'subsurface' ? this.ctx.performance(v).signatures.get('mastEcho') : this.ctx.performance(v).signatures.at('radarCrossSection', aspect), v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
+      const clear = excess(budget)-jam;
       let seen = clear < HOPELESS ? -1 : look(clear, 4, this.rng(u));
       if (seen > 0 && hillsBetween(env, u.pos, h1, v.pos, h2, range)) seen = -1;
       const h = this.judge(u, s.sheet.id, v, seen, 2, 'radar');
