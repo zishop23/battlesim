@@ -101,6 +101,15 @@ Checks (headless, seeded): moving hidden allied units it has not detected never 
 
 Record each doctrine choice in `docs/FIRST_WATCH.md` with its public source, as in 5b. Checks: moving undetected allied units still changes nothing; a mixed air and sea package arrives within its planned window; a land strike is never planned against a site it has not charted or had reported; with two well-held targets and enough forces it runs two operations and still keeps a reserve; the same seed replays identically.
 
+## Step 6b: the scenario menu
+
+The owner wants the general situation chosen from a set of options, with the enemy given one clear objective so every mission has a purpose.
+
+- A start screen lists the scenarios. First set, all sea and air, in the Taiwan theatre: **break a blockade of Taiwan** (the enemy holds a blockade line and turns back or sinks shipping; the player gets ships through), plus a few more of the same kind, such as escorting a reinforcement convoy to Taiwan, defending the Okinawa bases against strikes, and stopping an invasion fleet's crossing. Each scenario is a data file, so more can be added without code changes.
+- Each scenario file holds: the enemy's fixed objective, which the theatre commander (5b, step 6) is given and pursues by doctrine without changing it; the player's objective; win and loss conditions (for example ships through, ships lost, the line broken or held, time out); a time limit; the forces on each side and where they start, with seeded variation inside set areas; political limits such as no strikes on the mainland; and the weather and sound layer.
+- The game reports progress against both objectives as it runs, and at the end a summary: objectives met, losses on each side, weapons used. The mission review (truth against your picture) comes from SUBSIM.
+- Checks: each scenario loads and plays to its end headless at high time compression; the enemy commander's actions in each serve its objective (in a blockade it holds the line rather than wandering off to strike elsewhere); win and loss conditions trigger correctly on constructed cases; the same seed replays identically.
+
 ## Step 7: supply
 
 - Fuel and weapons stocks at bases, replenishment at sea, tankers, sortie generation.

@@ -56,6 +56,7 @@ Port the physics into the shared core in TypeScript; don't copy the single-file 
 - **First version:** sea and air only (navy and air force). The owner wants these first; land forces come after.
 - **Specific types, not generic ones:** a Ford-class carrier is not a Nimitz, an F-35C is not an F/A-18E/F or an EA-18G Growler, a Virginia is not a Los Angeles or a Seawolf. Every unit references the data sheet of its exact type and variant. Step 1 starts with two real types; step 4 adds the types its weapons and loadouts need; step 6 fills out the first 10-20 per side.
 - Land targets in the first version are fixed objects: coastal sites, airfields and missile sites.
+- **Scenarios are chosen from a menu** (the owner's decision). The player picks the general situation, for example breaking a Chinese blockade of Taiwan. Each scenario gives the enemy one clear, fixed objective (hold the blockade line, for instance) that its theatre commander pursues by doctrine; how it pursues it is up to the AI, what it is after is not open-ended. Each scenario also sets the player's objective, how a side wins or loses, the time limit, the starting forces and political limits. Starting positions can vary by seed within the scenario's bounds.
 - **Map: three rings.**
   1. Core theatre, full detail: about 15-35°N, 112-135°E (Taiwan Strait, China's coast from Shanghai to Hong Kong, the Ryukyus and Okinawa, Luzon Strait, northern Luzon, southern Kyushu, western Philippine Sea). Fine sea floor and coastline near the strait and islands, coarser in open ocean.
   2. Wider ocean, coarser detail: out to about 150°E and 10°N (Guam, mainland Japan, the transit routes).
@@ -375,6 +376,8 @@ Known limits: the tanker flies a steady circle, not a racetrack; no weather or d
 The step 5b theatre layer builds on the step 5 reactive commander. See docs/FIRST_WATCH.md for sources, limits and assumptions.
 
 Step 6 also closes three gaps in the enemy theatre commander (details in `docs/BUILD_GUIDE.md`, step 6): it strikes only with ships (add bombers such as the H-6N, strike fighters and submarine attacks to its packages), it never strikes land targets (add strikes on charted or reported allied sites such as Kadena), and it handles one target at a time (run several operations at once and keep a reserve).
+
+Then step 6b, the scenario menu (details in `docs/BUILD_GUIDE.md`): a choice of scenarios such as breaking a blockade of Taiwan, each giving the enemy one fixed objective and setting the player's objective, win and loss conditions, time limit and forces.
 
 ## Future: do not build until the owner says so
 
