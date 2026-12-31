@@ -1,0 +1,81 @@
+# BATTLESIM build guide
+
+How the first version gets built, one step per session. Each step lists what it contains, what it must leave ready for later steps, and how to check it. `docs/PLAN.md` is the whole goal; `CLAUDE.md` holds the rules and decisions.
+
+## How every session works
+
+1. Read `CLAUDE.md`, then this guide's section for the step, then only the parts of `docs/PLAN.md` that step touches.
+2. Build the step. Keep the simulation core free of drawing and browser code, so it runs headless.
+3. Add or extend headless tests and run them. Report their numbers.
+4. Check it in a browser (load with no console errors, try the controls).
+5. Update `CLAUDE.md`: move the step to Done with its test numbers, note any new decisions or open questions.
+6. Commit and push to `main`. GitHub Pages then updates the playable version.
+
+The owner plays each step and reports back before the next one starts.
+
+## Step 1: the world, time and movement
+
+What the owner gets: a playable page showing the core theatre on a 2D staff map, with a clock and time compression, one US destroyer and one US aircraft that move only when ordered.
+
+Contents:
+
+- **Project setup:** TypeScript + Vite, a 2D canvas, folders `src/sim` (simulation core, no DOM), `src/ui` (drawing and input), `data/`, `tests/`. GitHub Pages deployment from `main` via a GitHub Actions workflow.
+- **Globe geometry module** (`src/sim/geo`): latitude/longitude positions, great-circle distance and initial bearing, moving a position along a bearing, radar/visual horizon distance from heights. Tested against known values.
+- **Map:** the core theatre (about 15-35°N, 112-135°E) with coastlines and land/sea, plus a sea-floor depth grid. If real datasets cannot be downloaded in the session, use a simplified placeholder and say exactly which public datasets the owner should download (with licences); the loader must accept the real data later without changes elsewhere.
+- **Projection and view:** a map projection suited to the theatre, zoom and pan (gentle trackpad zoom, as SUBSIM's `wheelK`), a latitude/longitude grid, a scale bar, the cursor's position and range/bearing from the selected unit.
+- **Time:** a fixed simulation step, a clock showing date and time (UTC and local), pause, and time compression from 1x up to about 3600x (one hour per second). Compression drops automatically when an alert is raised (only "order complete" exists in this step).
+- **Seeded randomness:** one random generator with a seed; simulation code never uses `Math.random()` or the clock.
+- **Units (core shape for all later units):** id, side, name, type, position, course, speed, altitude or depth, orders, and a reference to a data sheet. Two units: a destroyer and an aircraft, each with minimal data sheets in `data/` (top speed, cruise speed, turn rate, fuel capacity and burn, with value, range and source fields, even if only roughly filled).
+- **Orders:** select a unit, then order a course, a speed (and altitude for the aircraft), or a destination or route of waypoints clicked on the map. Units do nothing without orders: no drifting, no automatic actions. Movement follows great circles, with realistic turn rates and acceleration.
+- **Fuel:** burns by speed (and altitude for the aircraft). The aircraft returns nothing on its own: running out is shown, and an alert warns before it.
+- **Display:** unit symbols with heading lines, the planned route, a unit panel (course, speed, altitude, fuel, current order), an event log.
+
+Leave ready for later steps: the unit and data-sheet shapes, the order system (step 3 adds missions on top of it), the alert system (later steps add alert types), and a place for sensors and tracks (step 2).
+
+Checks:
+
+- Headless: great-circle distances and bearings match known city pairs within 0.5%; a unit ordered to a point arrives there with the expected travel time; the same seed and orders give identical results twice; fuel use matches the data sheet.
+- Browser: no console errors; zoom, pan, orders, routes and compression work; a destroyer crossing from Okinawa toward Taiwan at 20 kts takes about the right time.
+
+## Step 2: sensors and the picture
+
+- The shared detection rule for radar, ESM and sonar (signal at source, loss along the path, noise, sensor quality), with horizons from step 1's geometry. Radar cross-section and noise by aspect from data sheets.
+- Tracks instead of truth: each side sees contacts with error areas that grow with age and shrink with better data; classification levels; reports with delays.
+- A truth view for testing only.
+- Checks: detection ranges against reference targets match the data sheets; a sea-skimmer appears at the horizon, not before.
+
+## Step 3: missions, standing orders and alerts
+
+- Missions built from step 1's orders: transit, patrol an area, escort, search, strike (strike fires nothing until step 4), each with conditions (return below a fuel level, retreat if damaged, timing).
+- Standing orders per unit: weapons hold / tight / free, emission control, self-defence.
+- Alerts with triage and automatic slowing of time compression.
+
+## Step 4: weapons, loadouts and damage
+
+- Weapon data sheets, magazines and loadouts (aircraft loads from base stocks, ship missile cells, submarine torpedo rooms).
+- Weapon flight and guidance, seekers and countermeasures, chance of a hit from the physics, salvo size and fire doctrine.
+- Damage by system and compartment, not health bars.
+
+## Step 5: the enemy AI commander
+
+- Theatre, group and unit layers; doctrine; acts only on its own tracks; can be deceived.
+
+## Step 6: data sheets
+
+- The first 10-20 platform types per side for the Taiwan scenario, from public sources, each figure with a range and source.
+
+## Step 7: supply
+
+- Fuel and weapons stocks at bases, replenishment at sea, tankers, sortie generation.
+
+## Step 8: taking direct command
+
+- Select one unit and run it with full controls; SUBSIM-style submarine controls first (its acoustic model ported over).
+
+## How to ask for the next step
+
+Paste this into a new session, with the step number:
+
+> Read CLAUDE.md and docs/BUILD_GUIDE.md, then build step N. Keep to the design rules and the build guide's session routine: headless tests with numbers, a browser check, update CLAUDE.md, commit and push to main. Tell me what you built, the test numbers, and anything I need to do or decide.
+
+Report problems or changes in your own words in the same session; ask it to record any new decision in `CLAUDE.md`.

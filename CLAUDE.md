@@ -4,7 +4,9 @@ A 2D theatre-level military simulation. The player commands one side's naval, ai
 
 The full feature and physics breakdown is the owner's doc "Theatre milsim: feature and physics breakdown" (claude.ai/artifact/GBu3UgpSrD11JrCbNh7EdC). These notes hold the decisions; the doc holds the detail.
 
-Read this file first. Work on one milestone item per session, test it, commit when it works.
+The whole goal is in `docs/PLAN.md` (copied from that doc). What each build step contains, how to check it and how each session runs: `docs/BUILD_GUIDE.md`. Build every piece so the later parts of the plan can be added to it; if the plan and these notes disagree, these notes win.
+
+Read this file first, then the build guide's section for the step. Work on one build step per session, test it, commit when it works.
 
 ## Design rules (from the owner)
 
