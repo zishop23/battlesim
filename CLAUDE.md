@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5b · Approach geometry and full replay**
+
+In tests/theatre.test.ts seeds 1–3, three aligned pairs requested a new station before committing any rounds. All three stopped repositioning when the track disappeared. All three separate 700 s twelve-round package replay pairs matched byte for byte. The bearing thresholds are fictional assumptions documented in docs/FIRST_WATCH.md.
+
 **Step 5b · Timed packages and force limits**
 
 First Watch uses World.issue for fleet concentration, paired ship releases, Echo-J and escort missions. docs/FIRST_WATCH.md distinguishes public doctrine from fictional tuning. In tests/theatre.test.ts seeds 1–3, moving a hidden ship left all three package designs identical. Each well-held carrier with one reported escort drew six YJ-18 and six YJ-83 launches from bearings 67 degrees apart. Sheet-speed ETAs rounded to H−5 through H+25 s, with H at 609 s. Echo-J transmitted all 191 sampled seconds from H−180 to H+10. Each firing ship kept at least two rounds. No escort drew eight planned rounds, five escorts exceeded the budget and drew zero. All three degraded-track replay pairs cancelled without a launch and matched exactly. A servicing jet removed air support in all three trials. Seed 17 against a single US destroyer with injected carrier-group reports, 800 s, yielded 11 interceptions and 0 hits, versus step 4a simultaneous 12 YJ-18s at 9 interceptions and 2 hits. Different geometry and stores preclude a direct effectiveness inference.

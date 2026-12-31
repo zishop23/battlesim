@@ -157,3 +157,24 @@ it('does not depend on hidden movements for package design and respects readines
     expect(w.missions.all.some((m) => m.spec.task?.role === 'decoy carrier')).toBe(false);
   }
 });
+it('separates aligned ships, calls off movement when a report disappears and repeats a full raid', () => {
+  for (let seed = 1; seed <= 3; seed++) {
+    const { w, reports } = setup(seed);
+    w.unit('ffg-530')!.pos = { lat: 25.5, lon: 125.57 };
+    reports.push(carrier(100));
+    w.step();
+    const move = w.missions.all.find((m) => m.name === 'Separate approach');
+    expect(move?.status).toBe('running');
+    expect(w.commander!.theatre.operations.committed).toBe(0);
+    reports.length = 0;
+    w.run(20);
+    expect(move?.status).toBe('cancelled');
+    const run = () => {
+      const r = raid(seed).w;
+      r.run(700);
+      expect(r.commander!.theatre.operations.committed).toBe(12);
+      return r.snapshot();
+    };
+    expect(run() === run()).toBe(true);
+  }
+});

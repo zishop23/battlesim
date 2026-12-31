@@ -1,8 +1,12 @@
+import { speed, weapons, reach } from './combat';
+import type { MissionSpec } from './missions/types';
+import { layout } from './strikes';
+
 import type { Contact } from './picture';
 import type { Unit } from './unit';
 import type { Mission } from './missions/types';
 import type { PlanCommand, Order } from './orders';
-import { destination, distance, bearing } from './geo';
+import { destination, distance, bearing, wrap180 } from './geo';
 
 // First Watch tuning and provenance: docs/FIRST_WATCH.md. No access to World.
 export interface View {
@@ -52,7 +56,9 @@ export class Theatre {
     this.objective = target ? (firm(target) ? 'concentrate' : 'search') : 'patrol';
     if (target && firm(target)) this.operations.plan(v, target, fleet);
     else
-      for (const m of v.missions().filter((m) => m.name === 'Fleet concentration'))
+      for (const m of v
+        .missions()
+        .filter((m) => m.name === 'Fleet concentration' || m.name === 'Separate approach'))
         v.plan({ type: 'cancel', missionId: m.id });
     const radar = v.own.find(
       (u) => u.typeId === 'kj-500' && u.status === 'active' && !u.damage && !v.low(u) && u.nav.kind !== 'land',
@@ -93,10 +99,6 @@ export class Theatre {
     }
   }
 }
-
-import { speed, weapons, reach } from './combat';
-import type { MissionSpec } from './missions/types';
-import { layout } from './strikes';
 
 function stores(u: Unit, id: string) {
   return (
@@ -144,6 +146,15 @@ export class Operations {
     const losses = v.own.filter((u) => u.status === 'lost').length;
     const demand = (target.typeId?.startsWith('cvn-') ? 8 : 4) + 4 * guards;
     const approach = 'Fleet concentration';
+    const axes = 'Separate approach';
+    const axis = (u: Unit) => bearing(fix, u.pos);
+    const separation = (a: Unit, b: Unit) => Math.abs(wrap180(axis(a) - axis(b)));
+    const moving = v.missions().find((m) => m.name === axes);
+    if (moving) {
+      const ship = fleet.find((u) => moving.spec.unitIds.includes(u.id));
+      if (ship && fleet.some((u) => u !== ship && separation(ship, u) < 30)) return;
+      if (v.plan({ type: 'cancel', missionId: moving.id }) && ship) busy.delete(ship.id);
+    }
     for (const mission of v.missions().filter((m) => m.name === approach)) {
       const ship = fleet.find((u) => u.id === mission.spec.unitIds[0]);
       if (ship && distance(ship.pos, fix) < 160000 && v.plan({ type: 'cancel', missionId: mission.id }))
@@ -189,6 +200,25 @@ export class Operations {
         });
       }
       return;
+    }
+    // Two hulls on the same radial do not make a multi-direction package.
+    if (demand >= 8 && candidates.length === 2) {
+      const a = candidates[0]!.u,
+        b = candidates[1]!.u;
+      if (separation(a, b) < 30) {
+        const delta = wrap180(axis(b) - axis(a)) < 0 ? -45 : 45;
+        for (const offset of [delta, -delta]) {
+          const station = destination(fix, axis(a) + offset, Math.min(150000, distance(b.pos, fix)));
+          if (
+            v.plan({
+              type: 'mission',
+              spec: { name: axes, kind: 'transit', unitIds: [b.id], route: [station], speed: 10 },
+            })
+          )
+            break;
+        }
+        return;
+      }
     }
     const hour = v.time + 180 + Math.max(...candidates.map((x) => x.flight));
     const specs: MissionSpec[] = [];
