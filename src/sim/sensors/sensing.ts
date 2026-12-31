@@ -170,9 +170,10 @@ export class Sensing {
       const range = Math.max(200, distance(u.pos, v.pos)), brg = bearing(u.pos, v.pos);
       if (range > reach || Math.abs(turnBetween(u.course, brg)) > half) { this.judge(u, s.sheet.id, v, -1, 2, 'radar'); continue; }
       const h2 = 'echo' in v?v.altitude:heightOf(v,this.ctx.performance(v)), back = bearing(v.pos, u.pos), aspect = Math.abs(turnBetween(v.course, back));
+      const echo = 'echo' in v?v.echo:v.domain === 'subsurface' ? this.ctx.performance(v).signatures.get('mastEcho') : this.ctx.performance(v).signatures.at('radarCrossSection', aspect);
       const budget = radarBudget(env, {
         hz: f.get('frequency'), referenceRange: f.get('referenceRange'), beam: f.get('beamwidth'), cell: f.get('rangeCell'), clutterRejection: f.get('clutterRejection'),
-      }, u.pos, h1, v.pos, h2, range, 'echo' in v?v.echo:v.domain === 'subsurface' ? this.ctx.performance(v).signatures.get('mastEcho') : this.ctx.performance(v).signatures.at('radarCrossSection', aspect), v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
+      }, u.pos, h1, v.pos, h2, range, echo, v.speed * Math.cos(((v.course - back) * Math.PI) / 180));
       const clear = excess(budget)-jam;
       let seen = clear < HOPELESS ? -1 : look(clear, 4, this.rng(u));
       if (seen > 0 && hillsBetween(env, u.pos, h1, v.pos, h2, range)) seen = -1;
@@ -180,7 +181,7 @@ export class Sensing {
       if (!h) continue;
       const r = this.rng(u), sigma = f.get('bearingError'), rangeError = f.get('rangeError');
       this.send(u, v, h, {
-        method: 'radar', from: u.pos, bearing: wrap360(brg + sigma * r.gauss()), sigma, range: Math.max(100, range + rangeError * r.gauss()), rangeError, guess: false,
+        method: 'radar', sensor:s.sheet.id, ...(v.domain==='air'?{echo:echo+Rng.stream(this.seed,'echo:'+u.id+':'+s.sheet.id+':'+this.ctx.time+':'+Math.round(brg)).gauss()*5}:{}), from: u.pos, bearing: wrap360(brg + sigma * r.gauss()), sigma, range: Math.max(100, range + rangeError * r.gauss()), rangeError, guess: false,
         ...(v.domain === 'air' && s.sheet.measuresHeight ? { altitude: Math.max(0, v.altitude + range * 0.004 * r.gauss()) } : {}),
         identity: { level: 1, domain: v.domain === 'air' ? 'air' : 'surface' }, // a mast is only something small on the water
       });

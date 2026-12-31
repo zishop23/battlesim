@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5 · Evidence-based air track judgements**
+
+Track confidence uses delivered fixes, sensors, observation length, height changes, manoeuvres, noisy radar size and an observed split near another air track. It is a heuristic, not a calibrated probability. In the Type 055 fixture across 12 seeds, cruise was called decoy 8 times and missile 4, pop-up decoy 12, fighter and plain each decoy 8 and fighter 4. In synthetic report tests of four profiles and all 24 missile sheets, 20 seeds each, all 560 eight-second samples were unknown. With three sensors over 160 s, 74/80 decoys and 480/480 missiles were labelled correctly, including simulated missile pop-ups. These are controlled report sequences, not measured combat performance. tests/judgement.test.ts prints each sheet at 8, 60 and 160 s.
+
 **Step 4b: joint timeline and package orders**
 
 Open Plan mission, choose participants, draw a common route and select Strike package & timeline. Without a drawn route each unit gets an editable starter leg along its current course. Check that leg before starting. A strike mission without an explicit release still flies over the target without firing.

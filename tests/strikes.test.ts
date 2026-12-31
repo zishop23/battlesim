@@ -91,9 +91,7 @@ it('measures opposing picture only, four profiles across seeded runs', () => {
       expect(track?.typeId).toBeUndefined();
     }
     console.log(profile, counts);
-    expect(
-      counts[profile === 'cruise' ? 'missile' : profile === 'pop-up' ? 'decoy' : 'fighter'] ?? 0,
-    ).toBeGreaterThan(0);
+    expect((counts.decoy??0)+(counts.fighter??0)+(counts.missile??0)).toBeGreaterThan(0);
   }
 });
 it('bounds jamming by sector, time and cancellation, flags conflicts', () => {

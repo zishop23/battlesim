@@ -10,6 +10,7 @@ const CODES = { missile: 'MSL', decoy: 'DEC', warship: 'WAR', submarine: 'SUB', 
 
 /** What the commander knows it to be, in words. */
 export function contactName(c: Contact, world: World): string {
+  if(c.confidence!==undefined)return c.category+'? '+Math.round(c.confidence*100)+'%';
   if (c.name) return c.name;
   if (c.typeId) return world.sheet(c.typeId)?.shortName ?? c.typeId;
   return c.category ? c.category.charAt(0).toUpperCase() + c.category.slice(1) : c.domain === 'subsurface' ? 'Unknown submarine' : c.domain === 'air' ? 'Unknown aircraft' : 'Unknown ship';

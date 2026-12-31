@@ -1,3 +1,4 @@
+import {observe,judge,type Evidence} from './judgement';
 import type { Category, Domain } from './datasheet';
 import type { EventKind } from './events';
 import { type LatLon, bearing, destination, distance, turnBetween, wrap360 } from './geo';
@@ -20,6 +21,7 @@ export interface Identity { level: 0 | 1 | 2 | 3; domain: Domain; category?: Cat
   name?: string }
 
 export interface Report {
+  sensor?:string; echo?:number;
   /** When the sensor saw it, and when the report reaches the commander (simulated seconds). */
   t: number; due: number;
   unitId: string; method: Method;
@@ -48,8 +50,7 @@ interface Fix {
 }
 
 export interface Track {
-  lowAt?: number;
-  poppedAt?: number;
+  evidence?:Evidence;
   id: number; label: string; truthId: string; domain: Domain;
   identity: Identity;
   firstSeen: number; lastSeen: number; lost: boolean;
@@ -67,6 +68,7 @@ export type Affiliation = 'unknown' | 'neutral' | 'hostile';
 
 /** A track as shown to the player or the AI: an estimate at a moment, with nothing of the truth in it. */
 export interface Contact {
+  confidence?:number;
   id: number; label: string; domain: Domain; level: 0 | 1 | 2 | 3; category?: Category; typeId?: string; name?: string; affiliation: Affiliation;
   firstSeen: number; age: number; lost: boolean; methods: Method[];
   /** Null while there are only ambiguous bearings. The ellipse is drawn at twice the likely error. */
@@ -171,12 +173,12 @@ export class Picture {
     }
     k.lastSeen = Math.max(k.lastSeen, r.t);
     k.heard[r.method] = Math.max(k.heard[r.method] ?? 0, r.t);
-    if (r.altitude !== undefined) {
-      k.altitude = r.altitude;
-      if (r.method === 'radar' && k.domain === 'air') {
-        if (r.altitude < 450) k.lowAt = r.t;
-        if (r.altitude > 1300 && k.lowAt !== undefined && r.t - k.lowAt < 90) k.poppedAt = r.t;
-      }
+    if (r.altitude !== undefined) k.altitude=r.altitude;
+    if(k.domain==='air'){
+      const pos=destination(r.from,r.bearing,r.range);
+      const split=!k.evidence&&!r.guess&&this.tracks.some(x=>x!==k&&x.domain==='air'&&x.fix&&Math.abs(r.t-x.lastSeen)<12&&distance(x.fix.pos,pos)<3500);
+      const f=k.fix;
+      k.evidence=observe(k.evidence,r,split,f&&Math.hypot(f.ve,f.vn)>100?wrap360(Math.atan2(f.ve,f.vn)/RAD):undefined);
     }
     if (r.guess) this.line(k, r); else k.lines = k.lines.filter((l) => l.unitId !== r.unitId);
     if (r.mirror === undefined) this.update(k, r);
@@ -312,19 +314,13 @@ function show(k: Track, t: number): Contact {
       speedError: 2 * Math.sqrt((c.P[2]![2]! + c.P[3]![3]!) / 2), method: f.method, stale: t - f.t > kind.deadReckon,
     };
   }
-  // A tentative judgement based on the same delayed plot for every air return.
-  // Positive identification by other sensors always takes priority.
-  let category = k.identity.category;
-  if (!category && k.domain === 'air' && best && k.altitude !== null && k.lastSeen - k.firstSeen >= 12 && best.speed > 100) {
-    if (k.poppedAt !== undefined && k.lowAt !== undefined && k.lowAt > k.poppedAt && k.lowAt - k.poppedAt < 90) category = 'decoy';
-    else if (k.altitude < 450 || best.speed > 450) category = 'missile';
-    else if (k.altitude > 1000) category = 'fighter';
-  }
+  const estimate=!k.identity.category&&k.domain==='air'&&best?judge(k.evidence,k.lastSeen-k.firstSeen,t-k.lastSeen,best.speed,best.a,k.altitude,k.heard['radar intercept']!==undefined):undefined;
+  const category=k.identity.category??estimate?.label;
   const lines = k.lines.filter((l) => t - l.t < 180);
   const methods = (Object.keys(k.heard) as Method[]).filter((m) => t - k.heard[m]! < kind.lostAfter);
   return {
     id: k.id, label: k.label, domain: k.domain, level: k.identity.level, affiliation: affiliation(k.identity),
-    ...(category ? { category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}), ...(k.identity.name ? { name: k.identity.name } : {}),
+    ...(estimate?{confidence:estimate.confidence}:{}), ...(category ? { category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}), ...(k.identity.name ? { name: k.identity.name } : {}),
     firstSeen: k.firstSeen, age: t - k.lastSeen, lost: k.lost, methods, estimate: best, altitude: k.altitude,
     lines: lines.map((l) => ({ unitId: l.unitId, method: l.method, age: t - l.t, from: l.from, bearing: l.bearing, ...(l.mirror === undefined ? {} : { mirror: l.mirror }) })),
   };
