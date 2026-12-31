@@ -105,6 +105,10 @@ Every simulation change gets a headless test that runs many seeded fights and re
 
 ## Done
 
+**Step 5b · Outer watch and contact quality**
+
+Theatre objectives, group and airborne radar missions use the PRC picture and ordinary orders. See docs/FIRST_WATCH.md for public background and assumptions. In tests/theatre.test.ts five seed pairs with a hidden destroyer moved produced identical patrol and search specs. All ten runs issued zero strikes without a report or with a 20 km error. The new airborne watch changed the step 5 real sensor 600 s replay counts to 12, 10, 9 orders across seeds 1–3, still identical in each pair.
+
 **Step 5 · First Watch commander**
 
 First Watch enables the PRC commander in the browser. Headless scenarios opt in with commander: firstWatch. Every 20 s it ranks delivered plots, allocates air, fleet and submarine responders and uses World.issue. Ships and submarines fight from their patrols. The fighter investigates, searches a missing plot for up to 180 s from last observation, then resumes patrol. The watch aircraft continues its orbit. Longtian supplies the initial six PL-15 and two PL-10. Doctrine and thresholds are fictional. No direct access to opposing units, plans, releases or jammers. In tests/commander.test.ts all five pairs with changed hidden positions gave identical initial decisions and both runs searched then resumed. Across five injected report sequences it ignored five confident decoy labels and five neutrals, investigated five uncertain hostile decoys under hold without firing and accepted five shots after tight. First Watch seeds 1–3 at 600 s gave 12, 8 and 12 accepted fire orders (not hits), four PRC plots each and three identical replay pairs. Chromium checked package stock rejection, start, H-hour edit and abort.

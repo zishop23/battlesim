@@ -1,3 +1,4 @@
+import { Theatre, type View } from './theatre';
 import { destination, distance, type LatLon } from './geo';
 import type { Order } from './orders';
 import type { Unit } from './unit';
@@ -22,7 +23,7 @@ export const firstWatch = {
   loads: { 'j16-1': 'air' } as Record<string, string>,
 };
 export type Doctrine = typeof firstWatch;
-interface Picture {
+interface Picture extends View {
   time: number;
   own: Unit[];
   contacts: Contact[];
@@ -32,6 +33,7 @@ interface Picture {
 }
 type Task = { id: number; pos: LatLon; seen: number; searching: boolean };
 export class Commander {
+  theatre = new Theatre();
   next = 0;
   patrol: Record<string, Order> = {};
   tasks: Record<string, Task> = {};
@@ -42,6 +44,8 @@ export class Commander {
   step(p: Picture) {
     if (p.time < this.next) return;
     const d = this.doctrine;
+    this.theatre.step(p);
+    const assigned = new Set(p.missions().flatMap(m => m.spec.unitIds));
     this.next = p.time + d.interval;
     for (const id of Object.keys(this.cooldown)) if (this.cooldown[+id]! <= p.time) delete this.cooldown[+id];
     // Theatre priorities are derived exclusively from delivered plots.
@@ -64,6 +68,7 @@ export class Commander {
     for (const g of d.groups) {
       const available: Unit[] = [];
       for (const u of p.own.filter((u) => g.ids.includes(u.id))) {
+        if (assigned.has(u.id)) continue;
         if (!this.patrol[u.id] && u.nav.kind === 'route')
           this.patrol[u.id] = {
             type: 'route',
@@ -88,7 +93,7 @@ export class Commander {
       // Allocate one responder per plot per group. Leave missile defence to local self-defence.
       for (const c of plots) {
         if (
-          c.category === 'missile' ||
+          c.domain === 'surface' || c.category === 'missile' ||
           (g.role === 'air' && c.domain !== 'air') ||
           (g.role === 'undersea' && c.domain === 'air')
         )

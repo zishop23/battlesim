@@ -196,6 +196,8 @@ export class World {
     if (this.commander && this.time >= this.commander.next) {
       const side = this.commander.doctrine.side;
       this.commander.step({
+        missions: () => this.missions.all.filter(m => m.side === side && (m.status === 'running' || m.status === 'waiting')),
+        plan: plan => this.issue({side, plan}, false).ok,
         time: this.time, own: this.units.filter(u => u.side === side), contacts: this.contacts(side),
         issue: (u, order) => this.issue({side, unitId:u.id, order}, false).ok,
         eligible: (u, id, c) => !this.combat.check(u, weapons.get(id)!, c),
