@@ -385,5 +385,17 @@
   "dispensers": {
     "chaff": 0,
     "flare": 0
+  },
+  "receiver": {
+    "method": "boom",
+    "figures": {
+      "rate": {
+        "value": 6000,
+        "min": 4500,
+        "max": 7500,
+        "unit": "lb/min",
+        "source": "Estimate: no public figure found for how fast it can take fuel"
+      }
+    }
   }
 }

@@ -11,6 +11,8 @@ export interface BaseContext {
   performance(u: Unit): Performance;
   emit(kind: EventKind, u: Unit, text: string): void;
   sendHome(u: Unit): void;
+  /** Metres still to fly to a tanker it is due to meet, or null when it has none to count on. */
+  tankerAhead(u: Unit): number | null;
 }
 
 /** Aircraft waiting their turn circle this far out, at this height or above. */
@@ -28,10 +30,16 @@ export function cannotLand(u: Unit, base: Unit | undefined, ctx: Pick<BaseContex
 }
 
 /** Fuel needed to fly back to a base from here at cruising speed, with the reserve. */
-export function fuelToReach(u: Unit, base: Unit, perf: Performance): number {
+export function fuelToReach(u: Unit, base: Pick<Unit, 'pos' | 'speed'>, perf: Performance): number {
   const height = Math.max(u.altitude, perf.get('cruiseAltitude') * 0.6), speed = clamp(perf.get('cruiseSpeed'), speedLimits(u, perf, height).min, speedLimits(u, perf, height).max);
   const closing = Math.max(speed * 0.5, speed - base.speed); // a carrier may be going away
   return cruiseBurn(u, perf, height, speed) * (distance(u.pos, base.pos) / closing + WAIT) + RESERVE * perf.get('fuelCapacity');
+}
+
+/** Fuel needed to get to a tanker this far off, with a little in hand for finding it. */
+export function fuelToTanker(u: Unit, metres: number, perf: Performance): number {
+  const height = Math.max(u.altitude, perf.get('cruiseAltitude') * 0.6), lim = speedLimits(u, perf, height), speed = clamp(perf.get('cruiseSpeed'), lim.min, lim.max);
+  return (cruiseBurn(u, perf, height, speed) * metres) / speed + 0.04 * perf.get('fuelCapacity');
 }
 
 /** Steers a unit that is coming in to land, before it moves. Touches down once close, low and the deck is free. */
@@ -68,6 +76,8 @@ export function runBases(ctx: BaseContext): void {
     const a = u.aboard;
     if (u.status === 'active' && u.domain === 'air' && u.homeId && u.standing.returnToBase && u.nav.kind !== 'land' && time % 30 === 0) {
       const base = ctx.unit(u.homeId), perf = ctx.performance(u);
+      const ahead = ctx.tankerAhead(u);
+      if (ahead !== null && (u.nav.kind === 'refuel' || u.fuel > fuelToTanker(u, ahead, perf))) continue; // it will fill up on the way
       if (u.fuel > 0 && base && !cannotLand(u, base, ctx) && u.fuel <= fuelToReach(u, base, perf)) {
         ctx.emit('goingHome', u, `${u.name} is going back to ${base.name}: ${Math.round((100 * u.fuel) / perf.get('fuelCapacity'))}% fuel is what the way back needs.`);
         ctx.sendHome(u);
@@ -84,7 +94,7 @@ export function runBases(ctx: BaseContext): void {
       a.state = 'servicing';
       a.readyAt = time + Math.round(b.get('turnaround') + b.get('refuelTime') * (1 - u.fuel / perf.get('fuelCapacity')));
     } else if (a.state === 'servicing' && time >= a.readyAt) {
-      a.state = 'ready'; u.fuel = perf.get('fuelCapacity'); u.fuelLowWarned = false;
+      a.state = 'ready'; u.fuel = perf.get('fuelCapacity'); u.fuelLowWarned = false; delete u.given;
       ctx.emit('aircraftReady', u, `${u.name} is refuelled and ready at ${base.name}.`);
     } else if (a.state === 'launching' && time >= deck.launchAt) {
       deck.launchAt = time + b.get('launchInterval');

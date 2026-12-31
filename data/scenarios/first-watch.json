@@ -305,6 +305,19 @@
       "base": "kadena",
       "landed": true,
       "fuelFraction": 1
+    },
+    {
+      "id": "pearl-21",
+      "side": "US",
+      "name": "Pearl 21",
+      "type": "kc-46a",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "kadena",
+      "landed": true,
+      "fuelFraction": 1
     }
   ],
   "weather": {

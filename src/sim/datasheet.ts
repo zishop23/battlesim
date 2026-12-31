@@ -39,6 +39,12 @@ export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | '
 /** Where aircraft land, refuel and wait. `stock` is what it holds for them. */
 export interface BaseSheet { serves: 'any' | 'carrier'; stock: Record<string, number>; figures: Record<string, Figure> }
 
+/** How an aircraft takes fuel in the air: a tanker's boom into a receptacle, or its own probe into a trailing hose. */
+export type RefuelMethod = 'boom' | 'drogue';
+export interface ReceiverSheet { method: RefuelMethod; figures: Record<string, Figure> }
+/** What a tanker can pass, and how it flies while doing so. */
+export interface TankerSheet { figures: Record<string, Figure> }
+
 /** One JSON file per exact type and variant in data/units. Later steps add sections (weapons, supply). */
 export interface DataSheet {
   id: string; name: string; shortName: string; domain: Domain; role: string;
@@ -52,6 +58,8 @@ export interface DataSheet {
   sensors: SensorSheet[];
   silhouette: Silhouette;
   base?: BaseSheet;
+  receiver?: ReceiverSheet;
+  tanker?: TankerSheet;
   /** Can land on an aircraft carrier. */
   carrier?: boolean;
 }
@@ -87,6 +95,7 @@ const SENSOR_FIGURES: Record<SensorKind, string[]> = {
     'blindAhead', 'blindAstern'],
 };
 const BASE_FIGURES = ['launchInterval', 'recoveryInterval', 'crews', 'refuelTime', 'turnaround', 'spots'];
+const TANKER_FIGURES = ['boomRate', 'drogueRate', 'drogues', 'maxOffload', 'hookUp', 'speed', 'altitude'];
 const SIGNATURE_CURVES: Record<Domain, string[]> = {
   surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], subsurface: ['sonarEcho'], air: ['radarCrossSection', 'infrared'], land: [],
 };
@@ -108,6 +117,9 @@ export function checkSheet(raw: unknown): DataSheet {
     checkFigures(x, SENSOR_FIGURES[x.kind], [], wrong);
   }
   if (s.base) checkFigures(s.base, BASE_FIGURES, [], (why) => fail(`base: ${why}`));
+  if (s.tanker) checkFigures(s.tanker, TANKER_FIGURES, [], (why) => fail(`tanker: ${why}`));
+  if (s.receiver) checkFigures(s.receiver, ['rate'], [], (why) => fail(`receiver: ${why}`));
+  if (s.receiver && s.receiver.method !== 'boom' && s.receiver.method !== 'drogue') fail('receiver: unknown method');
   return s;
 }
 
@@ -182,12 +194,16 @@ export class Performance extends Figures {
   readonly signatures: Figures;
   readonly sensors: FittedSensor[];
   readonly base: Figures | null;
+  readonly tanker: Figures | null;
+  readonly receiver: Figures | null;
 
   constructor(readonly sheet: DataSheet, seed?: number) {
     const stream = (part: string) => (seed === undefined ? undefined : Rng.stream(seed, `type:${sheet.id}${part}`));
     super(sheet.id, sheet, stream(''));
     this.signatures = new Figures(`${sheet.id} signatures`, sheet.signatures, stream(':signatures'));
     this.base = sheet.base ? new Figures(`${sheet.id} base`, sheet.base, stream(':base')) : null;
+    this.tanker = sheet.tanker ? new Figures(`${sheet.id} tanker`, sheet.tanker, stream(':tanker')) : null;
+    this.receiver = sheet.receiver ? new Figures(`${sheet.id} receiver`, sheet.receiver, stream(':receiver')) : null;
     this.sensors = sheet.sensors.map((x) => ({ sheet: x, figures: new Figures(`${sheet.id} ${x.id}`, x, stream(`:${x.id}`)) }));
   }
 }

@@ -5,7 +5,7 @@
   "symbol": "KC",
   "domain": "air",
   "role": "Aerial refuelling tanker",
-  "notes": "Passing fuel to other aircraft is not modelled yet.",
+  "notes": "Passes fuel by boom (one at a time) or by two wing hoses. Its own engines burn from the same tanks.",
   "country": "US",
   "category": "tanker",
   "figures": {
@@ -375,5 +375,70 @@
   "dispensers": {
     "chaff": 0,
     "flare": 60
+  },
+  "tanker": {
+    "figures": {
+      "boomRate": {
+        "value": 8040,
+        "min": 7300,
+        "max": 8200,
+        "unit": "lb/min",
+        "source": "Boeing: boom 1,200 US gal/min, at 6.7 lb/gal for JP-8 (seen in search results Dec 2026)"
+      },
+      "drogueRate": {
+        "value": 2680,
+        "min": 2300,
+        "max": 2750,
+        "unit": "lb/min",
+        "source": "Boeing: centreline drogue and wing pods 400 US gal/min each, at 6.7 lb/gal (seen in search results Dec 2026)"
+      },
+      "drogues": {
+        "value": 2,
+        "min": 2,
+        "max": 2,
+        "unit": "",
+        "source": "Boeing: a pod on each wing, so two probe aircraft at a time"
+      },
+      "maxOffload": {
+        "value": 207672,
+        "min": 195000,
+        "max": 212299,
+        "unit": "lb",
+        "source": "Commonly quoted maximum transfer load; a search in Dec 2026 did not confirm it. Upper end is the full 212,299 lb of fuel"
+      },
+      "hookUp": {
+        "value": 90,
+        "min": 60,
+        "max": 150,
+        "unit": "s",
+        "source": "Estimate: from beside the tanker to fuel flowing"
+      },
+      "speed": {
+        "value": 420,
+        "min": 405,
+        "max": 435,
+        "unit": "kn",
+        "source": "Estimate: about 290 kn indicated, true airspeed at 25,000 ft"
+      },
+      "altitude": {
+        "value": 25000,
+        "min": 25000,
+        "max": 25000,
+        "unit": "ft",
+        "source": "Estimate: usual height for refuelling jets"
+      }
+    }
+  },
+  "receiver": {
+    "method": "boom",
+    "figures": {
+      "rate": {
+        "value": 6000,
+        "min": 4500,
+        "max": 7500,
+        "unit": "lb/min",
+        "source": "Estimate: no public figure found for how fast it can take fuel"
+      }
+    }
   }
 }

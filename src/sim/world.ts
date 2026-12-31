@@ -14,6 +14,7 @@ import { Missions } from './missions/runner';
 import type { MissionSpec } from './missions/types';
 import type { Command, LoggedCommand, Order, OrderResult, UnitCommand } from './orders';
 import type { Contact } from './picture';
+import { type RefuelContext, cannotRefuel, joinTanker, runRefuelling } from './refuel';
 import { NEUTRAL, Sensing } from './sensors/sensing';
 import { type Terrain, firstShoal } from './terrain';
 import { EMISSIONS, type EmissionState, type Side, type StandingOrders, type Unit, emissionSettings, emissionStates, fitted } from './unit';
@@ -117,7 +118,14 @@ export class World {
       time: this.time, hHour: this.missions.hHour[side] ?? null, side, terrain: this.terrain,
       unit: (id) => this.unit(id), performance: (u) => this.performance(u), contacts: () => this.contacts(side),
       airborne: (u) => { const perf = this.performance(u), up: Unit = { ...u, fuel: perf.get('fuelCapacity') }; takeOff(up, this.unit(u.aboard!.baseId)!, perf); return up; },
+      missions: () => this.missions.all.filter((m) => m.side === side && (m.status === 'waiting' || m.status === 'running')), home: (u) => this.home(u),
     };
+  }
+
+  /** Where a unit goes back to: its base, or else where its mission began. */
+  private home(u: Unit): Pick<Unit, 'pos' | 'speed'> | null {
+    const start = this.missions.of(u.id)?.mission.home;
+    return (u.homeId ? this.unit(u.homeId) : null) ?? (start ? { pos: start, speed: 0 } : null);
   }
 
   /** Works a mission through without starting it: what the player's plan check shows. */
@@ -148,6 +156,7 @@ export class World {
     const ctx = { dt: World.STEP, terrain: this.terrain, emit: this.emit };
     const bases = this.bases;
     runBases(bases);
+    runRefuelling(this.refuels);
     for (const u of this.units) {
       if (u.status !== 'active') continue;
       const perf = this.performance(u);
@@ -156,6 +165,7 @@ export class World {
         if (lead?.status === 'active') keepStation(u, lead, perf); else u.nav = u.domain === 'air' ? { kind: 'hold' } : { kind: 'none' };
       }
       approach(u, perf, bases);
+      joinTanker(u, perf, this.refuels);
       if ((u.status as Unit['status']) !== 'active') continue; // touched down
       MOVERS[u.domain](u, perf, ctx);
       this.burn(u, perf);
@@ -164,8 +174,12 @@ export class World {
     this.sensing.step();
   }
 
+  private get refuels(): RefuelContext {
+    return { time: this.time, units: this.units, unit: (id) => this.unit(id), performance: (u) => this.performance(u), emit: this.emit, onMission: (u) => !!this.missions.of(u.id), home: (u) => this.home(u) };
+  }
+
   private get bases(): BaseContext {
-    return { time: this.time, units: this.units, unit: (id) => this.unit(id), performance: (u) => this.performance(u), emit: this.emit, sendHome: (u) => this.missions.sendHome(u) };
+    return { time: this.time, units: this.units, unit: (id) => this.unit(id), performance: (u) => this.performance(u), emit: this.emit, sendHome: (u) => this.missions.sendHome(u), tankerAhead: (u) => this.missions.tankerAhead(u) };
   }
 
   run(seconds: number): void { for (let i = 0; i < seconds / World.STEP; i++) this.step(); }
@@ -282,6 +296,16 @@ export class World {
         say('landing', u, `${u.name}: land at ${base!.name}.`);
         break;
       }
+      case 'refuel': {
+        const tanker = this.unit(order.tankerId), upTo = order.upTo ?? 1;
+        const why = u.domain !== 'air' ? 'only aircraft refuel in the air' : cannotRefuel(u, tanker, (x) => this.performance(x));
+        if (why) return no(why);
+        if (tanker!.status !== 'active' || tanker!.nav.kind === 'land') return no(`${tanker!.name} is not in the air to refuel from`);
+        if (!(upTo > 0 && upTo <= 1)) return no('the fuel to take must be between 0 and 100%');
+        u.nav = { kind: 'refuel', tankerId: tanker!.id, upTo, state: 'joining', readyAt: 0, taken: 0, course: u.course };
+        say('order', u, `${u.name}: refuel from ${tanker!.name}.`);
+        break;
+      }
       case 'launch':
         if (u.status !== 'landed' || !u.aboard) return no('it is not at a base');
         if (u.aboard.state === 'waiting' || u.aboard.state === 'servicing') return no('it is still being refuelled');
@@ -367,6 +391,7 @@ function numbersIn(o: Order): number[] {
     case 'speed': return [o.speed];
     case 'altitude': return [o.altitude];
     case 'depth': return [o.depth];
+    case 'refuel': return [o.upTo ?? 1];
     case 'station': return [o.angle, o.distance];
     case 'emissions': case 'standing':
     case 'land': case 'launch': case 'snorkel': case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];

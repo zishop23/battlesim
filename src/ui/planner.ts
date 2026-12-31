@@ -1,24 +1,25 @@
 import type { LatLon } from '../sim/geo';
-import { FOOT, KNOT, NM } from '../sim/measure';
+import { FOOT, KNOT, NM, POUND } from '../sim/measure';
 import { type Plan, defaultSpacing, pointName } from '../sim/missions/plan';
 import type { MissionKind, MissionSpec, TimeSpec, Waypoint } from '../sim/missions/types';
 import type { Contact } from '../sim/picture';
+import { cannotRefuel } from '../sim/refuel';
 import { EMISSIONS, type EmissionState, type StandingOrders, type Unit, emissionStates } from '../sim/unit';
 import type { World } from '../sim/world';
 import { contactName } from './contacts';
 import { el, setText } from './dom';
-import { formatDuration, formatTime } from './format';
+import { formatDuration, formatPosition, formatTime, whole } from './format';
 import { parseTime, showTime } from './times';
 
-export type Drawing = 'route' | 'area' | 'target' | 'escort';
-const KINDS: Record<MissionKind, string> = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike' };
+export type Drawing = 'route' | 'area' | 'target' | 'escort' | 'station';
+const KINDS: Record<MissionKind, string> = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike', tanker: 'Tanker' };
 const PROMPT: Record<Drawing, string> = {
-  route: 'Click the map to add waypoints.', area: 'Click the corners of the area.', target: 'Click the target: a contact, or any point.', escort: 'Click the unit to escort.',
+  route: 'Click the map to add waypoints.', area: 'Click the corners of the area.', target: 'Click the target: a contact, or any point.', escort: 'Click the unit to escort.', station: 'Click where the tanker should circle and wait.',
 };
 
 interface Draft {
   kind: MissionKind; unitIds: string[]; route: Waypoint[]; area: LatLon[];
-  target?: MissionSpec['target']; escortId?: string;
+  target?: MissionSpec['target']; escortId?: string; station?: LatLon;
   start?: TimeSpec; finish?: TimeSpec; onStation?: TimeSpec; targetTime?: TimeSpec;
   speed?: number; altitude?: number; laneSpacing?: number; thenReturn: boolean; returnFuel?: number; returnDamage?: number;
   emissions?: EmissionState; weapons?: StandingOrders['weapons'];
@@ -53,9 +54,10 @@ export class Planner {
     const d = this.draft;
     if (!d) return null;
     const area = d.kind === 'patrol' || d.kind === 'search', air = this.unit(d.unitIds[0])?.domain === 'air';
-    const s: MissionSpec = { kind: d.kind, unitIds: d.unitIds, route: d.kind === 'escort' ? [] : d.route.map((p) => { const { altitude, ...rest } = p; return air && altitude !== undefined ? { ...rest, altitude } : rest; }) };
+    const s: MissionSpec = { kind: d.kind, unitIds: d.unitIds, route: d.kind === 'escort' ? [] : d.route.map((p) => { const { altitude, refuel, ...rest } = p; return { ...rest, ...(air && altitude !== undefined ? { altitude } : {}), ...(air && refuel && d.kind !== 'tanker' ? { refuel } : {}) }; }) };
     if (area) s.area = d.area;
-    if (area && d.onStation) s.onStation = d.onStation;
+    if (d.kind === 'tanker' && d.station) s.station = d.station;
+    if ((area || d.kind === 'tanker') && d.onStation) s.onStation = d.onStation;
     if (d.kind === 'search' && d.laneSpacing) s.laneSpacing = d.laneSpacing;
     if (d.kind === 'escort' && d.escortId) s.escortId = d.escortId;
     if (d.kind === 'strike' && d.target) s.target = { ...d.target, ...(d.targetTime ? { time: d.targetTime } : {}) };
@@ -64,7 +66,7 @@ export class Planner {
     if (d.speed && d.kind !== 'escort') s.speed = d.speed;
     if (air && d.altitude) s.altitude = d.altitude;
     if (d.thenReturn) s.thenReturn = true;
-    for (const k of ['returnFuel', 'returnDamage'] as const) if (d[k]) s[k] = d[k]!;
+    for (const k of ['returnFuel', 'returnDamage'] as const) if (d[k] && !(d.kind === 'tanker' && k === 'returnFuel')) s[k] = d[k]!;
     if (d.emissions) s.emissions = d.emissions;
     if (d.weapons) s.weapons = d.weapons;
     return s;
@@ -86,6 +88,7 @@ export class Planner {
     if (this.drawing === 'area') { d.area.push(at); this.build(); }
     if (this.drawing === 'target') { d.target = contact?.estimate ? { pos: contact.estimate.pos, trackId: contact.id } : { pos: at }; this.draw(null); this.build(); }
     if (this.drawing === 'escort' && unitId) { d.escortId = unitId; this.draw(null); this.build(); }
+    if (this.drawing === 'station') { d.station = at; this.draw(null); this.build(); }
   }
   undo(): void {
     const d = this.draft;
@@ -121,9 +124,11 @@ export class Planner {
     shut.onclick = () => this.close(); top.append(el('h2', '', 'Plan a mission'), shut);
 
     const kinds = el('div', 'choice');
+    const tankers = d.unitIds.length > 0 && d.unitIds.every((id) => { const u = this.unit(id); return !!u && !!w.performance(u).tanker; });
     for (const k of Object.keys(KINDS) as MissionKind[]) {
+      if (k === 'tanker' && !tankers && d.kind !== 'tanker') continue;
       const b = el('button', k === d.kind ? 'on' : '', KINDS[k]); b.setAttribute('aria-pressed', String(k === d.kind));
-      b.onclick = () => { d.kind = k; this.draw(k === 'escort' ? 'escort' : k === 'strike' ? 'target' : k === 'transit' ? 'route' : 'area'); rebuild(); };
+      b.onclick = () => { d.kind = k; this.draw(k === 'escort' ? 'escort' : k === 'strike' ? 'target' : k === 'tanker' ? 'station' : k === 'transit' ? 'route' : 'area'); rebuild(); };
       kinds.append(b);
     }
     this.form.append(kinds);
@@ -138,6 +143,7 @@ export class Planner {
     row('Units', units);
 
     if (d.kind === 'escort') row('Escort', el('b', '', this.unit(d.escortId)?.name ?? 'nobody yet'), drawButton('escort', 'Pick on map'));
+    if (d.kind === 'tanker') row('Wait at', el('b', '', d.station ? formatPosition(d.station) : 'not picked'), drawButton('station', 'Pick on map'));
     if (d.kind === 'patrol' || d.kind === 'search') row('Area', el('b', '', d.area.length ? `${d.area.length} corners` : 'not drawn'), drawButton('area', 'Draw'), ...(d.area.length ? [small('Clear', 'Clear the area', () => { d.area = []; this.draw('area'); rebuild(); })] : []));
     if (d.kind === 'strike') {
       const c = d.target?.trackId === undefined ? undefined : this.contacts.find((x) => x.id === d.target!.trackId);
@@ -155,13 +161,31 @@ export class Planner {
           if (air) cell(number(`Waypoint ${i + 1} altitude, feet`, p.altitude, FOOT, 'same', (n) => { if (n) p.altitude = n; else delete p.altitude; }, 70000));
           cell(small('×', `Remove waypoint ${i + 1}`, () => { d.route.splice(i, 1); this.unread.clear(); rebuild(); }));
           t.append(tr);
+          // Only tankers this aircraft can take fuel from.
+          const from = first && d.kind !== 'tanker' ? w.units.filter((x) => x.side === this.side && x.status !== 'lost' && !d.unitIds.includes(x.id) && cannotRefuel(first, x, (y) => w.performance(y)) === null) : [];
+          if (!from.length) return;
+          const s = el('select'), line = el('tr'), td = el('td'); td.colSpan = 3;
+          s.setAttribute('aria-label', `Waypoint ${i + 1}: refuel from`);
+          s.append(new Option('no refuelling here', ''), ...from.map((x) => new Option(`refuel from ${x.name}`, x.id))); s.value = p.refuel?.tankerId ?? '';
+          s.onchange = () => {
+            if (!s.value) delete p.refuel; else {
+              p.refuel = { tankerId: s.value };
+              // The meeting is wherever, and unless a time is set whenever, the tanker is already due.
+              const m = w.missions.of(s.value)?.mission.spec;
+              if (m?.station) { p.lat = m.station.lat; p.lon = m.station.lon; if (m.onStation && !p.time) p.time = m.onStation; }
+            }
+            rebuild();
+          };
+          td.append(s);
+          if (p.refuel) td.append(' to ', number(`Waypoint ${i + 1}: fill to, percent`, p.refuel.upTo, 0.01, '100', (n) => { if (n) p.refuel!.upTo = n; else delete p.refuel!.upTo; }, 100), ' %');
+          line.append(el('td'), td); t.append(line);
         });
         this.form.append(t);
       }
     }
-    if (d.kind === 'patrol' || d.kind === 'search') row('On station at', time('On station at', d.onStation, (t) => { if (t) d.onStation = t; else delete d.onStation; }));
+    if (d.kind === 'patrol' || d.kind === 'search' || d.kind === 'tanker') row('On station at', time('On station at', d.onStation, (t) => { if (t) d.onStation = t; else delete d.onStation; }));
     row('Start', time('Start', d.start, (t) => { if (t) d.start = t; else delete d.start; }), el('small', '', 'blank: at once'));
-    if (d.kind !== 'transit' && d.kind !== 'strike') row('Finish', time('Finish', d.finish, (t) => { if (t) d.finish = t; else delete d.finish; }), el('small', '', d.kind === 'search' ? 'blank: when covered' : 'blank: until told'));
+    if (d.kind !== 'transit' && d.kind !== 'strike') row('Finish', time('Finish', d.finish, (t) => { if (t) d.finish = t; else delete d.finish; }), el('small', '', d.kind === 'search' ? 'blank: when covered' : d.kind === 'tanker' ? 'blank: until low on fuel' : 'blank: until told'));
     row('H-hour', box('H-hour', this.hHour() === null ? '' : showTime({ clock: this.hHour()! }, w.startMs), 'not set', (text) => {
       const t = parseTime(text, w.startMs, w.time);
       return t !== null && (t === undefined || 'clock' in t) && w.issue({ side: this.side, plan: { type: 'hHour', at: t === undefined ? null : t.clock } }).ok;
@@ -170,7 +194,7 @@ export class Planner {
     if (d.kind !== 'escort') row('Speed', number('Speed, knots', d.speed, KNOT, 'cruise', (n) => { if (n) d.speed = n; else delete d.speed; }), el('small', '', 'kn, where no time is set'));
     if (air) row('Altitude', number('Altitude, feet', d.altitude, FOOT, 'as now', (n) => { if (n) d.altitude = n; else delete d.altitude; }, 70000), el('small', '', 'ft'));
     if (d.kind === 'search') row('Lanes', number('Lane spacing, nautical miles', d.laneSpacing, NM, String(Math.round(defaultSpacing(air) / NM)), (n) => { if (n) d.laneSpacing = n; else delete d.laneSpacing; }), el('small', '', 'nm apart'));
-    row('Turn back at', number('Turn back at fuel, percent', d.returnFuel, 0.01, 'never', (n) => { if (n) d.returnFuel = n; else delete d.returnFuel; }, 100), el('small', '', '% fuel'));
+    if (d.kind !== 'tanker') row('Turn back at', number('Turn back at fuel, percent', d.returnFuel, 0.01, 'never', (n) => { if (n) d.returnFuel = n; else delete d.returnFuel; }, 100), el('small', '', '% fuel'));
     row('Retreat at', number('Retreat at damage, percent', d.returnDamage, 0.01, 'never', (n) => { if (n) d.returnDamage = n; else delete d.returnDamage; }, 100), el('small', '', '% damage (from step 4)'));
     const back = el('input'), lab = el('label', 'tick'); back.type = 'checkbox'; back.checked = d.thenReturn; back.onchange = () => { d.thenReturn = back.checked; changed(); }; lab.append(back, 'Come back here when done'); this.form.append(lab);
     const pick = <T extends string>(name: string, value: T | undefined, options: [T, string][], set: (v: T | undefined) => void) => {
@@ -203,8 +227,9 @@ export class Planner {
       const t = el('table'), head = el('tr'); head.append(...['To', 'Speed', 'Arrive', 'Fuel left'].map((x) => el('th', '', x))); t.append(head);
       for (const l of plan.legs) {
         const tr = el('tr', plan.problems.some((p) => p.level === 'bad' && p.leg === plan.legs.indexOf(l)) ? 'bad' : ''), p = plan.path[l.to]!;
-        const name = p.role === 'way' ? `Waypoint ${l.to + 1}` : p.role === 'track' && l.to === plan.path.findIndex((x) => x.role === 'track') ? 'Area' : p.role === 'track' ? `Area, leg ${l.to - plan.path.findIndex((x) => x.role === 'track') + 1}` : pointName(p, l.to).replace('the ', '').replace(/^./, (c) => c.toUpperCase());
+        const name = p.role === 'way' ? `Waypoint ${l.to + 1}` : p.role === 'track' && l.to === plan.path.findIndex((x) => x.role === 'track') ? 'Area' : p.role === 'track' ? `Area, leg ${l.to - plan.path.findIndex((x) => x.role === 'track') + 1}` : pointName(p, l.to).replace(/^(the|its) /, '').replace(/^./, (c) => c.toUpperCase());
         tr.append(el('td', '', name), el('td', '', `${Math.round(l.speed / KNOT)} kn`), el('td', '', at(l.arrive)), el('td', '', `${Math.round(l.fuel * 100)}%`)); t.append(tr);
+        if (l.refuel) { const r = el('tr', 'refuel'); r.append(el('td', '', 'Refuel'), el('td', '', `${whole(Math.round(l.refuel.kg / POUND / 100) * 100)} lb`), el('td', '', formatDuration(l.refuel.seconds)), el('td', '', `${Math.round(l.refuel.fuel * 100)}%`)); t.append(r); }
       }
       out.push(t);
     }

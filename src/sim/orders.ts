@@ -25,6 +25,8 @@ export type Order =
   | { type: 'snorkel'; on: boolean }
   /** Land at this base, or at the aircraft's own. */
   | { type: 'land'; baseId?: string }
+  /** Go to this tanker and take fuel, up to this share of a full tank (full unless given). */
+  | { type: 'refuel'; tankerId: string; upTo?: number }
   /** Take off from the base it is at, once refuelled. */
   | { type: 'launch' }
   /** Ships stop, aircraft circle where they are. */

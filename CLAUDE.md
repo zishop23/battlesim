@@ -86,7 +86,7 @@ Build the shared core (time, map, units, detection, communications) before the d
 
 - `World` holds everything as plain data and advances in fixed 1-second steps. `World.issue(command)` is the only way to change what a unit does, for the player now and for missions and the AI later; it checks the side and logs the command. Seed + scenario + command log rebuilds a run exactly.
 - **Missions** (`src/sim/missions`): `types.ts` is what the player asks for (`MissionSpec`, plain data), `track.ts` lays patrol and search tracks, `plan.ts` works a mission through before it starts (speeds, times, fuel, problems) and `runner.ts` carries it out. The runner gives ordinary orders through the same checks as the player's, but they are not logged as commands: only the player's plan is, and a replay works the rest out again. Groups, H-hour, missions and "back to mission" are `{ side, plan }` commands to `World.issue`. The step 5 AI should use the same door.
-- The planner and the runner share `speedFor` in `plan.ts`, so the plan's word and the unit's behaviour agree. The runner checks its speed against the next required time every 10 seconds.
+- The planner and the runner share `speedFor` in `plan.ts`, so the plan's word and the unit's behaviour agree. The runner checks its speed against the next required time every 10 seconds. A tanker meeting ends a stretch of the route as a required time does.
 - `src/sim/movement` has one mover per domain (`MOVERS`); submarines and ground units are further entries.
 - `src/sim/events.ts` lists every kind of report and its level: critical and alert slow time to 1x, a notice waits in the alert list without slowing anything, a log entry is only written down.
 - `Performance` turns a data sheet into this run's real figures: each is drawn once per type within its range, from its own random stream, so adding types does not change others' draws. Tests can ask for the likely values.
@@ -228,7 +228,7 @@ Known limits: formation places are fixed, not chosen; a group moves as fast as i
 
 **Step 4a: IN PROGRESS** (31 Dec 2026). Done: submarines, the new platform types, carriers and airfields. **Not started in code:** weapon flight and guidance, magazines and loadouts, firing, self-defence, decoys, damage. Nothing fires yet and the Chinese units cannot defend themselves.
 
-Status on 31 Dec 2026: two Claude Code sessions were stopped by an automated safety check while starting the weapons part, before any weapons code was written, so the weapons part is on hold in Claude Code. The owner may try it in another tool. Work that does not need weapons can go ahead in any order: silhouettes for every type, aerial refuelling (KC-46A meetings in the planner's fuel checks), and the enemy AI's movement, patrol and search. Strike planning (4b) waits for weapons.
+Status on 31 Dec 2026: two Claude Code sessions were stopped by an automated safety check while starting the weapons part, before any weapons code was written, so the weapons part is on hold in Claude Code. The owner may try it in another tool. Work that does not need weapons can go ahead in any order: silhouettes and aerial refuelling are done (below); the enemy AI's movement, patrol and search is left. Strike planning (4b) waits for weapons.
 
 | Check | Result |
 | --- | --- |
@@ -253,7 +253,44 @@ Decisions for the owner to overrule:
 - The scenario now has USS Gerald R. Ford (two F-35Cs, one EA-18G), Kadena (two F-35As), two US and two Chinese submarines, and Longtian.
 - The Type 093 is the 093B and the Type 039 the 039A; the Los Angeles is the 688i, the Virginia a Block III.
 
-Known limits: refuelling always fills the tanks and draws on no stock (step 7); no aerial refuelling; no jamming; airfields cannot be damaged.
+Known limits: refuelling at a base always fills the tanks and draws on no stock (step 7); no jamming; airfields cannot be damaged.
+
+**Silhouettes and map symbols** (31 Dec 2026). Every type has its own outline in its data sheet; `tests/silhouettes.test.ts` checks each beam or span against the public figure (within 4%).
+
+- Sizes are worked out in `src/ui/scale.ts`. Zoomed out, bigger types are drawn somewhat bigger (Ford 58 pixels, destroyer 46, frigate 44; all types 36-67) and slim hulls are widened to 8 pixels. Once true scale is larger, that is used.
+- An outline part has a role: `hull`, `raised` (island, sail, superstructure, canopy: filled dark, shown at every zoom) or `detail` (lines, left out on ships drawn small).
+- Key M switches to the APP-6 / MIL-STD-2525 frames: the shape says whose it is, open below for aircraft, open above for submarines, a bar on top for a base. The letters inside are ours, not the standard's icons.
+
+**Aerial refuelling** (31 Dec 2026). `src/sim/refuel.ts`; tests in `tests/refuel.test.ts`.
+
+| Check | Result |
+| --- | --- |
+| Flow by boom: F-35A / B-2 / B-52H | 2,792 / 5,999 / 6,000 lb/min (data sheets 2,800 / 6,000 / 6,000) |
+| Flow by hose: F/A-18E / F-35C | 1,999 / 2,000 lb/min (data sheets 2,000) |
+| 30% to full from 20 nm away: F-35A / F/A-18E / F-35C / B-2 | 14,052 lb in 10.5 min / 11,428 in 11.2 / 15,433 in 13.5 / 125,387 in 29.4 |
+| Fuel lost or gained in the passing | under 0.1% of the tanker's fuel |
+| Four at 30-60% fuel, all filled: F-35As (one at a time) / F/A-18Es (two) | 32 / 15 min |
+| One-way range, 10% left, dry / filled up at 600 nm: F-35A | 1,599 / 2,180 nm (+581) |
+| The same: F-35C / F/A-18E | 1,703 / 2,278 (+575) / 1,328 / 1,910 nm (+582) |
+| Planned meetings, 20 seeds, pairs of F-35As or F/A-18Es and a tanker from one airfield | all met, 0-2 s off the time |
+| The same against the plan: fuel passed / time finished / fuel afterwards | 2-5% more / 1.2 min early to 0.3 late / within 0.2 points |
+| The same afterwards: next timed point / landed | 0-1 s off / all 60, with 22-60% fuel |
+| Those flights without the tanker, 12 seeds: warned beforehand / turned back | 12 / 12 |
+| Tanker with 35% fuel, 500 nm out, asked to fill a B-52H, 6 seeds | stopped passing in time, landed with 10% |
+| Same seed | identical at any pace, and rebuilt from the command log |
+
+- A **tanker mission** (kind `tanker`: a station, a time to be there, a finish) circles at the data sheet's refuelling speed and height. Any waypoint of another mission can carry `refuel: { tankerId, upTo }`. The order `refuel` (key F) does the same by hand. Pearl 21, a KC-46A at Kadena, was added to the scenario.
+- The planner works the meeting through: whether the tanker will be there, for how long, what it can spare after its own way home and what others have been promised (`Mission.meetings`), who goes first, and the fuel and time afterwards. Planning a tanker lists who expects it. It now also warns when the standing order "Fuel" would send an aircraft home before a waypoint.
+- `tanker` and `receiver` sections in the sheets have their own random streams, so they did not change any type's other figures.
+
+Decisions for the owner to overrule:
+
+- An aircraft on its way to a planned tanker does not turn back at the fuel that would just take it home, as long as it can reach the tanker. If the tanker is lost or leaves, it raises an alert and the usual rule applies again, which may then be too late; the planner says when a flight depends on its tanker like this.
+- The lowest on fuel goes first. A tanker works its boom or its hoses, not both at once, and never gives the fuel it needs to get home.
+- Aircraft wait at the meeting point for a tanker more than 50 nm away, with an alert.
+- The H-6K cannot refuel in the air (the H-6N can); the KJ-500 is also left without. China has no tanker yet.
+
+Known limits: the tanker flies a steady circle, not a racetrack; no weather or damage limits on refuelling; refuelling at the end of an escort, patrol or search track is not offered, only on the way in or on a transit. How fast each aircraft takes fuel and the refuelling speed are estimates; the KC-46A's largest offload (207,672 lb) could not be confirmed. Check them in step 6.
 
 ## Future: do not build until the owner says so
 

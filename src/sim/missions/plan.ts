@@ -1,14 +1,16 @@
+import { fuelToReach } from '../bases';
 import type { Performance } from '../datasheet';
 import { type LatLon, bearing, destination, distance, turnBetween } from '../geo';
-import { FOOT, KNOT, NM, clamp } from '../measure';
+import { FOOT, KNOT, NM, POUND, clamp } from '../measure';
 import { airTurnRadius, flyGhost, holdBurn, loiterSpeed, speedLimits } from '../movement/air';
 import { ARRIVAL, waterNeeded } from '../movement/surface';
 import { divingWater } from '../movement/subsurface';
 import type { Contact } from '../picture';
+import { cannotRefuel, planRefuelling, spareFuel } from '../refuel';
 import { type Terrain, firstShoal } from '../terrain';
 import type { Side, Unit } from '../unit';
 import { patrolTrack, searchTrack } from './track';
-import { type MissionSpec, type PathPoint, type TimeSpec, resolveTime } from './types';
+import { type Meeting, type Mission, type MissionSpec, type PathPoint, type TimeSpec, resolveTime } from './types';
 
 /** What a plan may look at: the side's own units and its own plot. */
 export interface PlanContext {
@@ -18,6 +20,10 @@ export interface PlanContext {
   contacts(): Contact[];
   /** How an aircraft now at a base will be just after taking off, refuelled. */
   airborne(u: Unit): Unit;
+  /** The side's missions that are waiting or under way. */
+  missions(): Mission[];
+  /** Where a unit goes back to. */
+  home(u: Unit): Pick<Unit, 'pos' | 'speed'> | null;
 }
 
 export type ProblemLevel = 'error' | 'bad' | 'info';
@@ -29,10 +35,12 @@ export interface PlannedLeg {
   to: number; from: LatLon; speed: number; depart: number; arrive: number; required: number | null; wait: number;
   /** Lowest fuel fraction in the group on arrival. */
   fuel: number;
+  /** Fuel taken from a tanker at the point: kilograms, seconds, and the lowest fuel fraction afterwards. */
+  refuel?: { kg: number; seconds: number; fuel: number };
 }
 export interface Plan {
   path: PathPoint[]; loopFrom: number | null; legs: PlannedLeg[];
-  start: number; end: number | null; problems: Problem[];
+  start: number; end: number | null; problems: Problem[]; meetings: Meeting[];
 }
 
 /** A required time counts as met within this many seconds. */
@@ -138,9 +146,13 @@ export function layPath(ctx: PlanContext, spec: MissionSpec, from: LatLon, air: 
     const c = spec.target.trackId === undefined ? undefined : ctx.contacts().find((x) => x.id === spec.target!.trackId);
     path.push({ ...((c && aimPoint(c, 0)) ?? spec.target.pos), role: 'target', ...(spec.target.time ? { time: spec.target.time } : {}) });
   }
+  if (spec.kind === 'tanker' && spec.station) {
+    const lead = ctx.unit(spec.unitIds[0]!);
+    path.push({ ...spec.station, role: 'station', altitude: spec.altitude ?? ctx.performance(lead!).tanker!.get('altitude'), ...(spec.onStation ? { time: spec.onStation } : {}) });
+  }
   const end = path[path.length - 1];
   if (end && !end.time && spec.finish && (spec.kind === 'transit' || spec.kind === 'strike')) end.time = spec.finish;
-  if (spec.thenReturn && loopFrom === null && spec.kind !== 'escort') path.push(...wayHome(spec.returnTo ?? from, air ? [] : path.filter((p) => p.role === 'way').slice(0, spec.kind === 'transit' ? -1 : undefined)));
+  if (spec.thenReturn && loopFrom === null && spec.kind !== 'escort' && spec.kind !== 'tanker') path.push(...wayHome(spec.returnTo ?? from, air ? [] : path.filter((p) => p.role === 'way').slice(0, spec.kind === 'transit' ? -1 : undefined)));
   return { path, loopFrom };
 }
 export const defaultSpacing = (air: boolean): number => (air ? 40 : 15) * NM;
@@ -149,26 +161,68 @@ export const defaultSpacing = (air: boolean): number => (air ? 40 : 15) * NM;
 export const wayHome = (home: LatLon, passed: LatLon[]): PathPoint[] => [...passed.slice().reverse(), home].map((p) => ({ lat: p.lat, lon: p.lon, role: 'home' }));
 
 export const pointName = (p: PathPoint | undefined, i: number): string =>
-  p?.role === 'target' ? 'the target' : p?.role === 'home' ? 'the return point' : p?.role === 'track' ? 'the area' : `waypoint ${i + 1}`;
+  p?.role === 'target' ? 'the target' : p?.role === 'home' ? 'the return point' : p?.role === 'track' ? 'the area' : p?.role === 'station' ? 'its station' : `waypoint ${i + 1}`;
+
+const lb = (kg: number): string => `${(Math.round(kg / POUND / 100) * 100).toLocaleString('en-US')} lb`;
+/** A tanker counts as being at a meeting point if it circles within this distance of it. */
+const SAME_PLACE = 15 * NM;
+
+/**
+ * What a tanker will be able to give at a place and time, going by its own mission and by what others
+ * have already been promised. `ignore`: units being planned again, whose old meetings do not count.
+ */
+function tankerOffer(ctx: PlanContext, tankerId: string, pos: LatLon, time: number, ignore: string[], say: TimeText): { why: string } | { from: number; until: number | null; spare: number; altitude: number; perf: Performance } {
+  const now = ctx.unit(tankerId)!, perf = ctx.performance(now), m = ctx.missions().find((x) => x.spec.kind === 'tanker' && x.members.some((y) => y.unitId === tankerId && y.state === 'on'));
+  if (!m || now.status === 'lost') return { why: `${now.name} has no tanker mission, so it will not be there: plan that first` };
+  const station = m.spec.station!, off = distance(station, pos);
+  if (off > SAME_PLACE) return { why: `${now.name} will be ${Math.round(off / NM)} nm away, at its own station` };
+  const g = { ...(now.status === 'landed' ? ctx.airborne(now) : now) }, altitude = m.spec.altitude ?? perf.tanker!.get('altitude');
+  let t = ctx.time;
+  if (!m.serving) {
+    const begin = Math.max(ctx.time, (m.status === 'waiting' ? resolveTime(m.spec.start, ctx.hHour) : null) ?? ctx.time), way: LatLon[] = m.status === 'waiting' ? [...m.spec.route, station] : m.path.slice(m.next);
+    const dist = way.reduce((s, p, i) => s + distance(i ? way[i - 1]! : g.pos, p), 0), lim = limits(pack([g], ctx.performance), [altitude]), due = resolveTime(m.spec.onStation, ctx.hHour);
+    const speed = due === null ? lim.cruise : clamp(dist / Math.max(1, due - begin), lim.floor, lim.max);
+    flyGhost(g, perf, Math.max(1, dist), speed, altitude);
+    t = begin + dist / speed;
+    if (due !== null && due > t) { const wait = due - t; g.fuel = Math.max(0, g.fuel - holdBurn(g, perf, g.altitude, loiterSpeed(g, perf, g.altitude)) * wait); t = due; }
+  }
+  const booked = ctx.missions().filter((x) => !x.members.every((y) => ignore.includes(y.unitId) || y.state === 'out')).flatMap((x) => x.meetings).filter((x) => x.tankerId === tankerId).sort((a, b) => a.start - b.start);
+  let from = Math.max(t, time);
+  for (const b of booked) if (b.start <= from && b.end > from) from = b.end;
+  circle(g, perf, from - t);
+  const until = resolveTime(m.spec.finish, ctx.hHour);
+  if (until !== null && from > until) return { why: `${now.name} leaves its station at ${say(until)}` };
+  return { from, until, altitude, perf, spare: Math.max(0, spareFuel({ ...g, pos: station }, perf, ctx.home(now) ?? { pos: g.pos, speed: 0 }) - booked.reduce((s, b) => s + b.kg, 0)) };
+}
+/** Burns a tanker's fuel while it circles at its station. */
+function circle(g: Unit, perf: Performance, seconds: number): void {
+  for (let left = seconds; left > 0 && g.fuel > 0; left -= 300) g.fuel = Math.max(0, g.fuel - holdBurn(g, perf, g.altitude, perf.tanker!.get('speed')) * Math.min(300, left));
+}
 
 export interface TimeText { (seconds: number): string }
 
 /** Works the whole mission through before it starts: speeds, times, fuel, and everything asked for that will not happen. */
 export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Plan {
-  const problems: Problem[] = [], add = (level: ProblemLevel, text: string, leg?: number) => { problems.push({ level, text, ...(leg === undefined ? {} : { leg }) }); };
-  const empty = (): Plan => ({ path: [], loopFrom: null, legs: [], start: ctx.time, end: null, problems });
+  const meetings: Meeting[] = [], problems: Problem[] = [], add = (level: ProblemLevel, text: string, leg?: number) => { problems.push({ level, text, ...(leg === undefined ? {} : { leg }) }); };
+  const empty = (): Plan => ({ path: [], loopFrom: null, legs: [], start: ctx.time, end: null, problems, meetings });
   const units = [...new Set(spec.unitIds)].map((id) => ctx.unit(id)).filter((u): u is Unit => !!u && u.side === ctx.side && u.domain !== 'land' && (u.status === 'active' || u.status === 'landed') && u.fuel > 0)
     .map((u) => (u.status === 'landed' ? ctx.airborne(u) : u));
   if (!units.length) { add('error', 'Pick at least one unit.'); return empty(); }
   if (units.length < new Set(spec.unitIds).size) add('info', 'Lost units are left out.');
   if (units.some((u) => u.domain !== units[0]!.domain)) add('error', 'Only units of one kind can keep formation: ships, submarines or aircraft. Give each its own mission and time both against H-hour.');
-  const numbers = [spec.speed, spec.altitude, spec.returnFuel, spec.returnDamage, spec.laneSpacing, ...[...spec.route, ...(spec.area ?? []), ...(spec.target ? [spec.target.pos] : []), ...(spec.returnTo ? [spec.returnTo] : [])].flatMap((p) => [p.lat, p.lon]), ...spec.route.map((p) => p.altitude)];
+  const numbers = [spec.speed, spec.altitude, spec.returnFuel, spec.returnDamage, spec.laneSpacing, ...[...spec.route, ...(spec.area ?? []), ...(spec.target ? [spec.target.pos] : []), ...(spec.returnTo ? [spec.returnTo] : []), ...(spec.station ? [spec.station] : [])].flatMap((p) => [p.lat, p.lon]), ...spec.route.flatMap((p) => [p.altitude, p.refuel?.upTo])];
   const times = [spec.start, spec.finish, spec.onStation, spec.target?.time, ...spec.route.map((p) => p.time)].filter((t): t is TimeSpec => !!t);
   if (numbers.some((n) => n !== undefined && !Number.isFinite(n)) || times.some((t) => !Number.isFinite('clock' in t ? t.clock : t.h)) || (spec.laneSpacing !== undefined && !(spec.laneSpacing > 0))) add('error', 'The plan has a missing or invalid number.');
   if (ctx.hHour === null && times.some((t) => 'h' in t)) add('error', 'Some times are set against H-hour, but H-hour is not set.');
   if (spec.kind === 'transit' && !spec.route.length) add('error', 'Draw the route.');
   if ((spec.kind === 'patrol' || spec.kind === 'search') && (spec.area?.length ?? 0) < 3) add('error', 'Draw the area: at least three corners.');
   if (spec.kind === 'strike' && !spec.target) add('error', 'Pick a target.');
+  if (spec.kind === 'tanker' && !spec.station) add('error', 'Pick where the tanker waits.');
+  if (spec.kind === 'tanker') for (const u of units) if (!ctx.performance(u).tanker) add('error', `${u.name} is not a tanker.`);
+  for (const p of spec.route) if (p.refuel) for (const u of units) {
+    const why = cannotRefuel(u, ctx.unit(p.refuel.tankerId), ctx.performance) ?? (p.refuel.upTo !== undefined && !(p.refuel.upTo > 0 && p.refuel.upTo <= 1) ? 'the fuel to take must be between 0 and 100%' : null);
+    if (why && !problems.some((x) => x.text.startsWith(`${u.name}: `))) add('error', `${u.name}: ${why}.`);
+  }
   const guarded = spec.kind === 'escort' ? ctx.unit(spec.escortId ?? '') : undefined;
   if (spec.kind === 'escort' && (!guarded || guarded.side !== ctx.side || guarded.status !== 'active' || spec.unitIds.includes(guarded.id))) add('error', 'Pick a unit to escort that is not one of the escorts.');
   if (guarded?.domain === 'air' && units[0]!.domain !== 'air') add('error', 'Ships cannot escort aircraft.');
@@ -191,14 +245,14 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
     const end = start + stay.seconds;
     if (stay.ranOut && finish !== null) add('bad', `${stay.name} reaches ${spec.returnFuel ? `${Math.round(spec.returnFuel * 100)}% fuel` : 'empty tanks'} at ${say(end)}, before the finish.`, 0);
     else if (stay.ranOut) add(spec.returnFuel ? 'info' : 'bad', `Can stay until about ${say(end)}, when ${stay.name} ${spec.returnFuel ? `is down to ${Math.round(spec.returnFuel * 100)}% fuel` : 'runs out of fuel'}.`);
-    return { path: [], loopFrom: null, legs: [], start, end: stay.ranOut || finish !== null ? end : null, problems };
+    return { path: [], loopFrom: null, legs: [], start, end: stay.ranOut || finish !== null ? end : null, problems, meetings };
   }
 
   const { path, loopFrom } = layPath(ctx, spec, lead.pos, p.air);
   if (!path.length) { add('error', 'The area is too small.'); return empty(); }
   const legs: PlannedLeg[] = [];
   const height = (i: number) => path[i]!.altitude ?? cruiseHeight;
-  const flagged = { dry: false, low: false };
+  const flagged = { dry: false, low: false, home: false };
   let t = start, pos = lead.pos, speed = lead.speed, turnedBack = false;
 
   /** Moves the ghosts along a leg and notes fuel and height trouble. False once out of fuel or sent back. */
@@ -219,6 +273,14 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
       return false;
     }
     if (after <= 0 && !flagged.dry) { flagged.dry = true; add('bad', `${short()} runs out of fuel at ${say(at(0))}, on the way to ${pointName(path[to], to)}.`, legs.length); return false; }
+    // Its standing order takes an aircraft back to base in good time, unless a tanker is waiting ahead.
+    if (path[to]!.role !== 'home' && !flagged.home && !path.some((x, k) => k >= to && x.refuel)) for (const [i, g] of ghosts.entries()) {
+      const base = g.homeId && g.standing.returnToBase ? ctx.unit(g.homeId) : undefined;
+      if (!base || g.fuel > fuelToReach({ ...g, pos: path[to]! }, base, p.perfs[i]!)) continue;
+      flagged.home = true;
+      add('bad', `${g.name} turns back to ${base.name} before ${pointName(path[to], to)}: it would no longer have the fuel to get home. A tanker on the way would change that.`, legs.length);
+      break;
+    }
     return true;
   };
   /** Would the fuel left at the turn-back point get the group home? */
@@ -230,14 +292,38 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
     if (least < RESERVE) add('bad', `Turning back at ${Math.round(share * 100)}% fuel is too late: ${who} ${least <= 0 ? 'cannot reach the return point' : `would reach the return point with only ${Math.round(least * 100)}%`}.`);
   };
 
-  // Each stretch up to the next required time is made at one speed.
+  /** A tanker's time at its station: what it can give, to whom, and when it has to leave. */
+  const onStation = (from: number): number => {
+    const mine = new Set(spec.unitIds), homes = units.map((u) => ctx.home(u) ?? { pos: home, speed: 0 }), left = () => ghosts.map((g, i) => spareFuel({ ...g, pos }, p.perfs[i]!, homes[i]!));
+    const due = ctx.missions().flatMap((m) => m.meetings.map((x) => ({ ...x, who: m.name }))).filter((x) => mine.has(x.tankerId)).sort((a, b) => a.start - b.start), until = finish ?? from + 24 * 3600;
+    let at = from;
+    const total = left().reduce((a, b) => a + b, 0);
+    for (const x of due) {
+      const i = ghosts.findIndex((g) => g.id === x.tankerId), off = distance(x.pos, pos);
+      if (i < 0) continue;
+      if (off > SAME_PLACE) { add('bad', `${x.who} expects ${ghosts[i]!.name} ${Math.round(off / NM)} nm from here.`); continue; }
+      if (x.start < from - 60) add('bad', `${x.who} is due at ${say(x.start)}, before ${ghosts[i]!.name} is there.`);
+      if (x.end > until) add('bad', `${x.who} needs ${ghosts[i]!.name} until ${say(x.end)}, after it leaves.`);
+      const wait = Math.max(0, x.start - at); ghosts.forEach((g, k) => circle(g, p.perfs[k]!, wait)); at += wait;
+      const can = left()[i]!;
+      add(can < x.kg ? 'bad' : 'info', `${x.who} takes ${lb(x.kg)} from ${say(x.start)}${can < x.kg ? `, but only ${lb(can)} can be spared` : ''}.`);
+      ghosts[i]!.fuel -= Math.min(can, x.kg); ghosts[i]!.given = (ghosts[i]!.given ?? 0) + Math.min(can, x.kg);
+    }
+    const leaves = () => ghosts.some((g, i) => g.fuel <= Math.max((spec.returnFuel ?? 0) * p.perfs[i]!.get('fuelCapacity'), fuelToReach({ ...g, pos }, homes[i]!, p.perfs[i]!)));
+    while (at < until && !leaves()) { const dt = Math.min(300, until - at); ghosts.forEach((g, k) => circle(g, p.perfs[k]!, dt)); at += dt; }
+    add('info', `Can give ${lb(total)} in all on arrival, and less the longer it circles.`);
+    if (at < until - 1) add(finish === null ? 'info' : 'bad', `Has to leave for home at about ${say(at)}${finish === null ? '' : ', before the finish'}.`);
+    return at;
+  };
+
+  // Each stretch up to the next required time or tanker is made at one speed.
   let i = 0, going = true;
   while (i < path.length && going) {
     let j = i;
-    while (j < path.length && !path[j]!.time) j++;
-    const timed = j < path.length, stop = timed ? j : path.length - 1, run = path.slice(i, stop + 1);
+    while (j < path.length && !path[j]!.time && !path[j]!.refuel) j++;
+    const timed = !!path[j]?.time, stop = Math.min(j, path.length - 1), run = path.slice(i, stop + 1);
     const heights = p.air ? [ghosts[0]!.altitude, ...run.map((_, k) => height(i + k))] : [], lim = limits(p, heights);
-    const c: Course = { from: pos, speed, points: run, stops: stop === path.length - 1 && loopFrom === null, ...(path[stop + 1] ? { beyond: path[stop + 1]! } : {}) };
+    const c: Course = { from: pos, speed, points: run, stops: stop === path.length - 1 && loopFrom === null, ...(path[stop + 1] && !path[stop]!.refuel ? { beyond: path[stop + 1]! } : {}) };
     const need = timed ? resolveTime(path[stop]!.time, ctx.hHour)! : null;
     let v = clamp(spec.speed ?? lim.cruise, lim.min, lim.max), wait = 0;
     if (need !== null) {
@@ -260,8 +346,29 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
       legs.push({ to: k, from: pos, speed: v, depart: t, arrive: t + seconds, required: k === stop ? need : null, wait: k === i ? wait : 0, fuel: lowest() });
       t += seconds; pos = path[k]!; speed = v;
     }
+    const meet = path[stop]!.refuel;
+    if (meet && going) {
+      const offer = tankerOffer(ctx, meet.tankerId, pos, t, units.map((u) => u.id), say), name = ctx.unit(meet.tankerId)!.name, where = pointName(path[stop], stop), leg = legs.length - 1;
+      for (const [k, g] of ghosts.entries()) {
+        const base = g.homeId ? ctx.unit(g.homeId) : undefined;
+        if (base && g.fuel <= fuelToReach({ ...g, pos }, base, p.perfs[k]!)) { add('info', `${g.name} depends on ${name}: without it there would not be fuel to get back from ${where}.`, leg); break; }
+      }
+      if ('why' in offer) add('bad', `No fuel at ${where}: ${offer.why}.`, leg);
+      else {
+        const late = offer.from - t;
+        if (late > 60) { add('info', `Waits ${Math.round(late / 60)} min at ${where} for ${name}.`, leg); spend(p, late, loiterSpeed(ghosts[0]!, p.perfs[0]!, ghosts[0]!.altitude), true); t += late; }
+        const r = planRefuelling(ghosts, p.perfs, offer.perf, offer.altitude, meet.upTo ?? 1, offer.spare);
+        if (r.short) add('bad', `${name} can only give ${lb(r.kg)} at ${where}, less than asked for.`, leg);
+        if (lowest() <= 0) { going = false; add('bad', `${short()} runs out of fuel waiting its turn at ${name}.`, leg); }
+        if (offer.until !== null && t + r.seconds > offer.until) add('bad', `${name} leaves at ${say(offer.until)}, before everyone has refuelled.`, leg);
+        meetings.push({ index: stop, tankerId: meet.tankerId, pos, kg: r.kg, start: t, end: t + r.seconds });
+        legs[leg]!.refuel = { kg: r.kg, seconds: r.seconds, fuel: lowest() };
+        t += r.seconds; speed = offer.perf.tanker!.get('speed'); flagged.low = false;
+      }
+    }
     i = stop + 1;
   }
+  if (spec.kind === 'tanker' && going) t = onStation(t);
   if (loopFrom !== null && going) { // round and round until told to stop, or fuel says so
     const lim = limits(p, p.air ? [cruiseHeight] : []), v = clamp(spec.speed ?? lim.cruise, lim.min, lim.max), lap = path.length - loopFrom, until = finish ?? start + 14 * 86400;
     for (let n = 0; n < 4000 && going && t < until; n++) {
@@ -277,7 +384,7 @@ export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Pl
     const bad = all.findIndex((x, k) => k > 0 && firstShoal(ctx.terrain, all[k - 1]!, x, water) !== null);
     if (bad > 0) add('bad', `The way to ${pointName(path[bad - 1], bad - 1)} crosses land or shoal water: the ship would stop there.`, bad - 1);
   }
-  return { path, loopFrom, legs, start, end: ended ? t : null, problems };
+  return { path, loopFrom, legs, start, end: ended ? t : null, problems, meetings };
 }
 
 /** Burns fuel over a time at a steady speed; `circling` for aircraft waiting. */

@@ -9,9 +9,11 @@ export interface Waypoint extends LatLon {
   time?: TimeSpec;
   /** Aircraft: metres above the sea to be at on arrival. */
   altitude?: number;
+  /** Aircraft: meet this tanker here and take fuel, up to this share of a full tank (full unless given). */
+  refuel?: { tankerId: string; upTo?: number };
 }
 
-export type MissionKind = 'transit' | 'patrol' | 'search' | 'escort' | 'strike';
+export type MissionKind = 'transit' | 'patrol' | 'search' | 'escort' | 'strike' | 'tanker';
 
 /** What the player (or later the AI) asks for. Plain data; the planner and the runner work the rest out. */
 export interface MissionSpec {
@@ -19,11 +21,13 @@ export interface MissionSpec {
   name?: string;
   /** The first is the leader, the rest keep formation on it. */
   unitIds: string[];
-  /** Transit: the whole way. Patrol, search and strike: the way in. */
+  /** Transit: the whole way. Patrol, search, strike and tanker: the way in. */
   route: Waypoint[];
   /** Patrol and search: corners of the area. */
   area?: LatLon[];
-  /** Patrol and search: when to be at the area. */
+  /** Tanker: where to circle and wait for those it refuels. */
+  station?: LatLon;
+  /** Patrol, search and tanker: when to be there. */
   onStation?: TimeSpec;
   /** Search: metres between lanes. */
   laneSpacing?: number;
@@ -32,7 +36,7 @@ export interface MissionSpec {
   /** Strike: a place, or a contact on the side's own plot. `time` is the time over the target. */
   target?: { pos: LatLon; trackId?: number; time?: TimeSpec };
   start?: TimeSpec;
-  /** Transit and strike: be done by then. Patrol, search and escort: stop then. */
+  /** Transit and strike: be done by then. Patrol, search, escort and tanker: stop then. */
   finish?: TimeSpec;
   /** Metres per second and metres, where no time or waypoint says otherwise. */
   speed?: number;
@@ -49,12 +53,15 @@ export interface MissionSpec {
   weapons?: StandingOrders['weapons'];
 }
 
-export interface PathPoint extends Waypoint { role: 'way' | 'track' | 'target' | 'home' }
+export interface PathPoint extends Waypoint { role: 'way' | 'track' | 'target' | 'station' | 'home' }
 
 /** on: doing the mission. steered: the player has taken over. returning: on its way back. out: no longer part of it. */
 export interface Member { unitId: string; state: 'on' | 'steered' | 'returning' | 'out' }
 
 export interface Arrival { index: number; required: number; actual: number }
+
+/** A tanker meeting as the plan worked it out: kilograms, and simulated seconds. Others planning on the tanker allow for it. */
+export interface Meeting { index: number; tankerId: string; pos: LatLon; kg: number; start: number; end: number }
 
 export interface Mission {
   id: number; side: Side; name: string; spec: MissionSpec;
@@ -77,6 +84,12 @@ export interface Mission {
   doubt: number;
   /** Speed or height set by hand, kept until the next waypoint. */
   manual: { speed: boolean; altitude: boolean };
+  /** Tanker meetings still to come or under way. */
+  meetings: Meeting[];
+  /** Refuelling now, at this point of the path. */
+  refuelling: { index: number; tankerId: string; upTo: number } | null;
+  /** Tanker: circling at its station. */
+  serving: boolean;
   startedAt: number | null; endedAt: number | null;
 }
 

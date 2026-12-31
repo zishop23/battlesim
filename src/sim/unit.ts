@@ -10,6 +10,11 @@ export type NavOrder =
   | { kind: 'route'; points: LatLon[]; next: number; /** Go round again, from this point on. */ loopFrom?: number }
   /** Go to a base and land there. `course` is worked out each step, since a carrier moves. */
   | { kind: 'land'; baseId: string; course: number }
+  /**
+   * Refuel from a tanker until `upTo` of a full tank. joining: on the way to it. waiting: beside it, for a turn.
+   * contact: hooking up, then taking fuel from `readyAt`. `taken` is kilograms so far.
+   */
+  | { kind: 'refuel'; tankerId: string; upTo: number; state: 'joining' | 'waiting' | 'contact'; readyAt: number; taken: number; course: number }
   | { kind: 'hold' }                                      // aircraft: circle here
   /** Keep a place beside another unit: degrees off its bow, and metres away. `course` is worked out each step. */
   | { kind: 'station'; leadId: string; angle: number; distance: number; course: number };
@@ -45,6 +50,8 @@ export interface Unit {
   aboard?: { baseId: string; state: 'waiting' | 'servicing' | 'ready' | 'launching'; readyAt: number };
   /** Bases: when the runway or deck is next free. */
   deck?: { launchAt: number; recoverAt: number };
+  /** Tankers: kilograms passed to others since taking off. */
+  given?: number;
   sensors: SensorState;
   standing: StandingOrders;
   /** 0 is undamaged, 1 is destroyed. Nothing causes damage until step 4. */

@@ -11,7 +11,7 @@ const TO_SI: Record<string, number> = {
   m: 1, ft: FOOT, nm: NM, m2: 1, ft2: FOOT * FOOT,
   's': 1, 'm/s': 1, kn: KNOT, 'ft/min': FOOT / 60, 'm/s2': 1,
   kg: 1, lb: POUND, t: 1000,
-  'kg/h': 1 / 3600, 'lb/h': POUND / 3600,
+  'kg/h': 1 / 3600, 'lb/min': POUND / 60, 'lb/h': POUND / 3600,
   N: 1, lbf: POUND_FORCE,
   dB: 1, dBsm: 1, dBm: 1, 'W/sr': 1, Hz: 1, GHz: 1e9, km: 1000, min: 60,
   'lb/lbf/h': POUND / POUND_FORCE / 3600, // specific fuel consumption, to kg per newton-second

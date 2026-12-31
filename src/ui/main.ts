@@ -7,6 +7,7 @@ import { FOOT, KNOT } from '../sim/measure';
 import type { PlanOrder } from '../sim/missions/types';
 import type { Order } from '../sim/orders';
 import type { Contact } from '../sim/picture';
+import { cannotRefuel } from '../sim/refuel';
 import { GridTerrain } from '../sim/terrain';
 import { emissionStates } from '../sim/unit';
 import { type Scenario, World, formatCourse } from '../sim/world';
@@ -68,7 +69,14 @@ async function start(): Promise<void> {
     const jets = ids.every((id) => world.unit(id)?.domain === 'air'), n = world.missions.groups.filter((g) => g.side === side).length + 1;
     issue({ type: 'group', name: `${jets ? 'Flight' : 'Group'} ${n}`, unitIds: ids });
   };
-  const actions = { plan: openPlan, group, issue, order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
+  const refuel = () => {
+    const u = chosen();
+    if (u?.status !== 'active' || u.domain !== 'air') return;
+    const usable = mine().filter((t) => t.status === 'active' && t.nav.kind !== 'land' && cannotRefuel(u, t, (x) => world.performance(x)) === null).sort((a, b) => distance(u.pos, a.pos) - distance(u.pos, b.pos));
+    // With none in the air, asking anyway puts the reason in the log.
+    order({ type: 'refuel', tankerId: usable[0]?.id ?? mine().find((t) => world.performance(t).tanker && t !== u)?.id ?? '' });
+  };
+  const actions = { refuel, plan: openPlan, group, issue, order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
 
   const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), world, side, actions), contactList = new ContactList($('contacts'), world, actions);
   const planner = new Planner($('planner'), $('drawing'), world, side, (ids) => { if (ids[0]) select(ids[0]); });
@@ -149,6 +157,7 @@ async function start(): Promise<void> {
     p: () => $('plan').click(), j: () => { if (selected) issue({ type: 'resume', unitId: selected }); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
     e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray, s: toggle.snorkel, l: () => { if (chosen()?.domain === 'air') order({ type: 'land' }); },
+    f: refuel,
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {

@@ -174,12 +174,13 @@ function drawDraft(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   drawLegs(ctx, s.view, all, (i) => crossesShoal(s, lead, all[i - 1]!, all[i]!) || !!plan?.problems.some((p) => p.level === 'bad' && p.leg === i - 1), []);
   if (plan && plan.loopFrom !== null && path.length) drawLegs(ctx, s.view, [path[path.length - 1]!, path[plan.loopFrom]!], () => false, [7, 5]);
   path.forEach((p, i) => {
-    const leg = plan?.legs.find((l) => l.to === i), home = plan?.path[i]?.role === 'home';
-    waypoint(ctx, s.view, p, `${home ? 'back' : i + 1}${leg ? `  ${formatTime(s.world.startMs + Math.round(leg.arrive / 60) * 60e3, false)}` : ''}`);
+    const leg = plan?.legs.find((l) => l.to === i), role = plan?.path[i]?.role, fuel = plan?.path[i]?.refuel ? ' refuel' : '', home = role === 'home';
+    waypoint(ctx, s.view, p, `${home ? 'back' : role === 'station' ? 'station' : i + 1}${fuel}${leg ? `  ${formatTime(s.world.startMs + Math.round(leg.arrive / 60) * 60e3, false)}` : ''}`);
   });
   const guarded = d.kind === 'escort' ? s.units.find((u) => u.id === d.escortId) : undefined;
   if (guarded) drawLegs(ctx, s.view, [from, shownPosition(guarded, s.since)], () => false, [2, 4]);
   if (s.cursor && s.planner.drawing === 'route') drawLegs(ctx, s.view, [d.route[d.route.length - 1] ?? from, s.cursor], () => false, [2, 4]);
+  if (d.kind === 'tanker' && d.station && !plan?.path.length) waypoint(ctx, s.view, d.station, 'station');
   if (s.cursor && s.planner.drawing === 'area' && d.area.length) drawLegs(ctx, s.view, [d.area[d.area.length - 1]!, s.cursor, d.area[0]!], () => false, [2, 4]);
 }
 

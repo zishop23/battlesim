@@ -5,6 +5,7 @@ import { ORBIT } from '../movement/station';
 import { descentDistance, loiterSpeed } from '../movement/air';
 import type { Order, OrderResult } from '../orders';
 import type { Side, Unit } from '../unit';
+import { JOIN_RANGE } from '../refuel';
 import { type Course, ON_TIME, type PlanContext, aimPoint, cornerCut, layPath, limits, makePlan, pack, pointName, speedFor, turnRadius, wayHome } from './plan';
 import { type Group, type Member, type Mission, type MissionSpec, type PathPoint, type PlanOrder, resolveTime } from './types';
 
@@ -20,7 +21,7 @@ export interface RunnerContext {
 }
 
 const LOOK_EVERY = 10, TARGET_EVERY = 60;
-const NAMES = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike' } as const;
+const NAMES = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike', tanker: 'Tanker' } as const;
 /** Where wingmen fly and escorts sail: degrees off the leader's bow, and which ring out. */
 const PLACES = [[-120, 1], [120, 1], [-60, 1], [60, 1], [180, 1], [0, 1], [-120, 2], [120, 2], [-60, 2], [60, 2]] as const;
 const SPACING = { surface: 2.5 * NM, subsurface: 3 * NM, air: 1 * NM, land: 0 } as const;
@@ -82,8 +83,11 @@ export class Missions {
         if (o.at !== null && !Number.isFinite(o.at)) return no('the time is invalid');
         const active = this.all.filter((m) => m.side === side && (m.status === 'waiting' || m.status === 'running'));
         if (o.at === null && active.some((m) => usesH(m))) return no('a mission is timed against H-hour');
+        const moved = (o.at ?? 0) - (this.hHour[side] ?? o.at ?? 0);
         this.hHour[side] = o.at;
-        for (const m of active) { m.missed = []; m.doubt = 0; }
+        for (const m of active) {
+          if (moved && usesH(m)) for (const x of m.meetings) if (m.refuelling?.index !== x.index) { x.start += moved; x.end += moved; }
+          m.missed = []; m.doubt = 0; }
         return { ok: true };
       }
       case 'mission': {
@@ -95,7 +99,7 @@ export class Missions {
         const m: Mission = {
           id, side, name: spec.name?.trim() || `${NAMES[spec.kind]} ${this.all.filter((x) => x.side === side).length + 1}`, spec, status: 'waiting', members: ids.map((unitId) => ({ unitId, state: 'on' })),
           path: [], loopFrom: null, next: 0, holding: false, passed: [], home: null, height: 0, arrivals: [], missed: [], doubt: 0,
-          manual: { speed: false, altitude: false }, startedAt: null, endedAt: null,
+          manual: { speed: false, altitude: false }, meetings: plan.meetings, refuelling: null, serving: false, startedAt: null, endedAt: null,
         };
         this.all.push(m);
         if (plan.start <= this.ctx.time && this.airborne(m)) this.begin(m);
@@ -117,7 +121,9 @@ export class Missions {
         if (!u || !at || at.member.state !== 'steered' || at.mission.status !== 'running') return no('that unit has no mission to go back to');
         at.member.state = 'on';
         at.mission.manual = { speed: false, altitude: false };
-        if (this.leader(at.mission)!.unit === u && !this.escorting(at.mission)) this.drive(at.mission, true); else this.formUp(at.mission);
+        at.mission.serving = false; // a tanker flies back to its station first
+        if (at.mission.refuelling) this.ctx.order(at.mission, u.id, { type: 'refuel', tankerId: at.mission.refuelling.tankerId, upTo: at.mission.refuelling.upTo });
+        else if (this.leader(at.mission)!.unit === u && !this.escorting(at.mission)) this.drive(at.mission, true); else this.formUp(at.mission);
         this.ctx.emit('order', u, `${u.name} goes back to ${at.mission.name}.`);
         return { ok: true };
       }
@@ -131,7 +137,7 @@ export class Missions {
     const { mission: m, member } = at, leads = this.leader(m)?.unit === u && !this.escorting(m);
     if (order.type === 'speed' || order.type === 'altitude') {
       if (member.state === 'on' && leads) { m.manual[order.type] = true; return; }
-    } else if (order.type !== 'course' && order.type !== 'steer' && order.type !== 'route' && order.type !== 'station' && order.type !== 'stop' && order.type !== 'land') return;
+    } else if (order.type !== 'course' && order.type !== 'steer' && order.type !== 'route' && order.type !== 'station' && order.type !== 'stop' && order.type !== 'land' && order.type !== 'refuel') return;
     if (member.state === 'returning') { member.state = 'out'; return; }
     if (member.state !== 'steered') { member.state = 'steered'; if (leads) m.holding = false; }
   }
@@ -217,8 +223,8 @@ export class Missions {
   }
 
   private newLead(m: Mission): void {
-    m.holding = false; m.manual = { speed: false, altitude: false };
-    if (!this.leader(m)) return;
+    m.holding = false; m.manual = { speed: false, altitude: false }; m.serving = false;
+    if (!this.leader(m) || m.refuelling) return; // each finishes refuelling first
     this.formUp(m);
     if (m.path.length && this.leader(m)!.member.state === 'on') this.drive(m, true);
   }
@@ -235,6 +241,8 @@ export class Missions {
     }
     const finish = resolveTime(m.spec.finish, this.hHour[m.side] ?? null);
     if (finish !== null && time >= finish && (this.escorting(m) || m.loopFrom !== null)) { this.wrapUp(m, lead.unit); return; }
+    if (m.serving) { if (finish !== null && time >= finish) this.wrapUp(m, lead.unit); return; }
+    if (m.refuelling) { this.refuelled(m, lead.unit); return; }
     if (this.escorting(m)) {
       const guarded = this.ctx.unit(m.spec.escortId!);
       if (guarded?.status !== 'active') {
@@ -244,6 +252,7 @@ export class Missions {
       return;
     }
     if (lead.member.state === 'on' && !m.holding && this.follow(m, lead.unit)) return;
+    if (m.refuelling) return; // just handed over to the tanker
     if (look) {
       if (m.spec.target?.trackId !== undefined && (time + m.id) % TARGET_EVERY < LOOK_EVERY) this.retarget(m, lead);
       this.drive(m, false);
@@ -256,22 +265,26 @@ export class Missions {
     const last = m.path.length - 1;
     if (u.nav.kind === 'route') {
       if (u.nav.next === m.next) return false;
-      const was = m.next;
-      for (let i = was; i !== u.nav.next; i = i === last ? m.loopFrom ?? 0 : i + 1) this.pass(m, u, i);
-      m.next = u.nav.next;
-      this.drive(m, true);
+      const to = u.nav.next; // passing a tanker meeting changes the unit's orders
+      for (let i = m.next; i !== to; i = i === last ? m.loopFrom ?? 0 : i + 1) this.pass(m, u, i);
+      m.next = to;
+      if (!m.refuelling) this.drive(m, true);
       return false;
     }
     const near = distance(u.pos, m.path[m.next]!) < (u.domain === 'air' ? 1500 : 200);
-    if (m.next === last && near) { this.pass(m, u, last); this.wrapUp(m, u); return true; }
+    if (m.next === last && near) {
+      this.pass(m, u, last);
+      if (m.path[last]!.role === 'station') this.serve(m, u); else if (!m.refuelling) this.wrapUp(m, u);
+      return true;
+    }
     this.leader(m)!.member.state = 'steered'; // stopped short, by shoal water for instance; the mover has said so
     return false;
   }
 
   private pass(m: Mission, u: Unit, i: number): void {
     const at = m.path[i]!, required = resolveTime(at.time, this.hHour[m.side] ?? null), prev = m.path[i - 1] ?? m.passed[m.passed.length - 1], next = m.path[i + 1];
-    // The point counts as passed halfway round the turn, a few seconds from now.
-    const cut = prev && next ? cornerCut(turnRadius(pack([u], this.ctx.plan(m.side).performance), u.speed), prev, at, next) : 0;
+    // The point counts as passed halfway round the turn, a few seconds from now; nobody turns at a tanker meeting.
+    const cut = prev && next && !at.refuel ? cornerCut(turnRadius(pack([u], this.ctx.plan(m.side).performance), u.speed), prev, at, next) : 0;
     const actual = this.ctx.time + (next && u.speed > 1 ? Math.max(0, distance(u.pos, at) - cut) / u.speed : 0);
     m.manual = { speed: false, altitude: false }; m.doubt = 0;
     if (at.role === 'way') m.passed.push({ lat: at.lat, lon: at.lon });
@@ -281,7 +294,52 @@ export class Missions {
       this.ctx.emit('waypoint', u, `${m.name}: ${u.name} reached ${pointName(at, i)} at ${this.ctx.say(actual)}, ${Math.abs(off) < 2 ? 'on time' : lateness(off)}.`);
       delete at.time;
     }
+    if (at.refuel) this.refuel(m, u, i, at.refuel);
     if (at.role === 'target') this.ctx.emit('overTarget', u, `${m.name}: ${u.name} is at the target. Nothing is released: weapons come in step 4.`);
+  }
+
+  /** A tanker at its station: circles at the speed and height for refuelling until its time is up. */
+  private serve(m: Mission, u: Unit): void {
+    m.serving = true;
+    const t = this.ctx.plan(m.side).performance(u).tanker!;
+    this.ctx.order(m, u.id, { type: 'stop' });
+    this.ctx.order(m, u.id, { type: 'altitude', altitude: m.path[m.next]!.altitude! });
+    this.ctx.order(m, u.id, { type: 'speed', speed: t.get('speed') });
+    this.ctx.emit('tankerOnStation', u, `${m.name}: ${u.name} is on station.`);
+  }
+
+  /** At a tanker meeting: everyone goes to the tanker, which may still be some way off. */
+  private refuel(m: Mission, u: Unit, index: number, { tankerId, upTo = 1 }: NonNullable<PathPoint['refuel']>): void {
+    const all = this.present(m).filter((x) => x.member.state === 'on').map((x) => x.unit), tanker = this.ctx.unit(tankerId);
+    const refused = all.map((x) => this.ctx.order(m, x.id, { type: 'refuel', tankerId, upTo })).find((r) => !r.ok);
+    m.refuelling = { index, tankerId, upTo };
+    if (refused && !refused.ok) this.ctx.emit('refuelFailed', u, `${m.name}: no fuel at ${pointName(m.path[index], index)}, ${refused.reason}.`);
+    else if (distance(u.pos, tanker!.pos) > JOIN_RANGE) this.ctx.emit('refuelFailed', u, `${m.name}: ${tanker!.name} is not at ${pointName(m.path[index], index)} but ${Math.round(distance(u.pos, tanker!.pos) / NM)} nm away. Waiting for it.`);
+  }
+
+  /** Once nobody is still at the tanker, the mission goes on. */
+  private refuelled(m: Mission, lead: Unit): void {
+    const all = this.present(m).filter((x) => x.member.state === 'on').map((x) => x.unit);
+    if (all.some((u) => u.nav.kind === 'refuel')) return;
+    const { index } = m.refuelling!, { performance } = this.ctx.plan(m.side);
+    m.refuelling = null; m.meetings = m.meetings.filter((x) => x.index !== index);
+    if (all.length) this.ctx.emit('refuelled', lead, `${m.name}: refuelling is over, lowest fuel ${Math.round(100 * Math.min(...all.map((u) => u.fuel / performance(u).get('fuelCapacity'))))}%.`);
+    if (index === m.path.length - 1 && m.loopFrom === null) { this.wrapUp(m, lead); return; }
+    this.formUp(m);
+    this.drive(m, true);
+  }
+
+  /** Metres to the tanker this aircraft is due to meet next, or null if there is none to count on. */
+  tankerAhead(u: Unit): number | null {
+    const flying = (id: string) => { const t = this.ctx.unit(id); return t?.status === 'active' && t.nav.kind !== 'land' ? t : null; };
+    if (u.nav.kind === 'refuel') { const t = flying(u.nav.tankerId), d = t ? distance(u.pos, t.pos) : Infinity; return d < JOIN_RANGE ? d : null; }
+    const at = this.of(u.id);
+    if (!at || at.mission.status !== 'running' || at.member.state !== 'on') return null;
+    const { path, next } = at.mission, i = path.findIndex((p, k) => k >= next && p.refuel);
+    if (i < 0) return null;
+    const { tankerId } = path[i]!.refuel!;
+    if (!flying(tankerId) && !(this.ctx.unit(tankerId)?.status === 'landed' && this.of(tankerId)?.mission.spec.kind === 'tanker')) return null;
+    return path.slice(next, i + 1).reduce((s, p, k) => s + distance(k ? path[next + k - 1]! : u.pos, p), 0);
   }
 
   /**
@@ -294,8 +352,8 @@ export class Missions {
     const u = lead.unit, air = u.domain === 'air', on = lead.member.state === 'on', plan = this.ctx.plan(m.side);
     const p = pack([u, ...this.present(m).filter((x) => x.member.state === 'on' && x.unit !== u).map((x) => x.unit)], plan.performance);
     let j = m.next;
-    while (j < m.path.length && !m.path[j]!.time) j++;
-    const timed = j < m.path.length, stop = timed ? j : m.path.length - 1;
+    while (j < m.path.length && !m.path[j]!.time && !m.path[j]!.refuel) j++;
+    const timed = !!m.path[j]?.time, stop = Math.min(j, m.path.length - 1);
     const lim = limits(p, air ? [u.altitude, ...m.path.slice(m.next, stop + 1).map((x) => x.altitude ?? m.height)] : []);
     const go = (speed: number) => {
       if (m.holding || fresh) {
@@ -309,7 +367,7 @@ export class Missions {
     if (!timed) { if (on) go(usual); return; }
 
     const need = resolveTime(m.path[j]!.time, this.hHour[m.side] ?? null)!, left = need - this.ctx.time;
-    const c: Course = { from: u.pos, speed: u.speed, points: m.path.slice(m.next, j + 1), stops: j === m.path.length - 1 && m.loopFrom === null, ...(m.path[j + 1] ? { beyond: m.path[j + 1]! } : {}) };
+    const c: Course = { from: u.pos, speed: u.speed, points: m.path.slice(m.next, j + 1), stops: j === m.path.length - 1 && m.loopFrom === null, ...(m.path[j + 1] && !m.path[j]!.refuel ? { beyond: m.path[j + 1]! } : {}) };
     const waiting = m.holding || fresh, floor = Math.max(lim.min, Math.min(lim.floor, m.spec.speed ?? Infinity));
     const s = speedFor(p, c, left, { min: waiting ? floor : lim.min, max: lim.max });
     m.doubt = s.late > ON_TIME[u.domain] ? m.doubt + 1 : 0;
@@ -351,6 +409,7 @@ export class Missions {
     if (m.path[m.next]?.role === 'home') return; // already going
     for (const { unit, member } of this.present(m)) {
       if (member.state !== 'on') continue;
+      if (unit.nav.kind === 'refuel' && this.tankerAhead(unit) !== null) continue; // about to be filled up
       const left = unit.fuel / this.ctx.plan(m.side).performance(unit).get('fuelCapacity');
       const why = returnFuel !== undefined && left <= returnFuel ? `fuel is down to ${Math.round(left * 100)}%`
         : returnDamage !== undefined && unit.damage > 0 && unit.damage >= returnDamage ? `damage has reached ${Math.round(unit.damage * 100)}%` : null;

@@ -17,6 +17,8 @@ import { formatDuration, formatNm, formatPosition, formatTime, whole } from './f
 export interface PanelActions {
   toggle: { snorkel(): void; radar(): void; activeSonar(): void; ais(): void; towedArray(): void };
   /** Open the planner for these units; make them a group. */
+  /** Send the selected aircraft to the nearest tanker it can use. */
+  refuel(): void;
   plan(unitIds: string[]): void; group(unitIds: string[]): void;
   issue(plan: PlanOrder): void;
   order(o: Order): void; plot(): void; centre(id: string): void; select(id: string): void; showContact(id: number): void; pickContact(id: number): void;
@@ -39,6 +41,10 @@ function describeOrder(u: Unit, world: World): string {
     case 'hold': return 'Circling here';
     case 'land': return `Going to land at ${world.unit(u.nav.baseId)?.name}`;
     case 'station': return 'Keeping station';
+    case 'refuel': {
+      const name = world.unit(u.nav.tankerId)?.name;
+      return u.nav.state === 'joining' ? `Going to refuel from ${name}` : u.nav.state === 'waiting' ? `Beside ${name}, waiting to refuel` : u.nav.taken > 0 ? `Refuelling from ${name}: ${whole(u.nav.taken / POUND)} lb taken` : `Hooking up to ${name}`;
+    }
     case 'route': {
       const d = routeToGo(u), n = u.nav.points.length;
       return `Waypoint ${u.nav.next + 1} of ${n}: ${formatNm(d)} to go, ${formatDuration(d / Math.max(u.speed, u.orderedSpeed * 0.5))}`;
@@ -54,6 +60,8 @@ function describeMission(u: Unit, world: World): string | null {
   if (m.status === 'waiting') { const t = resolveTime(m.spec.start, hour); return `${m.name}: starts ${t === null ? 'when H-hour is set' : clock(t)}`; }
   if (member.state === 'steered') return `${m.name}: you are steering`;
   if (member.state === 'returning') return `${m.name}: going back`;
+  if (m.serving) { const t = resolveTime(m.spec.finish, hour); return `${m.name}: on station${t === null ? '' : ` until ${clock(t)}`}`; }
+  if (m.refuelling) return `${m.name}: refuelling`;
   if (!m.path.length) return `${m.name}: with ${world.unit(m.spec.escortId!)?.name}`;
   if (world.missions.leader(m)?.unit !== u) return `${m.name}: with ${world.missions.leader(m)?.unit.name}`;
   const p = m.path[m.next]!, t = resolveTime(p.time, hour);
@@ -101,6 +109,7 @@ export class UnitPanel {
       });
     }
     if (!air) row(sub ? 'Sea floor' : 'Depth here', (x) => { const e = this.world.terrain.elevation(x.pos); return e === null ? 'not mapped' : `${whole(-e)} m`; });
+    if (perf.tanker) row('Fuel passed', (x) => `${whole((x.given ?? 0) / POUND)} lb`);
     row('Position', (x) => formatPosition(x.pos));
     if (!air) row('Sea', (x) => { const l = this.world.env.layer(x.pos); return `State ${this.world.env.seaState}, sound layer ${l === null ? 'none' : `${whole(l)} m`}`; });
     this.root.append(table);
@@ -165,6 +174,7 @@ export class UnitPanel {
       const land = el('button', '', 'Land'); land.title = 'L'; land.onclick = () => this.act.order({ type: 'land' }); buttons.append(land);
       this.refreshers.push((x) => { land.hidden = !x.homeId; if (x.homeId) setText(land, `Land at ${this.world.unit(x.homeId)?.name}`); });
     }
+    if (perf.receiver) { const b = el('button', '', 'Refuel'); b.title = 'F: go to the nearest tanker in the air'; b.onclick = () => this.act.refuel(); buttons.append(b); }
     if (perf.base) this.root.append(this.aircraftHere(u));
     this.root.append(mission, buttons, this.standingOrders(u), this.sensorSwitches(u));
 
@@ -187,6 +197,8 @@ export class UnitPanel {
       sheet.append(tr);
     }
     figures(perf.sheet.signatures.figures);
+    if (perf.sheet.tanker) { heading('As a tanker'); figures(perf.sheet.tanker.figures); }
+    if (perf.sheet.receiver) { heading(`Taking fuel in the air (${perf.sheet.receiver.method === 'boom' ? 'from a boom' : 'by probe from a hose'})`); figures(perf.sheet.receiver.figures); }
     for (const s of perf.sheet.sensors) { heading(s.name); figures(s.figures); }
     this.root.append(more);
   }
@@ -385,7 +397,7 @@ export class EventLog {
     if (idle.length) this.open = this.open.filter((e) => !idle.includes(e));
     if (idle.length || before !== this.seen) this.show();
   }
-  private busy(id: string): boolean { const u = this.world.unit(id); return !!this.world.missions.of(id) || u?.nav.kind === 'route' || u?.nav.kind === 'course'; }
+  private busy(id: string): boolean { const u = this.world.unit(id); return !!this.world.missions.of(id) || u?.nav.kind === 'route' || u?.nav.kind === 'course' || u?.nav.kind === 'refuel'; }
 
   private show(): void {
     if (this.open.length > 60) this.open = this.open.slice(-60);

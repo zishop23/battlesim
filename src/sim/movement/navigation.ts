@@ -9,7 +9,7 @@ export interface Guidance { course: number; arrived: boolean; toGo: number | nul
  */
 export function guide(u: Unit, turnRadius: number, tolerance: number): Guidance {
   const nav = u.nav;
-  if (nav.kind === 'course' || nav.kind === 'station' || nav.kind === 'land') return { course: nav.course, arrived: false, toGo: null };
+  if (nav.kind === 'course' || nav.kind === 'station' || nav.kind === 'land' || nav.kind === 'refuel') return { course: nav.course, arrived: false, toGo: null };
   if (nav.kind !== 'route') return { course: u.course, arrived: false, toGo: null };
 
   for (;;) {

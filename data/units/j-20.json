@@ -402,5 +402,17 @@
   "dispensers": {
     "chaff": 40,
     "flare": 60
+  },
+  "receiver": {
+    "method": "drogue",
+    "figures": {
+      "rate": {
+        "value": 2000,
+        "min": 1400,
+        "max": 2600,
+        "unit": "lb/min",
+        "source": "Estimate: no public figure found for how fast it can take fuel"
+      }
+    }
   }
 }
