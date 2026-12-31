@@ -40,6 +40,9 @@ Port the physics into the shared core in TypeScript; don't copy the single-file 
   - Everything can be timed against one reference time (H-hour), so ship-launched missiles, bombers, jammers, decoys and escorts arrive in the intended order.
   - A planning view shows the whole strike as a timeline (who is where, when, releasing what) and checks it before launch: fuel, weapon reach, flight times of the weapons themselves, tanker meetings, and conflicts such as two groups using the same airspace at once.
   - Once launched, it runs without live management; units follow their timing and report deviations (late, early, a weapon not released), and the player can retime or abort.
+  - **Strike packages:** the player can build a package rather than set up each unit alone: pick the units, give each a role (striker, escort, jammer, decoy carrier, tanker), set H-hour, and the planner lays out each one's route and times from its role, which the player can then change unit by unit.
+  - **Decoy behaviour profiles,** chosen per decoy or group at the release point: mimic a cruise missile (low over the sea at missile speed), show briefly in an enemy radar's view and then turn away (to look like more weapons released), mimic a fighter on an ordinary high-altitude sortie, or a plain route. A decoy is limited by its own data sheet (speed, range, height, how big it looks to radar and whether it can carry a jammer), and the enemy can only tell it apart from the real thing with its own sensors and reports.
+  - **Jamming windows:** a jammer's task can be timed (from H-5 to H+10, say) and aimed at chosen radars or a sector, so it is active when the missiles or decoys need it.
 - **Taking command of a single aircraft gives a cockpit suite, as SUBSIM gives a submarine's control room.** 2D displays, no outside view: the flight data (heading, speed, altitude, g, fuel), the radar display, the tactical situation display, the radar warning receiver, the stores and weapons page with master arm, the countermeasures panel (chaff, flares, jammer, programs) and target lock. The player flies it with commands, not a stick: heading, altitude and speed, plus defensive and attack manoeuvres (break turn, beam, notch, crank, drag, climb, dive). Each type gets its own suite, so an F-35's single wide touchscreen differs from an F/A-18's separate screens. Built from public descriptions, with the same physics the rest of the game uses.
 - Weapons are finite: loadout choice, weapon-to-target choice, salvo size, depletion, resupply and attrition are central, above all for air and sea.
 - Every platform, weapon and sensor type has its own data sheet. Modern figures come from public sources and are estimates: store a likely value plus a range and a source.
@@ -249,6 +252,14 @@ Decisions for the owner to overrule:
 - The Type 093 is the 093B and the Type 039 the 039A; the Los Angeles is the 688i, the Virginia a Block III.
 
 Known limits: refuelling always fills the tanks and draws on no stock (step 7); no aerial refuelling; no jamming; airfields cannot be damaged.
+
+## Future: do not build until the owner says so
+
+- **AI staff officer (plans from plain language).** The player types an intent, such as "B-2s from Australia launch cruise missiles at the coastal OTH radars at 04:00; Growlers from the Ford jam those radars from 03:55; F/A-18s release decoys that act as sea-skimming missiles, brief pop-ups and high-flying fighters; each B-2 comes in on its own heading with stealth fighters ahead", and a language model (Claude or another) turns it into an ordinary strike plan using only what the game can already express: packages, roles, routes, timed waypoints, H-hour, release points, decoy profiles, jamming windows.
+  - The plan opens in the normal planning view and timeline. The player reviews, edits by hand and approves it; nothing runs until then. The AI never gives orders to units directly.
+  - Only the approved plan goes into the command log, not the AI's wording, so runs stay repeatable.
+  - Every manual control stays; the AI is a faster way to fill them in.
+  - Needs: step 4b (strike planning) finished first. The game is a public page, so it cannot hold an API key: the player would paste their own, or a small server would be needed. Decide when it is built.
 
 ## Open questions
 
