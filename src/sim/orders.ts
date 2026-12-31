@@ -21,6 +21,8 @@ export type Order =
   /** Emission control: all of the unit's radars on or off. */
   | { type: 'radar'; on: boolean }
   | { type: 'activeSonar'; on: boolean }
+  /** Broadcast who and where this ship is, as merchant ships do. */
+  | { type: 'ais'; on: boolean }
   | { type: 'towedArray'; out: boolean };
 
 export interface Command { side: Side; unitId: string; order: Order }

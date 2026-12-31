@@ -18,6 +18,8 @@ export interface ScenarioUnit {
   /** A set route, for units nobody commands yet. `loop` sends them round it again. */
   route?: [number, number][]; loop?: boolean;
   /** Emission state at the start. Radars start on unless told otherwise. */
+  /** Whether it broadcasts AIS; without this, only civil ships do. */
+  ais?: boolean;
   radar?: boolean; activeSonar?: boolean; towedArray?: boolean;
 }
 export interface Scenario { id: string; name: string; start: string; playerSide: Side; weather?: Weather; units: ScenarioUnit[] }
@@ -64,6 +66,7 @@ export class World {
         orderedSpeed: speed, orderedAltitude: altitude,
         sensors: {
           radar: (u.radar ?? true) && perf.sensors.some((s) => s.sheet.kind === 'radar'), pinging: u.activeSonar ?? false,
+          ais: (u.ais ?? perf.sheet.country === 'civil') && perf.sensors.some((s) => s.sheet.kind === 'ais'),
           array: !perf.sensors.some((s) => s.sheet.mount === 'towed') ? 'none' : u.towedArray ? 'out' : 'stowed', arrayReady: 0,
         },
       });
@@ -193,6 +196,11 @@ export class World {
         u.sensors.radar = order.on;
         this.emit('order', u, `${u.name}: radar ${order.on ? 'on' : 'off'}.`);
         break;
+      case 'ais':
+        if (!perf.sensors.some((s) => s.sheet.kind === 'ais')) return no('no AIS set fitted');
+        u.sensors.ais = order.on;
+        this.emit('order', u, `${u.name}: ${order.on ? 'broadcast on AIS' : 'AIS silent, still receiving'}.`);
+        break;
       case 'activeSonar':
         if (!perf.sensors.some((s) => s.figures.has('pingLevel'))) return no('no active sonar fitted');
         u.sensors.pinging = order.on;
@@ -231,7 +239,7 @@ function numbersIn(o: Order): number[] {
     case 'route': return o.points.flatMap(p);
     case 'speed': return [o.speed];
     case 'altitude': return [o.altitude];
-    case 'stop': case 'radar': case 'activeSonar': case 'towedArray': return [];
+    case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
   }
 }
 

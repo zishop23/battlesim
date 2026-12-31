@@ -96,7 +96,7 @@ describe('tracks', () => {
       for (let seed = 1; seed <= 25; seed++) {
         const p = destination(HERE, 60, 16 * NM), w = duel([
           { type: DDG.id, side: 'US', course: 330, speedKn: 10, radar: false, towedArray: true },
-          { type: 'vlcc', side: 'neutral', lat: p.lat, lon: p.lon, course: 200, speedKn: 13, radar: false }], { seed });
+          { type: 'vlcc', side: 'neutral', lat: p.lat, lon: p.lon, course: 200, speedKn: 13, radar: false, ais: false }], { seed });
         w.run(900);
         if (turning) w.issue({ side: 'US', unitId: 'u0', order: { type: 'course', course: 120 } });
         w.run(1200);
@@ -151,12 +151,12 @@ describe('tracks', () => {
     const w = new World({ seed: 1, scenario, sheets: SHEETS, terrain: realMap() });
     w.run(1800);
     const shown = JSON.stringify(w.contacts('US')) + w.events.filter((e) => e.side === 'US').map((e) => e.text).join();
-    for (const u of w.units) if (u.side !== 'US') { expect(shown).not.toContain(`"${u.id}"`); expect(shown).not.toContain(u.name); }
+    for (const u of w.units) if (u.side !== 'US') { expect(shown).not.toContain(`"${u.id}"`); if (!u.sensors.ais) expect(shown).not.toContain(u.name); }
     for (const f of ['main', 'overlay', 'panel']) expect(readFileSync(`src/ui/${f}.ts`, 'utf8')).not.toContain('truthId');
   });
 
   it('left and right of a towed array stay in doubt until the ship turns', () => {
-    const p = destination(HERE, 70, 18 * NM), w = duel([{ type: DDG.id, side: 'US', speedKn: 10, radar: false, towedArray: true }, { type: 'vlcc', side: 'neutral', lat: p.lat, lon: p.lon, course: 10, speedKn: 12, radar: false }], { likely: true, weather: { ...CALM, layer: 72 } });
+    const p = destination(HERE, 70, 18 * NM), w = duel([{ type: DDG.id, side: 'US', speedKn: 10, radar: false, towedArray: true }, { type: 'vlcc', side: 'neutral', lat: p.lat, lon: p.lon, course: 10, speedKn: 12, radar: false, ais: false }], { likely: true, weather: { ...CALM, layer: 72 } });
     // Deafen the hull sonar by pointing its blind side is not possible here, so take it out.
     const fitted = w.performance(w.units[0]!).sensors; fitted.splice(fitted.findIndex((s) => s.sheet.id === 'sqs-53c'), 1);
     w.run(400);

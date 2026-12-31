@@ -270,6 +270,55 @@
           "source": "Estimate for this class of radar"
         }
       }
+    },
+    {
+      "id": "ais",
+      "kind": "ais",
+      "name": "AIS transponder, Class A",
+      "figures": {
+        "frequency": {
+          "value": 0.162,
+          "min": 0.16198,
+          "max": 0.16203,
+          "unit": "GHz",
+          "source": "The two AIS channels, 161.975 and 162.025 MHz"
+        },
+        "power": {
+          "value": 40,
+          "min": 38,
+          "max": 43,
+          "unit": "dBm",
+          "source": "ITU-R M.1371: Class A sets send at 12.5 W, seen in search results Dec 2026 (41 dBm); antenna gain less cable loss is an estimate"
+        },
+        "sensitivity": {
+          "value": -107,
+          "min": -110,
+          "max": -104,
+          "unit": "dBm",
+          "source": "ITU-R M.1371 and Raymarine AIS4000 data sheet: -107 dBm, seen in search results Dec 2026"
+        },
+        "height": {
+          "value": 46,
+          "min": 39.1,
+          "max": 52.9,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Ships under way report every 2 to 10 s; not confirmed from a source this session"
+        },
+        "positionError": {
+          "value": 10,
+          "min": 5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate: ordinary satellite navigation"
+        }
+      }
     }
   ],
   "silhouette": {

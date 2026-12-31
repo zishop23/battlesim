@@ -54,6 +54,7 @@ async function start(): Promise<void> {
   const toggle = {
     radar: () => { const u = chosen(); if (u) order({ type: 'radar', on: !u.sensors?.radar }); },
     activeSonar: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'activeSonar', on: !u.sensors?.pinging }); },
+    ais: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'ais', on: !u.sensors.ais }); },
     towedArray: () => { const u = chosen(), a = u?.sensors?.array; if (u?.domain === 'surface') order({ type: 'towedArray', out: a === 'stowed' || a === 'recovering' }); },
   };
   const actions = { order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
@@ -124,7 +125,7 @@ async function start(): Promise<void> {
     '1': runAt(1), '2': runAt(60), '3': runAt(600), '4': runAt(3600), // as SUBSIM's 1-4
     Enter: finishPlot, Escape: () => setPlot(null), Backspace: () => { plot?.pop(); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
-    e: toggle.radar, a: toggle.activeSonar, t: toggle.towedArray,
+    e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray,
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {

@@ -40,6 +40,8 @@ export interface Unit {
 export interface SensorState {
   /** Radars transmitting. */
   radar: boolean;
+  /** Broadcasting identity and position to everyone in radio range. Receiving needs no switch. */
+  ais: boolean;
   /** Active sonar pinging. */
   pinging: boolean;
   array: 'none' | 'stowed' | 'streaming' | 'out' | 'recovering';

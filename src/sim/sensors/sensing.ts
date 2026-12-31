@@ -34,9 +34,10 @@ const ARRAY_ASTERN = 0.45 * NM, KEEL_NOISE_DEPTH = 6;
 const SIDELOBE = 35;
 const DELAY: Record<Method, [number, number]> = {
   radar: [4, 8], 'radar intercept': [20, 60], 'passive sonar': [20, 75], 'active sonar': [10, 30], 'ping heard': [10, 30],
+  AIS: [2, 6], // straight from the receiver to the plot
 };
 
-const LOOK = { radar: 'radar', esm: 'intercept', sonar: 'listen' } as const;
+const LOOK = { radar: 'radar', esm: 'intercept', sonar: 'listen', ais: 'receive' } as const;
 
 interface Emitter { domain: Domain; category?: Category; country?: string; typeId?: string }
 
@@ -200,6 +201,32 @@ export class Sensing {
       if (held >= 20 && known.category) { identity.level = 2; identity.category = known.category; if (known.country) identity.country = known.country; }
       if (held >= 60 && known.typeId) { identity.level = 3; identity.typeId = known.typeId; }
       this.sendBearing(u, v, h, 'radar intercept', u.pos, range, bearing(u.pos, v.pos), f.get('bearingError'), identity);
+    }
+  }
+
+  // ---------- AIS ----------
+
+  /** Hears ships broadcasting who and where they are: one short VHF message, blocked by hills and the horizon. */
+  private receive(u: Unit, s: FittedSensor): void {
+    const f = s.figures, env = this.ctx.env, h1 = u.altitude + f.get('height');
+    for (const v of this.targets(u.side)) {
+      let seen = -1;
+      const range = v.sensors.ais && within(u.pos, v.pos, 1000e3) ? Math.max(50, distance(u.pos, v.pos)) : Infinity;
+      if (range < 1000e3) {
+        const set = this.ctx.performance(v).sensors.find((x) => x.sheet.kind === 'ais')!.figures, h2 = v.altitude + set.get('height');
+        const clear = excess(interceptBudget(env, v.pos, h2, u.pos, h1, range, set.get('frequency'), set.get('power'), f.get('sensitivity')));
+        if (clear > HOPELESS) seen = look(clear, 3, this.rng(u));
+        if (seen > 0 && hillsBetween(env, u.pos, h1, v.pos, h2, range)) seen = -1;
+      }
+      const h = this.judge(u, s.sheet.id, v, seen, 1, 'AIS');
+      if (!h) continue;
+      const r = this.rng(u), sheet = this.ctx.performance(v).sheet, error = f.get('positionError'), sigma = (Math.atan(error / range) * 180) / Math.PI;
+      const civil = sheet.country === 'civil', identity: Identity = { level: civil ? 3 : 2, domain: v.domain, category: sheet.category, country: sheet.country };
+      if (civil) Object.assign(identity, { typeId: sheet.id, name: v.name }); // a warship gives only its flag
+      this.send(u, v, h, {
+        method: 'AIS', from: u.pos, bearing: wrap360(bearing(u.pos, v.pos) + sigma * r.gauss()), sigma, range: Math.max(10, range + error * r.gauss()), rangeError: error, guess: false,
+        motion: { course: v.course, speed: v.speed }, identity,
+      });
     }
   }
 

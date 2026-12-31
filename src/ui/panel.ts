@@ -11,7 +11,7 @@ import { CONTACT_COLOUR, contactName } from './contacts';
 import { formatDuration, formatNm, formatPosition, formatTime, whole } from './format';
 
 export interface PanelActions {
-  toggle: { radar(): void; activeSonar(): void; towedArray(): void };
+  toggle: { radar(): void; activeSonar(): void; ais(): void; towedArray(): void };
   order(o: Order): void; plot(): void; centre(id: string): void; select(id: string): void; showContact(id: number): void; pickContact(id: number): void;
 }
 
@@ -152,6 +152,7 @@ export class UnitPanel {
     };
     if (kinds.some((s) => s.kind === 'radar')) add('E', 'Searches, but can be heard far off', this.act.toggle.radar, (x) => [`Radar ${x.sensors?.radar ? 'on' : 'off'}`, !!x.sensors?.radar]);
     if (kinds.some((s) => s.figures.pingLevel)) add('A', 'Gives range at once, but gives this ship away', this.act.toggle.activeSonar, (x) => [`Active sonar ${x.sensors?.pinging ? 'on' : 'off'}`, !!x.sensors?.pinging]);
+    if (kinds.some((s) => s.kind === 'ais')) add('I', 'Tells every ship in radio range who and where this ship is. It receives either way', this.act.toggle.ais, (x) => [`AIS ${x.sensors.ais ? 'on' : 'silent'}`, x.sensors.ais]);
     if (kinds.some((s) => s.mount === 'towed')) add('T', 'Streams at 15 kn or less', this.act.toggle.towedArray, (x) => {
       const a = x.sensors!.array;
       return [`Towed array ${a === 'stowed' ? 'in' : a}`, a === 'out' || a === 'streaming'];
@@ -213,6 +214,7 @@ export class ContactList {
       if (!detail) { detail = el('table', 'readings'); row.append(detail); }
       const facts: [string, string][] = [
         ['Identity', `${AFFILIATION[c.affiliation]}, ${['detected', 'detected', 'class known', 'type known'][c.level]}`],
+        ...(c.name && c.typeId ? [['Type', this.world.sheet(c.typeId)?.name ?? c.typeId] as [string, string]] : []),
         ['Held by', c.methods.length ? c.methods.join(', ') : 'nothing now'],
         ['Last report', `${formatDuration(c.age)} ago`],
       ];

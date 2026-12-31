@@ -12,10 +12,12 @@ import type { Side } from './unit';
  * crosses the first, an echo, or a listener that turns and works out the motion, shortens it.
  */
 
-export type Method = 'radar' | 'radar intercept' | 'passive sonar' | 'active sonar' | 'ping heard';
+export type Method = 'radar' | 'radar intercept' | 'passive sonar' | 'active sonar' | 'ping heard' | 'AIS';
 
 /** What a report says the target is. Anything unknown is left out. */
-export interface Identity { level: 0 | 1 | 2 | 3; domain: Domain; category?: Category; country?: string; typeId?: string }
+export interface Identity { level: 0 | 1 | 2 | 3; domain: Domain; category?: Category; country?: string; typeId?: string;
+  /** The ship's own name, if it broadcasts one. */
+  name?: string }
 
 export interface Report {
   /** When the sensor saw it, and when the report reaches the commander (simulated seconds). */
@@ -31,6 +33,8 @@ export interface Report {
   /** A towed array cannot tell left from right: the other possible bearing. */
   mirror?: number;
   altitude?: number;
+  /** Course and speed, when the target itself broadcasts them. */
+  motion?: { course: number; speed: number };
   identity: Identity;
 }
 
@@ -48,6 +52,8 @@ export interface Track {
   fix: Fix | null; solution: Fix | null; stable: number; nextSolve: number;
   floorA: number; floorB: number;
   altitude: number | null;
+  /** When each kind of sensor last reported it. */
+  heard: Partial<Record<Method, number>>;
   /** The latest bearing from each unit that has only a bearing. */
   lines: { unitId: string; method: Method; t: number; from: LatLon; bearing: number; sigma: number; across: number; mirror?: number }[];
   sights: { unitId: string; t: number; from: LatLon; course: number; bearing: number; sigma: number }[];
@@ -57,7 +63,7 @@ export type Affiliation = 'unknown' | 'neutral' | 'hostile';
 
 /** A track as shown to the player or the AI: an estimate at a moment, with nothing of the truth in it. */
 export interface Contact {
-  id: number; label: string; domain: Domain; level: 0 | 1 | 2 | 3; category?: Category; typeId?: string; affiliation: Affiliation;
+  id: number; label: string; domain: Domain; level: 0 | 1 | 2 | 3; category?: Category; typeId?: string; name?: string; affiliation: Affiliation;
   firstSeen: number; age: number; lost: boolean; methods: Method[];
   /** Null while there are only ambiguous bearings. The ellipse is drawn at twice the likely error. */
   estimate: { pos: LatLon; a: number; b: number; angle: number; course: number; speed: number; speedError: number; method: Fix['method']; stale: boolean } | null;
@@ -144,7 +150,7 @@ export class Picture {
       k = {
         id, label: `${KINDS[r.identity.domain].prefix}${id}`, truthId: r.truthId, domain: r.identity.domain, identity: r.identity,
         firstSeen: r.t, lastSeen: r.t, lost: false, fix: null, solution: null, stable: 0, nextSolve: t + SOLVE_EVERY,
-        floorA: Infinity, floorB: Infinity, altitude: null, lines: [], sights: [],
+        floorA: Infinity, floorB: Infinity, altitude: null, heard: {}, lines: [], sights: [],
       };
       this.tracks.push(k);
       this.emit('contactNew', r.unitId, `New contact ${k.label}${what(r.identity)}, ${r.method}, bearing ${three(r.bearing)} from {${r.unitId}}.`, id);
@@ -154,13 +160,20 @@ export class Picture {
       this.identify(k, r);
     }
     k.lastSeen = Math.max(k.lastSeen, r.t);
+    k.heard[r.method] = Math.max(k.heard[r.method] ?? 0, r.t);
     if (r.altitude !== undefined) k.altitude = r.altitude;
     if (r.guess) this.line(k, r); else k.lines = k.lines.filter((l) => l.unitId !== r.unitId);
     if (r.mirror === undefined) this.update(k, r);
+    if (r.motion && k.fix) { // no need to work out what it says itself
+      const f = k.fix, a = r.motion.course * RAD;
+      f.ve = r.motion.speed * Math.sin(a); f.vn = r.motion.speed * Math.cos(a);
+      for (const i of [2, 3]) { for (const j of [0, 1, 2, 3]) f.P[i]![j] = f.P[j]![i] = 0; f.P[i]![i] = 0.1; }
+    }
   }
 
   private identify(k: Track, r: Report): void {
     const was = k.identity, now = r.identity;
+    if (now.name && was.level === 3 && !was.name) k.identity = { ...was, name: now.name };
     if (now.level < was.level || (now.level === was.level && (now.country === was.country || !now.country))) return;
     const before = affiliation(was);
     k.identity = { ...was, ...now };
@@ -199,7 +212,8 @@ export class Picture {
     if (!k.fix || r.t - k.fix.t > (k.domain === 'air' ? 300 : 1800)) return fresh();
     const f = carry(k.fix, r.t, kind), here = axes(f.P[0]![0]!, f.P[0]![1]!, f.P[1]![1]!);
     // The guess at range is worth nothing once the position is known better than that.
-    if (r.guess && here.a < 0.5 * along) along *= 30;
+    const poor = r.guess && here.a < 0.5 * along;
+    if (poor) along *= 30;
     const [mp, mq, ms] = spread(along, across, r.bearing), [de, dn] = between(f.pos, pos);
     const late = Math.max(0, f.t - r.t), slip = late * late * f.P[2]![2]!; // an older report than the last one
     const gain = () => {
@@ -222,7 +236,7 @@ export class Picture {
     const [fp, fq, fs] = spread(Math.max(e.a, k.floorA), Math.max(e.b, k.floorB), e.angle);
     P[0]![0] = fp; P[0]![1] = P[1]![0] = fq; P[1]![1] = fs;
     const ve = f.ve + dx[2]!, vn = f.vn + dx[3]!, slow = Math.min(1, kind.fastest / Math.max(1, Math.hypot(ve, vn))); // nothing goes faster than its kind can
-    k.fix = { t: f.t, pos: offset(f.pos, dx[0]!, dx[1]!), ve: ve * slow, vn: vn * slow, P, method: r.method };
+    k.fix = { t: f.t, pos: offset(f.pos, dx[0]!, dx[1]!), ve: ve * slow, vn: vn * slow, P, method: poor ? f.method : r.method };
   }
 
   /** Works out range, course and speed from the run of bearings, when that beats what is already known. */
@@ -230,7 +244,7 @@ export class Picture {
     const last = k.sights[k.sights.length - 1];
     if (!last || k.sights.length < 8 || t - last.t > 200) return;
     const kind = KINDS[k.domain];
-    if (k.fix && t - k.fix.t < 200 && (k.fix.method === 'radar' || k.fix.method === 'active sonar')) { k.solution = null; k.stable = 0; return; }
+    if (k.fix && t - k.fix.t < 200 && (k.fix.method === 'radar' || k.fix.method === 'active sonar' || k.fix.method === 'AIS')) { k.solution = null; k.stable = 0; return; }
     const several = k.sights.some((s) => s.unitId !== last.unitId);
     if (!several && !hasTurned(k.sights) && distance(k.sights[0]!.from, last.from) < 100 * (last.t - k.sights[0]!.t)) return; // one steady ship cannot tell range
     const origin = last.from, local = (from: typeof k.sights): Sight[] => from.map((s) => {
@@ -278,10 +292,10 @@ function show(k: Track, t: number): Contact {
     };
   }
   const lines = k.lines.filter((l) => t - l.t < 180);
-  const methods = [...new Set([...(k.fix && t - k.fix.t < kind.lostAfter ? [k.fix.method as Method] : []), ...lines.map((l) => l.method)])];
+  const methods = (Object.keys(k.heard) as Method[]).filter((m) => t - k.heard[m]! < kind.lostAfter);
   return {
     id: k.id, label: k.label, domain: k.domain, level: k.identity.level, affiliation: affiliation(k.identity),
-    ...(k.identity.category ? { category: k.identity.category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}),
+    ...(k.identity.category ? { category: k.identity.category } : {}), ...(k.identity.typeId ? { typeId: k.identity.typeId } : {}), ...(k.identity.name ? { name: k.identity.name } : {}),
     firstSeen: k.firstSeen, age: t - k.lastSeen, lost: k.lost, methods, estimate: best, altitude: k.altitude,
     lines: lines.map((l) => ({ unitId: l.unitId, method: l.method, age: t - l.t, from: l.from, bearing: l.bearing, ...(l.mirror === undefined ? {} : { mirror: l.mirror }) })),
   };
@@ -292,5 +306,5 @@ export function affiliation(i: Identity): Affiliation {
   return i.country ? 'hostile' : 'unknown';
 }
 
-const what = (i: Identity): string => (i.typeId ? `: {${i.typeId}}` : i.category ? `: ${i.category}` : '');
+const what = (i: Identity): string => (i.name ? `: ${i.name}` : i.typeId ? `: {${i.typeId}}` : i.category ? `: ${i.category}` : '');
 const three = (deg: number): string => `${String(Math.round(deg) % 360).padStart(3, '0')}°`;

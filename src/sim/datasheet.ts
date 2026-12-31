@@ -16,7 +16,7 @@ export interface Curve { xUnit: string; unit: string; points: [number, number, n
 export interface OutlinePart { role: 'hull' | 'detail'; half?: [number, number][]; full?: [number, number][]; bothSides?: boolean }
 export interface Silhouette { length: number; parts: OutlinePart[]; source: string }
 
-export type SensorKind = 'radar' | 'esm' | 'sonar';
+export type SensorKind = 'radar' | 'esm' | 'sonar' | 'ais';
 /** A sensor fitted to a type, with its own figures. Radars and sonars carry a name others can recognise. */
 export interface SensorSheet {
   id: string; kind: SensorKind; name: string;
@@ -67,6 +67,7 @@ const SENSOR_FIGURES: Record<SensorKind, string[]> = {
   radar: ['frequency', 'power', 'referenceRange', 'maxRange', 'beamwidth', 'rangeCell', 'clutterRejection', 'height',
     'fieldOfView', 'lookTime', 'bearingError', 'rangeError'],
   esm: ['sensitivity', 'height', 'lookTime', 'bearingError'],
+  ais: ['frequency', 'power', 'sensitivity', 'height', 'lookTime', 'positionError'],
   sonar: ['gain', 'listenFrequency', 'selfNoise', 'selfNoiseSlope', 'beamwidth', 'bearingError', 'lookTime', 'depth',
     'blindAhead', 'blindAstern'],
 };

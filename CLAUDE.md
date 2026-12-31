@@ -159,10 +159,26 @@ Decisions made in step 2, for the owner to overrule:
 - A contact raises an alert (and slows time) when it is found to be hostile, or when a ping is heard. New, lost and regained contacts are only logged.
 - Radars start on, except where the scenario says otherwise; active sonar starts off and the player's towed array starts in. Keys E, A and T switch them.
 - Radar alone never identifies a contact; radar intercept and long listening do. A class worked out by sonar is wrong one time in ten until the exact type is known.
-- Merchant ships send no AIS and there are no lookouts or visual identification yet, so a silent ship seen only on radar stays "unknown".
+- There are no lookouts or visual identification yet, so a ship seen only on radar and beyond AIS range stays "unknown".
 - Merchants are three real types with invented ship names. Chinese units follow looped routes and react to nothing.
 
 Known limits: reports are always matched to the right contact, as in SUBSIM, so crowded waters never cause mix-ups; all units share one picture instantly after the report delay; weather does not change during a scenario; a target flying across a radar's line of sight over the sea is lost completely, probably too harshly at short range; no radar ducting over the sea; no Doppler from sonar; infrared figures are pure estimates and unused until step 4. Submarines have no unit yet: their sonar ranges were checked with SUBSIM's figures. Radar cross-sections, radar powers and intercept sensitivities are mostly estimates; check them in step 6. Sensing time grows with the square of the number of units, so battles of 100 or more need it made faster.
+
+**AIS** (31 Dec 2026, the owner's decision after step 2). Merchant ships broadcast name, type, position, course and speed over VHF; the broadcast is a sensor like any other (`receive` in `sensing.ts`), limited by the radio horizon and hills.
+
+| Check | Result |
+| --- | --- |
+| Destroyer hears a tanker within 2 min, 40 seeds: 10-40 / 45 / 50 nm | 100 / 43 / 0% |
+| Tanker 38 nm away, over open sea / behind northern Okinawa | heard / not heard |
+| Position error; ellipse half-length | 6 m; 31 m |
+| Merchants within 40 nm of the destroyer identified after 2 h, 8 seeds: silent / broadcasting | 4 of 8 / 8 of 8 |
+| Truth inside the ellipse, all contacts | 84%, as before |
+
+- Warships carry AIS sets, always receive, and start silent (US practice in public reports). The player switches a ship's broadcast with key I; doing so tells the enemy at once that a warship of that flag is there, but not its type.
+- Aircraft have no AIS receiver until one is found in a public source: nothing was found for the F/A-18E, and the J-16 and KJ-500 were not looked up. Patrol aircraft should get one in step 4 or 6.
+- A scenario can make a merchant silent (`"ais": false`).
+- Known limit: AIS is always true. Faked or stolen identities would suit the enemy AI in step 5.
+- The contact list's "held by" now shows every sensor holding a contact, not just the last to report.
 
 ## Open questions
 

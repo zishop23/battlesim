@@ -10,6 +10,7 @@ const CODES = { warship: 'WAR', 'merchant ship': 'M', fighter: 'FTR', 'early-war
 
 /** What the commander knows it to be, in words. */
 export function contactName(c: Contact, world: World): string {
+  if (c.name) return c.name;
   if (c.typeId) return world.sheet(c.typeId)?.shortName ?? c.typeId;
   return c.category ? c.category.charAt(0).toUpperCase() + c.category.slice(1) : c.domain === 'air' ? 'Unknown aircraft' : 'Unknown ship';
 }
