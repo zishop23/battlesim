@@ -1,5 +1,5 @@
 import { toSI } from './measure';
-import { type Rng, triangular } from './rng';
+import { Rng, triangular } from './rng';
 
 export type Domain = 'surface' | 'air'; // later: 'subsurface', 'ground'
 
@@ -16,13 +16,35 @@ export interface Curve { xUnit: string; unit: string; points: [number, number, n
 export interface OutlinePart { role: 'hull' | 'detail'; half?: [number, number][]; full?: [number, number][]; bothSides?: boolean }
 export interface Silhouette { length: number; parts: OutlinePart[]; source: string }
 
-/** One JSON file per exact type and variant in data/units. Later steps add sections (sensors, signatures, weapons). */
+export type SensorKind = 'radar' | 'esm' | 'sonar';
+/** A sensor fitted to a type, with its own figures. Radars and sonars carry a name others can recognise. */
+export interface SensorSheet {
+  id: string; kind: SensorKind; name: string;
+  /** Where a sonar listens from: in the hull, or towed behind on a cable. */
+  mount?: 'hull' | 'towed';
+  /** A radar that also measures height. */
+  measuresHeight?: boolean;
+  /** Other types that carry this radar but have no sheet yet: intercepting it does not prove the type. */
+  alsoFitted?: string;
+  figures: Record<string, Figure>;
+}
+/** What gives a type away: how it looks to each kind of sensor. Aspect is 0 nose-on to 180 tail-on. */
+export interface Signatures { figures: Record<string, Figure>; curves: Record<string, Curve> }
+
+/** What a type is, as far as a commander's plot cares. */
+export type Category = 'warship' | 'merchant ship' | 'fighter' | 'early-warning aircraft';
+
+/** One JSON file per exact type and variant in data/units. Later steps add sections (weapons, supply). */
 export interface DataSheet {
   id: string; name: string; shortName: string; domain: Domain; role: string;
   /** Letters inside the standard military map symbol. */
   symbol: string; notes?: string;
+  /** Who operates it: a country code, or 'civil'. */
+  country: string; category: Category;
   figures: Record<string, Figure>;
   curves: Record<string, Curve>;
+  signatures: Signatures;
+  sensors: SensorSheet[];
   silhouette: Silhouette;
 }
 
@@ -41,20 +63,45 @@ const REQUIRED: Record<Domain, { figures: string[]; curves: string[] }> = {
   },
 };
 
+const SENSOR_FIGURES: Record<SensorKind, string[]> = {
+  radar: ['frequency', 'power', 'referenceRange', 'maxRange', 'beamwidth', 'rangeCell', 'clutterRejection', 'height',
+    'fieldOfView', 'lookTime', 'bearingError', 'rangeError'],
+  esm: ['sensitivity', 'height', 'lookTime', 'bearingError'],
+  sonar: ['gain', 'listenFrequency', 'selfNoise', 'selfNoiseSlope', 'beamwidth', 'bearingError', 'lookTime', 'depth',
+    'blindAhead', 'blindAstern'],
+};
+const SIGNATURE_CURVES: Record<Domain, string[]> = {
+  surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], air: ['radarCrossSection', 'infrared'],
+};
+
 export function checkSheet(raw: unknown): DataSheet {
   const s = raw as DataSheet;
   const fail = (why: string): never => { throw new Error(`Data sheet ${s?.id ?? '?'}: ${why}`); };
   if (!s?.id || !s.name || !s.silhouette?.parts?.length) fail('needs an id, a name and a silhouette');
+  if (!s.country || !s.category) fail('needs a country and a category');
+  if (!s.signatures || !s.sensors) fail('needs signatures and sensors');
   const need = REQUIRED[s.domain] ?? fail(`unknown domain "${s.domain}"`);
-  for (const f of need.figures) if (!s.figures[f]) fail(`missing figure ${f}`);
-  for (const c of need.curves) if (!s.curves[c]) fail(`missing curve ${c}`);
+  checkFigures(s, need.figures, need.curves, fail);
+  checkFigures(s.signatures, s.domain === 'surface' ? ['toneStrength'] : [], SIGNATURE_CURVES[s.domain], (why) => fail(`signatures: ${why}`));
+  for (const x of s.sensors) {
+    const wrong = (why: string) => fail(`sensor ${x.id}: ${why}`);
+    if (!x.id || !x.name || !SENSOR_FIGURES[x.kind]) wrong('needs an id, a name and a known kind');
+    if (x.kind === 'sonar' && !x.mount) wrong('needs a mount');
+    checkFigures(x, SENSOR_FIGURES[x.kind], [], wrong);
+  }
+  return s;
+}
+
+function checkFigures(s: { figures: Record<string, Figure>; curves?: Record<string, Curve> }, figures: string[], curves: string[], fail: (why: string) => never): void {
+  for (const f of figures) if (!s.figures[f]) fail(`missing figure ${f}`);
+  for (const c of curves) if (!s.curves?.[c]) fail(`missing curve ${c}`);
   const ordered = (v: number, lo: number, hi: number) => lo <= v && v <= hi;
   for (const [k, f] of Object.entries(s.figures)) {
     if (!ordered(f.value, f.min, f.max)) fail(`${k} lies outside its own range`);
     if (!f.source) fail(`${k} has no source`);
     toSI(1, f.unit);
   }
-  for (const [k, c] of Object.entries(s.curves)) {
+  for (const [k, c] of Object.entries(s.curves ?? {})) {
     if (!c.source) fail(`${k} has no source`);
     toSI(1, c.unit); toSI(1, c.xUnit);
     c.points.forEach(([x, v, lo, hi], i) => {
@@ -62,45 +109,64 @@ export function checkSheet(raw: unknown): DataSheet {
       if (i && x <= c.points[i - 1]![0]) fail(`${k} points must rise`);
     });
   }
-  return s;
 }
 
 /**
- * What a type can really do in this run, in SI. With a random stream, each figure is drawn
- * once within its published range, so nobody knows the exact performance; without one,
- * the likely values are used.
+ * A set of figures in SI. With a random stream, each is drawn once within its published range,
+ * so nobody knows the exact performance; without one, the likely values are used.
  */
-export class Performance {
+export class Figures {
   private figures = new Map<string, number>();
   private curves = new Map<string, [number, number][]>();
 
-  constructor(readonly sheet: DataSheet, rng?: Rng) {
-    for (const k of Object.keys(sheet.figures).sort()) {
-      const f = sheet.figures[k]!;
+  constructor(private label: string, from: { figures: Record<string, Figure>; curves?: Record<string, Curve> }, rng?: Rng) {
+    for (const k of Object.keys(from.figures).sort()) {
+      const f = from.figures[k]!;
       this.figures.set(k, toSI(rng ? triangular(rng.next(), f.min, f.value, f.max) : f.value, f.unit));
     }
-    for (const k of Object.keys(sheet.curves).sort()) {
-      const c = sheet.curves[k]!, u = rng?.next(); // one draw for the whole curve keeps its shape
+    const curves = from.curves ?? {};
+    for (const k of Object.keys(curves).sort()) {
+      const c = curves[k]!, u = rng?.next(); // one draw for the whole curve keeps its shape
       this.curves.set(k, c.points.map(([x, v, lo, hi]) =>
         [toSI(x, c.xUnit), toSI(u === undefined ? v : triangular(u, lo, v, hi), c.unit)]));
     }
   }
 
+  has(figure: string): boolean { return this.figures.has(figure); }
+
   get(figure: string): number {
     const v = this.figures.get(figure);
-    if (v === undefined) throw new Error(`${this.sheet.id} has no figure ${figure}`);
+    if (v === undefined) throw new Error(`${this.label} has no figure ${figure}`);
     return v;
   }
 
   /** Straight-line interpolation, flat beyond the ends. */
   at(curve: string, x: number): number {
     const p = this.curves.get(curve);
-    if (!p) throw new Error(`${this.sheet.id} has no curve ${curve}`);
+    if (!p) throw new Error(`${this.label} has no curve ${curve}`);
     if (x <= p[0]![0]) return p[0]![1];
     for (let i = 1; i < p.length; i++) {
       const [x1, y1] = p[i]!;
       if (x <= x1) { const [x0, y0] = p[i - 1]!; return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); }
     }
     return p[p.length - 1]![1];
+  }
+}
+
+export interface FittedSensor { sheet: SensorSheet; figures: Figures }
+
+/**
+ * What a type can really do in this run. Its movement, signatures and each sensor draw from
+ * separate streams, so adding a sensor does not change how the type flies.
+ */
+export class Performance extends Figures {
+  readonly signatures: Figures;
+  readonly sensors: FittedSensor[];
+
+  constructor(readonly sheet: DataSheet, seed?: number) {
+    const stream = (part: string) => (seed === undefined ? undefined : Rng.stream(seed, `type:${sheet.id}${part}`));
+    super(sheet.id, sheet, stream(''));
+    this.signatures = new Figures(`${sheet.id} signatures`, sheet.signatures, stream(':signatures'));
+    this.sensors = sheet.sensors.map((x) => ({ sheet: x, figures: new Figures(`${sheet.id} ${x.id}`, x, stream(`:${x.id}`)) }));
   }
 }

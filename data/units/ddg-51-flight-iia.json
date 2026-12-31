@@ -108,6 +108,486 @@
       ]
     }
   },
+  "country": "US",
+  "category": "warship",
+  "signatures": {
+    "figures": {
+      "toneStrength": {
+        "value": -5,
+        "min": -7,
+        "max": -3,
+        "unit": "dB",
+        "source": "Steady machinery tones against broadband noise: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      }
+    },
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Skolnik's ship formula (NRL 1973, 52 f^1/2 D^3/2) gives about 49 dBsm at S-band; cut by about 10-20 dB for the Burke's sloped sides, an estimate. Formula seen in search results Dec 2026",
+        "points": [
+          [0, 30, 22, 38],
+          [30, 27, 19, 35],
+          [60, 31, 23, 39],
+          [80, 37, 29, 45],
+          [90, 46, 38, 54],
+          [100, 37, 29, 45],
+          [120, 31, 23, 39],
+          [150, 28, 20, 36],
+          [180, 32, 24, 40]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 1500, 750.0, 3000],
+          [90, 6000, 3000.0, 12000],
+          [180, 3000, 1500.0, 6000]
+        ]
+      },
+      "sonarEcho": {
+        "xUnit": "deg",
+        "unit": "dB",
+        "source": "SUBSIM's echo-by-angle law for submarines, 3 dB stronger for a ship this size: strongest side-on, weakest end-on",
+        "points": [
+          [0, 11.0, 8.0, 14.0],
+          [15, 12.5, 9.5, 15.5],
+          [30, 15.51, 12.51, 18.51],
+          [45, 17.44, 14.44, 20.44],
+          [60, 18.82, 15.82, 21.82],
+          [75, 22.4, 19.4, 25.4],
+          [90, 25.0, 22.0, 28.0],
+          [105, 22.4, 19.4, 25.4],
+          [120, 18.82, 15.82, 21.82],
+          [135, 17.44, 14.44, 20.44],
+          [150, 15.51, 12.51, 18.51],
+          [165, 12.5, 9.5, 15.5],
+          [180, 11.0, 8.0, 14.0]
+        ]
+      },
+      "noise": {
+        "xUnit": "kn",
+        "unit": "dB",
+        "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): Arleigh Burke 159 dB at 15 kn; rises as 22 log10(speed/15 kn), SUBSIM, the owner's tuned submarine game (its own dB scale)",
+        "points": [
+          [3, 143.62, 140.62, 146.62],
+          [5, 148.5, 145.5, 151.5],
+          [8, 152.99, 149.99, 155.99],
+          [12, 156.87, 153.87, 159.87],
+          [15, 159.0, 156.0, 162.0],
+          [20, 161.75, 158.75, 164.75],
+          [25, 163.88, 160.88, 166.88],
+          [31, 165.94, 162.94, 168.94]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "spy-1d",
+      "kind": "radar",
+      "name": "AN/SPY-1D(V)",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 3.3,
+          "min": 3.1,
+          "max": 3.5,
+          "unit": "GHz",
+          "source": "SPY-1 series tables: 3.1-3.5 GHz, seen in search results Dec 2026"
+        },
+        "power": {
+          "value": 137,
+          "min": 133,
+          "max": 139,
+          "unit": "dBm",
+          "source": "SPY-1 series tables: 4-6 MW peak, 42 dB gain, seen in search results Dec 2026, less losses. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 300,
+          "min": 220,
+          "max": 370,
+          "unit": "km",
+          "source": "Estimate: set beside the published 175 nm reach. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 175,
+          "min": 175,
+          "max": 175,
+          "unit": "nm",
+          "source": "SPY-1 series tables: 175 nm, seen in search results Dec 2026"
+        },
+        "beamwidth": {
+          "value": 1.7,
+          "min": 1.7,
+          "max": 1.9,
+          "unit": "deg",
+          "source": "SPY-1 series tables: 1.7 deg, seen in search results Dec 2026"
+        },
+        "rangeCell": {
+          "value": 50,
+          "min": 25.0,
+          "max": 100,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 50,
+          "min": 44,
+          "max": 56,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 16,
+          "min": 13.6,
+          "max": 18.4,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.1,
+          "min": 0.05,
+          "max": 0.2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 40,
+          "min": 20.0,
+          "max": 80,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "spq-9b",
+      "kind": "radar",
+      "name": "AN/SPQ-9B",
+      "figures": {
+        "frequency": {
+          "value": 9.3,
+          "min": 8.5,
+          "max": 10,
+          "unit": "GHz",
+          "source": "X-band: Navy fact file, seen in search results Dec 2026"
+        },
+        "power": {
+          "value": 103,
+          "min": 99,
+          "max": 107,
+          "unit": "dBm",
+          "source": "1.2 kW peak, seen in search results Dec 2026; 42 dB gain is an estimate. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 90,
+          "min": 65,
+          "max": 120,
+          "unit": "km",
+          "source": "Estimate: enough to see a 0.1 m² sea-skimmer as it crosses the horizon, the radar's purpose. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 20,
+          "min": 20,
+          "max": 20,
+          "unit": "nm",
+          "source": "GlobalSecurity: up to 20 nmi in the anti-ship missile sector, seen in search results Dec 2026"
+        },
+        "beamwidth": {
+          "value": 1,
+          "min": 1,
+          "max": 1.2,
+          "unit": "deg",
+          "source": "FAS: one-degree beam, seen in search results Dec 2026"
+        },
+        "rangeCell": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 50,
+          "min": 44,
+          "max": 56,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 28,
+          "min": 23.8,
+          "max": 32.199999999999996,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "s",
+          "source": "FAS: 30 turns a minute, seen in search results Dec 2026"
+        },
+        "bearingError": {
+          "value": 0.1,
+          "min": 0.05,
+          "max": 0.2,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "slq-32",
+      "kind": "esm",
+      "name": "AN/SLQ-32(V)6",
+      "figures": {
+        "sensitivity": {
+          "value": -65,
+          "min": -72,
+          "max": -58,
+          "unit": "dBm",
+          "source": "Estimate for a shipboard intercept receiver; no published figure"
+        },
+        "height": {
+          "value": 24,
+          "min": 20.4,
+          "max": 27.599999999999998,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 1.5,
+          "min": 0.75,
+          "max": 3.0,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    },
+    {
+      "id": "sqs-53c",
+      "kind": "sonar",
+      "name": "AN/SQS-53C hull sonar",
+      "mount": "hull",
+      "figures": {
+        "gain": {
+          "value": 19,
+          "min": 17,
+          "max": 21,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): SQS-53C 19 dB"
+        },
+        "listenFrequency": {
+          "value": 1500,
+          "min": 1500,
+          "max": 1500,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): pitch a hull sonar mostly works with"
+        },
+        "selfNoise": {
+          "value": 56,
+          "min": 54,
+          "max": 58,
+          "unit": "dB",
+          "source": "Own ship's noise at the sonar at 10 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 30,
+          "min": 30,
+          "max": 30,
+          "unit": "dB",
+          "source": "For each tenfold speed: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.5,
+          "min": 0.4,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 8,
+          "min": 7,
+          "max": 10,
+          "unit": "m",
+          "source": "Below the keel: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAhead": {
+          "value": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "deg",
+          "source": "None"
+        },
+        "blindAstern": {
+          "value": 60,
+          "min": 50,
+          "max": 70,
+          "unit": "deg",
+          "source": "Own propellers and wake: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "pingLevel": {
+          "value": 235,
+          "min": 232,
+          "max": 236,
+          "unit": "dB",
+          "source": "DOSITS: 235 dB at 2.6 and 3.3 kHz, seen in search results Dec 2026"
+        },
+        "pingFrequency": {
+          "value": 3300,
+          "min": 2640.0,
+          "max": 3630.0000000000005,
+          "unit": "Hz",
+          "source": "DOSITS: 235 dB at 2.6 and 3.3 kHz, seen in search results Dec 2026"
+        }
+      }
+    },
+    {
+      "id": "tb-37",
+      "kind": "sonar",
+      "name": "AN/SQR-20 (TB-37/U) towed array",
+      "mount": "towed",
+      "figures": {
+        "gain": {
+          "value": 25,
+          "min": 23,
+          "max": 27,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 24-26 dB"
+        },
+        "listenFrequency": {
+          "value": 400,
+          "min": 400,
+          "max": 400,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoise": {
+          "value": 46,
+          "min": 44,
+          "max": 48,
+          "unit": "dB",
+          "source": "Tow ship heard down the cable at 10 kn, 10 dB below the hull sonar; flow noise adds 2.5 dB per knot above 12 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 30,
+          "min": 30,
+          "max": 30,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 3,
+          "min": 3,
+          "max": 3,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.25,
+          "max": 0.5,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 300,
+          "min": 250,
+          "max": 350,
+          "unit": "m",
+          "source": "Deepest it is towed; normally just below the layer: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAhead": {
+          "value": 15,
+          "min": 12,
+          "max": 20,
+          "unit": "deg",
+          "source": "Tow ship in the way: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAstern": {
+          "value": 8,
+          "min": 8,
+          "max": 12,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamTime": {
+          "value": 5,
+          "min": 4,
+          "max": 7,
+          "unit": "min",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamSpeed": {
+          "value": 15,
+          "min": 15,
+          "max": 15,
+          "unit": "kn",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        }
+      }
+    }
+  ],
   "silhouette": {
     "length": 155.3,
     "source": "Drawn in-house from public overhead photographs: 509.5 ft long, about 20 m beam",

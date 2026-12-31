@@ -1,4 +1,5 @@
 import { type DataSheet, Performance } from './datasheet';
+import { CALM, Environment, type Weather } from './environment';
 import { type EventKind, type SimEvent } from './events';
 import { type LatLon, bearing, wrap180, wrap360 } from './geo';
 import { FOOT, KNOT, clamp } from './measure';
@@ -6,15 +7,20 @@ import { MOVERS } from './movement';
 import { MIN_ALTITUDE, speedLimits } from './movement/air';
 import { waterNeeded } from './movement/surface';
 import type { Command, LoggedCommand, Order, OrderResult } from './orders';
-import { Rng } from './rng';
+import type { Contact } from './picture';
+import { NEUTRAL, Sensing } from './sensors/sensing';
 import { type Terrain, firstShoal } from './terrain';
 import type { Side, Unit } from './unit';
 
 export interface ScenarioUnit {
   id: string; side: Side; name: string; type: string;
   lat: number; lon: number; course: number; speedKn: number; altitudeFt?: number; fuelFraction: number;
+  /** A set route, for units nobody commands yet. `loop` sends them round it again. */
+  route?: [number, number][]; loop?: boolean;
+  /** Emission state at the start. Radars start on unless told otherwise. */
+  radar?: boolean; activeSonar?: boolean; towedArray?: boolean;
 }
-export interface Scenario { id: string; name: string; start: string; playerSide: Side; units: ScenarioUnit[] }
+export interface Scenario { id: string; name: string; start: string; playerSide: Side; weather?: Weather; units: ScenarioUnit[] }
 
 export interface WorldOptions {
   seed: number; scenario: Scenario; sheets: DataSheet[]; terrain: Terrain;
@@ -22,7 +28,7 @@ export interface WorldOptions {
   likelyValues?: boolean;
 }
 
-/** The true state of everything. The screen and the AI must not read other sides' units from here (step 2 adds tracks). */
+/** The true state of everything. The screen and the AI must not read other sides' units from here, only contacts(). */
 export class World {
   /** Seconds of simulated time per step. */
   static readonly STEP = 1;
@@ -34,14 +40,17 @@ export class World {
   readonly commands: LoggedCommand[] = [];
   readonly terrain: Terrain;
   readonly seed: number;
+  readonly env: Environment;
+  private sensing: Sensing;
   private perf = new Map<string, Performance>();
 
   constructor({ seed, scenario, sheets, terrain, likelyValues }: WorldOptions) {
     this.seed = seed;
     this.terrain = terrain;
     this.startMs = Date.parse(scenario.start);
+    this.env = new Environment(seed, scenario.weather ?? CALM, terrain, this.startMs, Number(scenario.start.slice(5, 7)));
     for (const s of sheets) {
-      this.perf.set(s.id, new Performance(s, likelyValues ? undefined : Rng.stream(seed, `type:${s.id}`)));
+      this.perf.set(s.id, new Performance(s, likelyValues ? undefined : seed));
     }
     for (const u of scenario.units) {
       const perf = this.perf.get(u.type);
@@ -51,15 +60,34 @@ export class World {
         id: u.id, side: u.side, name: u.name, typeId: u.type, domain: perf.sheet.domain, status: 'active',
         pos: { lat: u.lat, lon: u.lon }, course: u.course, speed, altitude, verticalSpeed: 0,
         fuel: perf.get('fuelCapacity') * u.fuelFraction, fuelFlow: 0, fuelLowWarned: false,
-        nav: { kind: air ? 'hold' : 'none' }, orderedSpeed: speed, orderedAltitude: altitude,
+        nav: u.route ? { kind: 'route', points: u.route.map(([lat, lon]) => ({ lat, lon })), next: 0, ...(u.loop ? { loop: true } : {}) } : { kind: air ? 'hold' : 'none' },
+        orderedSpeed: speed, orderedAltitude: altitude,
+        sensors: {
+          radar: (u.radar ?? true) && perf.sensors.some((s) => s.sheet.kind === 'radar'), pinging: u.activeSonar ?? false,
+          array: !perf.sensors.some((s) => s.sheet.mount === 'towed') ? 'none' : u.towedArray ? 'out' : 'stowed', arrayReady: 0,
+        },
       });
     }
+    const world = this;
+    this.sensing = new Sensing(seed, sheets, {
+      units: this.units, env: this.env, get time() { return world.time; }, performance: (u) => this.performance(u),
+      emit: (kind, side, unitId, text, trackId) => {
+        const named = text.replace(/\{([^}]+)\}/g, (_, id: string) => this.perf.get(id)?.sheet.shortName ?? this.unit(id)?.name ?? id);
+        this.events.push({ id: this.events.length + 1, tick: this.tick, side, unitId, kind, text: named, ...(trackId === undefined ? {} : { trackId }) });
+      },
+    });
   }
 
   /** Simulated seconds since the start. */
   get time(): number { return this.tick * World.STEP; }
 
   unit(id: string): Unit | undefined { return this.units.find((u) => u.id === id); }
+
+  /** What a side knows about everyone else, from its own sensors and reports. */
+  contacts(side: Side): Contact[] { return side === NEUTRAL ? [] : this.sensing.picture(side).contacts(this.time); }
+
+  /** The data sheet of a type a contact has been identified as. */
+  sheet(typeId: string): DataSheet | undefined { return this.perf.get(typeId)?.sheet; }
 
   performance(u: Unit): Performance { return this.perf.get(u.typeId)!; }
 
@@ -72,6 +100,8 @@ export class World {
       MOVERS[u.domain](u, perf, ctx);
       this.burn(u, perf);
     }
+    this.env.time = this.time;
+    this.sensing.step();
   }
 
   run(seconds: number): void { for (let i = 0; i < seconds / World.STEP; i++) this.step(); }
@@ -86,7 +116,7 @@ export class World {
 
   /** The complete changing state as plain data: equal snapshots mean identical runs. */
   snapshot(): string {
-    return JSON.stringify({ tick: this.tick, seed: this.seed, units: this.units, events: this.events });
+    return JSON.stringify({ tick: this.tick, seed: this.seed, units: this.units, events: this.events, sensing: this.sensing.state() });
   }
 
   private emit = (kind: EventKind, u: Unit, text: string): void => {
@@ -158,6 +188,27 @@ export class World {
         else { u.nav = { kind: 'none' }; u.orderedSpeed = 0; }
         this.emit('order', u, `${u.name}: ${u.domain === 'air' ? 'circle here' : 'all stop'}.`);
         break;
+      case 'radar':
+        if (!perf.sensors.some((s) => s.sheet.kind === 'radar')) return no('no radar fitted');
+        u.sensors.radar = order.on;
+        this.emit('order', u, `${u.name}: radar ${order.on ? 'on' : 'off'}.`);
+        break;
+      case 'activeSonar':
+        if (!perf.sensors.some((s) => s.figures.has('pingLevel'))) return no('no active sonar fitted');
+        u.sensors.pinging = order.on;
+        this.emit('order', u, `${u.name}: ${order.on ? 'go active on sonar' : 'stop pinging'}.`);
+        break;
+      case 'towedArray': {
+        const fitted = perf.sensors.find((s) => s.sheet.mount === 'towed')?.figures, s = u.sensors;
+        if (!fitted) return no('no towed array fitted');
+        if (order.out === (s.array === 'out' || s.array === 'streaming')) break;
+        if (order.out && u.speed > fitted.get('streamSpeed') + 0.1) return no(`slow to ${Math.round(fitted.get('streamSpeed') / KNOT)} kn to stream the towed array`);
+        if (order.out && this.env.waterDepth(u.pos) < 50) return no('too shallow to stream the towed array');
+        s.array = order.out ? 'streaming' : 'recovering';
+        s.arrayReady = this.time + Math.round(fitted.get('streamTime'));
+        this.emit('order', u, `${u.name}: ${order.out ? 'stream' : 'recover'} the towed array, ${Math.round(fitted.get('streamTime') / 60)} min.`);
+        break;
+      }
     }
     return { ok: true };
   }
@@ -180,7 +231,7 @@ function numbersIn(o: Order): number[] {
     case 'route': return o.points.flatMap(p);
     case 'speed': return [o.speed];
     case 'altitude': return [o.altitude];
-    case 'stop': return [];
+    case 'stop': case 'radar': case 'activeSonar': case 'towedArray': return [];
   }
 }
 

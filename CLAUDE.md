@@ -84,7 +84,10 @@ Build the shared core (time, map, units, detection, communications) before the d
 - `src/sim/movement` has one mover per domain (`MOVERS`); submarines and ground units are further entries.
 - `src/sim/events.ts` lists every kind of report and whether it is an alert; `TimeControl` drops to 1x on any alert to the player's side.
 - `Performance` turns a data sheet into this run's real figures: each is drawn once per type within its range, from its own random stream, so adding types does not change others' draws. Tests can ask for the likely values.
-- The screen shows only the player's own units. Step 2's tracks go beside them; the UI and AI must never read other sides' units from `World`.
+- The screen and the AI see their own units and `world.contacts(side)`, never other sides' units from `World`. The one exception is `src/ui/truth.ts`, the testing view (`?truth` in the address, off by default).
+- **Sensing** (`src/sim/sensors`): every sensor works in decibels with one rule in `detect.ts`: signal, loss, noise and sensor quality give an excess, and the excess gives a chance on each look. `radio.ts` is radar and radar intercept, `sound.ts` is SUBSIM's acoustics, `sensing.ts` runs the looks and sends reports. `environment.ts` holds sea state, wind, rain and the sound layer.
+- **The picture** (`src/sim/picture.ts`): each side has one. Late reports from its units become tracks with a position, movement and error ellipse (drawn at twice the likely error, so it should hold the truth about 86% of the time). `tma.ts` works out range from bearings alone. A track's hidden `truthId` never leaves the simulation; `Contact` is the public form.
+- A new sensor is an entry in a data sheet; a new kind of sensor is an entry in `LOOK` in `sensing.ts`. Affiliation: `civil` types are neutral, other countries' hostile, once the class is known.
 - Inside the simulation: metres, seconds, kilograms and degrees. Knots, feet and pounds exist only in data files and on screen.
 
 ## Testing rule
@@ -123,6 +126,43 @@ Decisions made in step 1, for the owner to overrule:
 - The scenario starts paused on 10 Apr 2027 (placeholder date), 06:00 Taiwan time.
 
 Known limits: no wind or current; the sea floor is 1 arc-minute, too coarse for harbours; many data sheet figures are estimates, or came from search summaries of the named pages because the pages could not be opened from the session, so check them in step 6.
+
+**Step 2: sensors and the picture** (31 Dec 2026). Likely values unless seeds are named.
+
+| Check | Result | Reference |
+| --- | --- | --- |
+| 1 m² target high up, even chance on one look: SPY-1D(V) / Type 346A / J-16 / F/A-18E | 162 / 151 / 65 / 59 nm | data sheets, within 0.2% |
+| SPY-1D(V), one look at 200, 250, 300, 350, 400 km | 96, 79, 50, 18, 0% | a chance, not a circle |
+| Sea-skimmer (5 m, 0.1 m², 560 kn), 100 seeds: first tracked | 12.9-15.4 nm, middle 13.9: 78-88% of the radar horizon, never beyond; 83 s warning | horizon |
+| F/A-18E finds J-16 nose-on / J-16 finds F/A-18E nose-on, side-on | 89 / 65, 110 nm | |
+| F/A-18E finds J-16, clear air / 25 mm/h rain | 89 / 20 nm | |
+| F/A-18E looking down at a 0.3 m² low flyer, closing / crossing | 44 nm / never (lost in sea clutter) | |
+| Destroyer radar finds a Type 052D bow-on / a big container ship side-on | 27 / 35 nm | SUBSIM 24 nm |
+| Type 052D's radar sees a destroyer / is intercepted by it | 27 / 37 nm | SUBSIM 65 nm |
+| Ship behind Taiwan's mountains, aircraft at 15,000 ft | hidden; seen over open sea | |
+| Transmission loss, 192 cases | within 0.001 dB | SUBSIM's own code |
+| Hull sonar hears a Type 093B at 8 kn below the layer: no layer / 72 m / 150 m | 2.9 / 1.1 / 1.4 nm | SUBSIM the same |
+| Towed array, same cases | 4.8 / 5.3 / 5.3 nm | SUBSIM the same |
+| Hull sonar and towed array against a Type 039C at 5 kn | 0.8 / 0.5 / 0.7 and 1.5 / 1.8 / 1.8 nm | SUBSIM the same |
+| Active hull sonar on a submarine below the layer, nose-on and side-on: no layer / 72 m | 6.0 and 8.3 / 2.2 and 3.6 nm | SUBSIM 6.0, 8.3 / 2.2, 3.5 |
+| Type 052D at 15 kn: towed array / hull sonar at 10 kn / at 25 kn (72 m layer) | 26 / 18 / 13 nm | |
+| Truth inside the ellipse, 20 seeds, 3,354 contacts | 84% (radar 82, intercept 84, lost 88) | 86% |
+| Radar intercept at 35 nm for an hour, ellipse half-length: one listener steady / turning / two apart | 9.2 / 8.1 / 1.5 nm | |
+| VLCC at 16 nm by towed array, 35 min, true error: never turning / one turn | 2.3 / 0.9 nm | |
+| Ellipse after radar goes off: 10 min, 30 min, 1 h, 2 h | 1.1, 5.8, 14.7, 32.5 nm | |
+| Report delay: radar / radar intercept | 4-8 / 20-58 s | |
+| Same seed | identical twice, at 60x and 3600x, and rebuilt from the command log | |
+| Speed: starting scenario, one simulated hour / 100 units on three sides, 15 minutes | 0.3 s / 2.4 s | |
+
+Decisions made in step 2, for the owner to overrule:
+
+- A contact raises an alert (and slows time) when it is found to be hostile, or when a ping is heard. New, lost and regained contacts are only logged.
+- Radars start on, except where the scenario says otherwise; active sonar starts off and the player's towed array starts in. Keys E, A and T switch them.
+- Radar alone never identifies a contact; radar intercept and long listening do. A class worked out by sonar is wrong one time in ten until the exact type is known.
+- Merchant ships send no AIS and there are no lookouts or visual identification yet, so a silent ship seen only on radar stays "unknown".
+- Merchants are three real types with invented ship names. Chinese units follow looped routes and react to nothing.
+
+Known limits: reports are always matched to the right contact, as in SUBSIM, so crowded waters never cause mix-ups; all units share one picture instantly after the report delay; weather does not change during a scenario; a target flying across a radar's line of sight over the sea is lost completely, probably too harshly at short range; no radar ducting over the sea; no Doppler from sonar; infrared figures are pure estimates and unused until step 4. Submarines have no unit yet: their sonar ranges were checked with SUBSIM's figures. Radar cross-sections, radar powers and intercept sensitivities are mostly estimates; check them in step 6. Sensing time grows with the square of the number of units, so battles of 100 or more need it made faster.
 
 ## Open questions
 

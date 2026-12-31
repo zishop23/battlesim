@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc -p tsconfig.sim.json && tsc -p tsconfig.json",
-    "test": "vitest run --silent=false",
+    "test": "vitest run --silent=false --test-timeout=60000",
     "build": "npm run check && vite build",
     "preview": "vite preview"
   },

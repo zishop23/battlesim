@@ -17,7 +17,11 @@ export type Order =
   /** Metres above sea level. */
   | { type: 'altitude'; altitude: number }
   /** Ships stop, aircraft circle where they are. */
-  | { type: 'stop' };
+  | { type: 'stop' }
+  /** Emission control: all of the unit's radars on or off. */
+  | { type: 'radar'; on: boolean }
+  | { type: 'activeSonar'; on: boolean }
+  | { type: 'towedArray'; out: boolean };
 
 export interface Command { side: Side; unitId: string; order: Order }
 export interface LoggedCommand extends Command { tick: number }

@@ -45,10 +45,22 @@ aside { width: 320px; flex: none; display: flex; flex-direction: column; border-
 aside section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
 #units { display: flex; flex-wrap: wrap; gap: 6px; }
 #units .on { border-color: var(--friend); color: var(--friend); }
-#panel { overflow-y: auto; flex: 0 1 auto; }
-#log { flex: 1 1 120px; min-height: 120px; overflow-y: auto; border-bottom: 0; }
+#panel { overflow-y: auto; flex: 0 1 auto; min-height: 200px; }
+#contacts { overflow-y: auto; flex: 0 1000 auto; min-height: 150px; }
+.contacts { margin-top: 6px; }
+.contacts button { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; width: 100%; text-align: left; background: none; border-color: transparent; border-left: 3px solid var(--who); border-radius: 0; padding: 3px 6px; }
+.contacts button:hover, .contacts .on { background: #132a3f; }
+.contacts b { color: var(--who); }
+.contacts span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contacts small { color: var(--quiet); font-size: 12px; align-self: center; }
+.contacts .lost { opacity: .6; border-left-style: dashed; }
+.contacts .readings { margin: 2px 0 8px 9px; width: calc(100% - 9px); font-size: 13px; }
+.sensors { margin-top: 6px; flex-wrap: wrap; }
+.sensors .on { border-color: var(--friend); color: var(--friend); }
+#truth { position: absolute; bottom: 40px; right: 14px; padding: 5px 10px; background: #08111de0; border: 1px solid #d9c8ff; color: #d9c8ff; border-radius: 4px; }
+#log { flex: 1 1 110px; min-height: 110px; overflow-y: auto; border-bottom: 0; }
 .quiet { color: var(--quiet); }
-.readings { width: 100%; margin: 10px 0; border-collapse: collapse; }
+.readings { width: 100%; margin: 8px 0; border-collapse: collapse; }
 .readings th { width: 88px; text-align: left; font-weight: 400; color: var(--quiet); vertical-align: top; padding: 2px 0; }
 .readings td { padding: 2px 0; }
 .bar { height: 6px; border-radius: 3px; background: #24394a; overflow: hidden; }
@@ -56,7 +68,7 @@ aside section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .fuel p { margin-top: 4px; }
 .low .bar i { background: var(--danger); }
 .low p { color: var(--danger); }
-.orders { display: grid; gap: 6px; margin: 14px 0 12px; }
+.orders { display: grid; gap: 6px; margin: 10px 0; }
 .orders label { display: grid; grid-template-columns: 82px auto 1fr; align-items: center; gap: 8px; }
 .orders span { display: flex; }
 .orders input { width: 74px; text-align: center; font: inherit; color: var(--ink); background: #091520; border: 1px solid var(--line); border-width: 1px 0; padding: 4px; border-radius: 0; }
@@ -68,6 +80,7 @@ details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--quiet); }
 .sheet { width: 100%; font-size: 12px; margin-top: 6px; border-collapse: collapse; }
 .sheet th { text-align: left; font-weight: 400; }
+.sheet .part { padding-top: 8px; font-weight: 600; }
 .sheet td { text-align: right; padding: 1px 0 1px 8px; white-space: nowrap; }
 #log ol { list-style: none; margin: 6px 0 0; padding: 0; }
 #log li { display: flex; gap: 10px; padding: 3px 0; }
@@ -77,7 +90,7 @@ summary { cursor: pointer; color: var(--quiet); }
 @media (max-width: 760px) {
   main { flex-direction: column; }
   aside { width: auto; height: 45%; border-left: 0; border-top: 1px solid var(--line); overflow-y: auto; }
-  #panel, #log { overflow: visible; flex: none; }
+  #panel, #contacts, #log { overflow: visible; flex: none; }
   #credits, .clock #local { display: none; }
   #status { flex-wrap: wrap; gap: 0 16px; }
 }

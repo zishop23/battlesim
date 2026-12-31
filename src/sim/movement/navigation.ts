@@ -15,7 +15,9 @@ export function guide(u: Unit, turnRadius: number, tolerance: number): Guidance 
   for (;;) {
     const wp = nav.points[nav.next]!, after = nav.points[nav.next + 1];
     const d = distance(u.pos, wp), brg = bearing(u.pos, wp);
-    if (!after) {
+    if (!after && nav.loop) {
+      if (d <= Math.max(tolerance, turnRadius)) { nav.next = 0; if (nav.points.length > 1) continue; }
+    } else if (!after) {
       if (d <= tolerance) return { course: u.course, arrived: true, toGo: 0 };
     } else {
       const turn = Math.abs(turnBetween(brg, bearing(wp, after)));
@@ -25,6 +27,6 @@ export function guide(u: Unit, turnRadius: number, tolerance: number): Guidance 
     // A point inside the turning circle can never be reached by turning: run straight until it is outside.
     const rel = (turnBetween(u.course, brg) * Math.PI) / 180;
     const inside = Math.hypot(Math.abs(d * Math.sin(rel)) - turnRadius, d * Math.cos(rel)) < turnRadius * 0.98;
-    return { course: inside ? u.course : brg, arrived: false, toGo: after ? null : d };
+    return { course: inside ? u.course : brg, arrived: false, toGo: after || nav.loop ? null : d };
   }
 }

@@ -5,20 +5,21 @@ import { checkSheet } from '../sim/datasheet';
 import { type LatLon, bearing, distance } from '../sim/geo';
 import { FOOT, KNOT } from '../sim/measure';
 import type { Order } from '../sim/orders';
+import type { Contact } from '../sim/picture';
 import { GridTerrain } from '../sim/terrain';
 import { type Scenario, World, formatCourse } from '../sim/world';
 import { loadMap } from './basemap';
 import { LOCAL_OFFSET, formatDate, formatNm, formatPosition, formatTime, whole } from './format';
 import { attachMapInput } from './input';
 import { drawOverlay, shownPosition } from './overlay';
-import { EventLog, UnitList, UnitPanel } from './panel';
+import { ContactList, EventLog, UnitList, UnitPanel } from './panel';
 import { type Point, View } from './view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 async function start(): Promise<void> {
   const params = new URLSearchParams(location.search);
-  const scenario: Scenario = scenarioJson, side = scenario.playerSide;
+  const scenario = scenarioJson as unknown as Scenario, side = scenario.playerSide;
   const sheets = Object.values(import.meta.glob('../../data/units/*.json', { eager: true, import: 'default' })).map(checkSheet);
   const { terrain, base } = await loadMap(`${import.meta.env.BASE_URL}map/`, (m) => new GridTerrain(m.grids));
   const world = new World({ seed: Number(params.get('seed')) || 1, scenario, sheets, terrain });
@@ -28,9 +29,12 @@ async function start(): Promise<void> {
   const baseCtx = baseCanvas.getContext('2d')!, topCtx = topCanvas.getContext('2d')!;
   const view = new View(base.manifest.grids[0]!.bounds);
   let ratio = 1, baseStale = true, selected: string | null = null, symbols = false;
+  let contact: number | null = null, contacts: Contact[] = [], contactsAt = -1;
   let plot: LatLon[] | null = null, cursor: Point | null = null;
 
-  /** The player's screen shows only the player's own units; contacts from sensors arrive in step 2. */
+  const truthBeside = params.has('truth') ? side : null; // testing only
+
+  /** The player's screen shows the player's own units, and everyone else only as contacts. */
   const mine = () => world.units.filter((u) => u.side === side);
   const chosen = () => mine().find((u) => u.id === selected);
 
@@ -41,9 +45,20 @@ async function start(): Promise<void> {
   const beginPlot = () => { if (chosen()?.status === 'active') setPlot([]); };
   const finishPlot = () => { if (plot?.length) order({ type: 'route', points: plot }); setPlot(null); };
   const fit = () => { view.fit(); baseStale = true; };
-  const actions = { order, plot: beginPlot, centre, select };
+  const pickContact = (id: number) => { contact = contact === id ? null : id; };
+  const showContact = (id: number) => {
+    const c = contacts.find((x) => x.id === id), at = c?.estimate?.pos ?? c?.lines[0]?.from;
+    contact = id;
+    if (at) { view.centre(at); baseStale = true; }
+  };
+  const toggle = {
+    radar: () => { const u = chosen(); if (u) order({ type: 'radar', on: !u.sensors?.radar }); },
+    activeSonar: () => { const u = chosen(); if (u?.domain === 'surface') order({ type: 'activeSonar', on: !u.sensors?.pinging }); },
+    towedArray: () => { const u = chosen(), a = u?.sensors?.array; if (u?.domain === 'surface') order({ type: 'towedArray', out: a === 'stowed' || a === 'recovering' }); },
+  };
+  const actions = { order, plot: beginPlot, centre, select, toggle, pickContact, showContact };
 
-  const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), actions);
+  const panel = new UnitPanel($('panel'), world, actions), list = new UnitList($('units'), actions), contactList = new ContactList($('contacts'), world, actions);
   const log = new EventLog($('log'), $('alerts'), world, side, actions);
 
   new ResizeObserver(() => {
@@ -63,9 +78,13 @@ async function start(): Promise<void> {
     return near[(i + 1) % near.length]!.id;
   };
 
+  const contactAt = (p: Point): number | null => contacts
+    .flatMap((c) => { if (!c.estimate) return []; const s = view.toScreen(c.estimate.pos); return [{ id: c.id, d: Math.hypot(s.x - p.x, s.y - p.y) }]; })
+    .filter((c) => c.d < 22).sort((a, b) => a.d - b.d)[0]?.id ?? null;
+
   attachMapInput(topCanvas, view, {
     steer(p) { setPlot(null); order({ type: 'steer', toward: view.toMap(p) }); },
-    click(p) { if (plot) plot.push(view.toMap(p)); else { const id = unitAt(p); if (id) select(id); } },
+    click(p) { if (plot) plot.push(view.toMap(p)); else { const id = unitAt(p), c = contactAt(p); if (id) select(id); else contact = c; } },
     doubleClick(p) {
       if (!plot) { const id = unitAt(p); if (id) centre(id); return; }
       plot.pop(); // the second click of the pair added the same point again
@@ -105,6 +124,7 @@ async function start(): Promise<void> {
     '1': runAt(1), '2': runAt(60), '3': runAt(600), '4': runAt(3600), // as SUBSIM's 1-4
     Enter: finishPlot, Escape: () => setPlot(null), Backspace: () => { plot?.pop(); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
+    e: toggle.radar, a: toggle.activeSonar, t: toggle.towedArray,
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {
@@ -120,6 +140,7 @@ async function start(): Promise<void> {
   text('credits', 'Map: Natural Earth, NOAA ETOPO1, USGS');
   $('credits').title = base.manifest.credits.join('\n');
 
+  $('truth').hidden = truthBeside === null;
   select(mine()[0]?.id ?? null);
   let last = performance.now();
   const frame = (now: number) => {
@@ -127,8 +148,9 @@ async function start(): Promise<void> {
     last = now;
     if (baseStale) { base.draw(baseCtx, view, ratio); baseStale = false; }
     const at = cursor && view.toMap(cursor), u = chosen(), since = Math.min(World.STEP, time.pending);
-    drawOverlay(topCtx, { world, view, units: mine(), selected, symbols, since, plot, cursor: at }, ratio);
-    panel.update(u); list.update(mine(), selected); log.update();
+    if (contactsAt !== world.tick) { contacts = world.contacts(side); contactsAt = world.tick; }
+    drawOverlay(topCtx, { world, view, units: mine(), selected, symbols, contacts, contact, truthBeside, since, plot, cursor: at }, ratio);
+    panel.update(u); list.update(mine(), selected); contactList.update(contacts, contact, u); log.update();
 
     const ms = world.startMs + world.time * 1000;
     text('utc', `${formatDate(ms)}  ${formatTime(ms)} UTC`);

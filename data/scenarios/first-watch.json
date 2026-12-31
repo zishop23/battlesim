@@ -5,12 +5,151 @@
   "playerSide": "US",
   "units": [
     {
-      "id": "ddg-115", "side": "US", "name": "USS Rafael Peralta", "type": "ddg-51-flight-iia",
-      "lat": 25.9, "lon": 127.3, "course": 270, "speedKn": 0, "fuelFraction": 0.95
+      "id": "ddg-115",
+      "side": "US",
+      "name": "USS Rafael Peralta",
+      "type": "ddg-51-flight-iia",
+      "lat": 25.9,
+      "lon": 127.3,
+      "course": 270,
+      "speedKn": 0,
+      "fuelFraction": 0.95
     },
     {
-      "id": "mace-201", "side": "US", "name": "Mace 201", "type": "fa-18e",
-      "lat": 26.3, "lon": 126.8, "course": 250, "speedKn": 420, "altitudeFt": 25000, "fuelFraction": 1
+      "id": "mace-201",
+      "side": "US",
+      "name": "Mace 201",
+      "type": "fa-18e",
+      "lat": 26.3,
+      "lon": 126.8,
+      "course": 250,
+      "speedKn": 420,
+      "altitudeFt": 25000,
+      "fuelFraction": 1
+    },
+    {
+      "id": "m1",
+      "side": "neutral",
+      "name": "MV Pacific Grace",
+      "type": "evergreen-a-class",
+      "lat": 25.35,
+      "lon": 127.75,
+      "course": 235,
+      "speedKn": 18,
+      "route": [[24.3, 126.2], [21.4, 121.2], [19.5, 118.5]],
+      "fuelFraction": 0.7
+    },
+    {
+      "id": "m2",
+      "side": "neutral",
+      "name": "MV Ore Pioneer",
+      "type": "valemax",
+      "lat": 24.0,
+      "lon": 124.9,
+      "course": 20,
+      "speedKn": 13,
+      "route": [[25.6, 126.05], [28.8, 125.6], [31.5, 125.0]],
+      "fuelFraction": 0.5
+    },
+    {
+      "id": "m3",
+      "side": "neutral",
+      "name": "MT Gulf Fortune",
+      "type": "vlcc",
+      "lat": 23.9,
+      "lon": 126.4,
+      "course": 58,
+      "speedKn": 13,
+      "route": [[26.0, 129.9], [29.5, 133.5]],
+      "fuelFraction": 0.4
+    },
+    {
+      "id": "m4",
+      "side": "neutral",
+      "name": "MV Orient Dawn",
+      "type": "evergreen-a-class",
+      "lat": 26.9,
+      "lon": 125.7,
+      "course": 205,
+      "speedKn": 17,
+      "route": [[25.2, 124.7], [21.6, 121.4], [19.5, 118.8]],
+      "fuelFraction": 0.6
+    },
+    {
+      "id": "ddg-119",
+      "side": "PRC",
+      "name": "Guiyang",
+      "type": "type-052d",
+      "lat": 26.0,
+      "lon": 125.75,
+      "course": 150,
+      "speedKn": 15,
+      "route": [[25.35, 126.15], [26.2, 125.5]],
+      "loop": true,
+      "radar": false,
+      "towedArray": true,
+      "fuelFraction": 0.8
+    },
+    {
+      "id": "ffg-530",
+      "side": "PRC",
+      "name": "Xuzhou",
+      "type": "type-054a",
+      "lat": 25.6,
+      "lon": 124.6,
+      "course": 20,
+      "speedKn": 14,
+      "route": [[26.5, 124.9], [25.6, 124.6]],
+      "loop": true,
+      "towedArray": true,
+      "fuelFraction": 0.8
+    },
+    {
+      "id": "j16-1",
+      "side": "PRC",
+      "name": "J-16 patrol",
+      "type": "j-16",
+      "lat": 27.2,
+      "lon": 123.6,
+      "course": 120,
+      "speedKn": 450,
+      "altitudeFt": 28000,
+      "route": [[26.5, 125.0], [27.6, 123.3], [27.0, 122.6]],
+      "loop": true,
+      "fuelFraction": 0.95
+    },
+    {
+      "id": "kj500-1",
+      "side": "PRC",
+      "name": "KJ-500 patrol",
+      "type": "kj-500",
+      "lat": 27.4,
+      "lon": 122.6,
+      "course": 180,
+      "speedKn": 290,
+      "altitudeFt": 26000,
+      "route": [[26.4, 122.4], [27.7, 122.9]],
+      "loop": true,
+      "fuelFraction": 0.9
     }
-  ]
+  ],
+  "weather": {
+    "seaState": 3,
+    "windKn": 14,
+    "windToward": 225,
+    "rain": [
+      {
+        "lat": 26.05,
+        "lon": 126.35,
+        "radiusNm": 14,
+        "rate": 12
+      },
+      {
+        "lat": 25.0,
+        "lon": 123.6,
+        "radiusNm": 18,
+        "rate": 25
+      }
+    ]
+  }
 }

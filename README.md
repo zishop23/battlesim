@@ -15,6 +15,6 @@ A 2D theatre-level military simulation, in the browser. Play it at https://zisho
 
 `src/sim` is the simulation and runs without a browser; `src/ui` draws it and takes input; `data/` holds one data sheet per unit type and the scenarios. Pushing to `main` tests, builds and publishes the page.
 
-`?seed=5` in the address picks a different run; without it the seed is 1.
+`?seed=5` in the address picks a different run; without it the seed is 1. `?truth` shows where everyone really is, for testing only.
 
 Map: Natural Earth; NOAA ETOPO1; SRTM and GMTED2010 courtesy of the U.S. Geological Survey.

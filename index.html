@@ -26,6 +26,7 @@
     <div id="map">
       <canvas id="base"></canvas>
       <canvas id="overlay" tabindex="0" aria-label="Theatre map"></canvas>
+      <div id="truth" hidden>Truth view, for testing only: lilac outlines show where everyone really is.</div>
       <div id="alerts" role="alert"></div>
       <div id="plotting" hidden>
         <span>Click the map to add waypoints.</span>
@@ -34,12 +35,13 @@
       <div id="help" hidden>
         <table>
           <tr><th>Right-click</th><td>Turn the selected unit toward that point. Control+click and Option+click do the same.</td></tr>
-          <tr><th>Click</th><td>Select a unit</td></tr>
+          <tr><th>Click</th><td>Select a unit or a contact. The ring round a contact is where it probably is.</td></tr>
           <tr><th>Drag, scroll or pinch</th><td>Move the map, zoom</td></tr>
           <tr><th>R</th><td>Plot a route. Enter gives the order, Backspace removes a point, Escape cancels.</td></tr>
           <tr><th>← →</th><td>Course 5° left or right (1° with Shift)</td></tr>
           <tr><th>↑ ↓</th><td>Speed up or down</td></tr>
           <tr><th>Page Up, Page Down</th><td>Altitude 1,000 ft up or down</td></tr>
+          <tr><th>E, A, T</th><td>Radar, active sonar, towed array</td></tr>
           <tr><th>X</th><td>All stop (ship) or circle here (aircraft)</td></tr>
           <tr><th>Space, + and −</th><td>Pause, time compression</td></tr>
           <tr><th>1, 2, 3, 4</th><td>Run at 1×, 60×, 600×, 3600×</td></tr>
@@ -52,6 +54,7 @@
     <aside>
       <section id="units" aria-label="Your units"></section>
       <section id="panel" aria-label="Selected unit"></section>
+      <section id="contacts" aria-label="Contacts"></section>
       <section id="log" aria-label="Event log"></section>
     </aside>
   </main>

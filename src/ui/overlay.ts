@@ -2,17 +2,22 @@ import { type LatLon, destination, greatCirclePath } from '../sim/geo';
 import { KNOT, NM } from '../sim/measure';
 import { waterNeeded } from '../sim/movement/surface';
 import { firstShoal } from '../sim/terrain';
+import type { Contact } from '../sim/picture';
 import type { Unit } from '../sim/unit';
 import type { World } from '../sim/world';
 import places from '../../data/places.json';
+import { drawContact } from './contacts';
 import { drawSilhouette, drawSymbol } from './silhouette';
+import { drawTruth } from './truth';
 import type { View } from './view';
 
-export const SIDE_COLOUR: Record<string, string> = { US: '#5cc8ff' };
-const OTHER_SIDE = '#ff5a50', ROUTE = '#ffc14d', DANGER = '#ff5f6d', GRID = '#b9d3e020', INK = '#c9d8e0';
+const FRIEND = '#5cc8ff', ROUTE = '#ffc14d', DANGER = '#ff5f6d', GRID = '#b9d3e020', INK = '#c9d8e0';
 
 export interface OverlayState {
   world: World; view: View; units: Unit[]; selected: string | null; symbols: boolean;
+  contacts: Contact[]; contact: number | null;
+  /** The player's side when the testing-only truth view is on. */
+  truthBeside: string | null;
   /** Seconds since the last simulation step. */
   since: number;
   /** Route being plotted, and where the cursor is. */
@@ -32,10 +37,14 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, s: OverlayState, rati
   drawGrid(ctx, view);
   drawPlaces(ctx, view);
   for (const u of s.units) if (u.nav.kind === 'route') drawUnitRoute(ctx, s, u);
+  for (const c of s.contacts) if (c.id !== s.contact) drawContact(ctx, view, s.world, c, false, s.symbols);
+  if (s.truthBeside !== null) drawTruth(ctx, view, s.world, s.truthBeside);
   if (s.plot) drawPlot(ctx, s);
   for (const u of s.units) if (u.id !== s.selected) drawUnit(ctx, s, u);
   const sel = s.units.find((u) => u.id === s.selected);
   if (sel) drawUnit(ctx, s, sel);
+  const c = s.contacts.find((x) => x.id === s.contact);
+  if (c) drawContact(ctx, view, s.world, c, true, s.symbols);
   drawScaleBar(ctx, view);
 }
 
@@ -144,7 +153,7 @@ function drawPlot(ctx: CanvasRenderingContext2D, s: OverlayState): void {
 
 function drawUnit(ctx: CanvasRenderingContext2D, s: OverlayState, u: Unit): void {
   const pos = shownPosition(u, s.since), { x, y } = s.view.toScreen(pos), sheet = s.world.performance(u).sheet;
-  const colour = u.status === 'lost' ? '#8a949b' : SIDE_COLOUR[u.side] ?? OTHER_SIDE;
+  const colour = u.status === 'lost' ? '#8a949b' : FRIEND;
   ctx.save();
   ctx.translate(x, y);
   if (u.speed > 0) { // heading line: longer when faster

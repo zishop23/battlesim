@@ -1,0 +1,695 @@
+{
+  "id": "type-054a",
+  "name": "Type 054A frigate (Jiangkai II)",
+  "shortName": "Type 054A",
+  "symbol": "FFG",
+  "domain": "surface",
+  "role": "Guided-missile frigate",
+  "notes": "Public estimates; China publishes little.",
+  "country": "CN",
+  "category": "warship",
+  "figures": {
+    "displacement": {
+      "value": 4050,
+      "min": 3963,
+      "max": 4100,
+      "unit": "t",
+      "source": "Wikipedia and others: 3,963-4,053 t full load, seen in search results Dec 2026"
+    },
+    "maxSpeed": {
+      "value": 27,
+      "min": 27,
+      "max": 28,
+      "unit": "kn",
+      "source": "Janes: 27 kn, seen in search results Dec 2026"
+    },
+    "cruiseSpeed": {
+      "value": 18,
+      "min": 18,
+      "max": 18,
+      "unit": "kn",
+      "source": "Range is quoted at 18 kn"
+    },
+    "acceleration": {
+      "value": 0.18,
+      "min": 0.1,
+      "max": 0.25,
+      "unit": "m/s2",
+      "source": "Estimate from engine power and displacement"
+    },
+    "deceleration": {
+      "value": 0.1,
+      "min": 0.05,
+      "max": 0.2,
+      "unit": "m/s2",
+      "source": "Estimate: easing down on hull drag"
+    },
+    "turnRadius": {
+      "value": 310,
+      "min": 260,
+      "max": 380,
+      "unit": "m",
+      "source": "Estimate: tactical diameter of about 4.5 ship lengths"
+    },
+    "turnSpeedLoss": {
+      "value": 0.15,
+      "min": 0.1,
+      "max": 0.2,
+      "unit": "ratio",
+      "source": "Estimate for this kind of hull"
+    },
+    "twistRate": {
+      "value": 0.3,
+      "min": 0.2,
+      "max": 0.5,
+      "unit": "deg/s",
+      "source": "Estimate: turning on the spot with two shafts"
+    },
+    "draft": {
+      "value": 5,
+      "min": 5,
+      "max": 5.5,
+      "unit": "m",
+      "source": "Several: 5 m, seen in search results Dec 2026"
+    },
+    "mastHeight": {
+      "value": 34,
+      "min": 30,
+      "max": 39,
+      "unit": "m",
+      "source": "Estimate from public profile drawings"
+    },
+    "fuelCapacity": {
+      "value": 400,
+      "min": 340,
+      "max": 480,
+      "unit": "t",
+      "source": "Estimate: burn at 18 kn times the published range"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    }
+  },
+  "curves": {
+    "fuelBurn": {
+      "xUnit": "kn",
+      "unit": "kg/h",
+      "source": "Estimate through 3,800 nm at 18 kn (Janes, seen in search results Dec 2026); four diesels",
+      "points": [
+        [0, 450, 396.0, 504.0],
+        [10, 900, 792.0, 1008.0],
+        [15, 1350, 1188.0, 1512.0],
+        [18, 1900, 1672.0, 2128.0],
+        [23, 3300, 2904.0, 3696.0],
+        [27, 5000, 4400.0, 5600.0],
+        [28, 5500, 4840.0, 6160.0]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {
+      "toneStrength": {
+        "value": -5,
+        "min": -7,
+        "max": -3,
+        "unit": "dB",
+        "source": "Steady machinery tones against broadband noise: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      }
+    },
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Skolnik's ship formula (NRL 1973, 52 f^1/2 D^3/2) gives about 44 dBsm at S-band; cut by about 10-20 dB for its sloped sides, an estimate. Formula seen in search results Dec 2026",
+        "points": [
+          [0, 26, 18, 34],
+          [30, 23, 15, 31],
+          [60, 27, 19, 35],
+          [80, 33, 25, 41],
+          [90, 42, 34, 50],
+          [100, 33, 25, 41],
+          [120, 27, 19, 35],
+          [150, 24, 16, 32],
+          [180, 28, 20, 36]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 1000, 500.0, 2000],
+          [90, 4000, 2000.0, 8000],
+          [180, 2500, 1250.0, 5000]
+        ]
+      },
+      "sonarEcho": {
+        "xUnit": "deg",
+        "unit": "dB",
+        "source": "SUBSIM's echo-by-angle law for submarines, 3 dB stronger for a ship this size: strongest side-on, weakest end-on",
+        "points": [
+          [0, 11.0, 8.0, 14.0],
+          [15, 12.5, 9.5, 15.5],
+          [30, 15.51, 12.51, 18.51],
+          [45, 17.44, 14.44, 20.44],
+          [60, 18.82, 15.82, 21.82],
+          [75, 22.4, 19.4, 25.4],
+          [90, 25.0, 22.0, 28.0],
+          [105, 22.4, 19.4, 25.4],
+          [120, 18.82, 15.82, 21.82],
+          [135, 17.44, 14.44, 20.44],
+          [150, 15.51, 12.51, 18.51],
+          [165, 12.5, 9.5, 15.5],
+          [180, 11.0, 8.0, 14.0]
+        ]
+      },
+      "noise": {
+        "xUnit": "kn",
+        "unit": "dB",
+        "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): Type 054A 155 dB at 15 kn; rises as 22 log10(speed/15 kn), SUBSIM, the owner's tuned submarine game (its own dB scale)",
+        "points": [
+          [3, 139.62, 136.62, 142.62],
+          [5, 144.5, 141.5, 147.5],
+          [8, 148.99, 145.99, 151.99],
+          [12, 152.87, 149.87, 155.87],
+          [15, 155.0, 152.0, 158.0],
+          [20, 157.75, 154.75, 160.75],
+          [25, 159.88, 156.88, 162.88],
+          [27, 160.62, 157.62, 163.62]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "type-382",
+      "kind": "radar",
+      "name": "Type 382",
+      "measuresHeight": true,
+      "alsoFitted": "Chinese amphibious ships and carriers",
+      "figures": {
+        "frequency": {
+          "value": 3.2,
+          "min": 2.7,
+          "max": 3.5,
+          "unit": "GHz",
+          "source": "S-band 3D search radar; fit confirmed by Wikipedia and Janes, seen in search results Dec 2026"
+        },
+        "power": {
+          "value": 125,
+          "min": 120,
+          "max": 130,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 170,
+          "min": 120,
+          "max": 230,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 135,
+          "min": 135,
+          "max": 135,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2,
+          "min": 1.7,
+          "max": 2.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 45,
+          "min": 39,
+          "max": 51,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 30,
+          "min": 25.5,
+          "max": 34.5,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.25,
+          "min": 0.125,
+          "max": 0.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "nav-ship",
+      "kind": "radar",
+      "name": "warship navigation radar",
+      "alsoFitted": "most Chinese warships",
+      "figures": {
+        "frequency": {
+          "value": 9.4,
+          "min": 9.3,
+          "max": 9.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 105,
+          "min": 102,
+          "max": 108,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 20,
+          "min": 12,
+          "max": 30,
+          "unit": "km",
+          "source": "Estimate for this class of radar. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 48,
+          "min": 48,
+          "max": 48,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.3,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 30,
+          "min": 15.0,
+          "max": 60,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 10,
+          "min": 4,
+          "max": 16,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 26,
+          "min": 22.099999999999998,
+          "max": 29.9,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.4,
+          "min": 0.2,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 30,
+          "min": 15.0,
+          "max": 60,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "type-922",
+      "kind": "esm",
+      "name": "Type 922-1 radar warning receiver",
+      "figures": {
+        "sensitivity": {
+          "value": -58,
+          "min": -66,
+          "max": -50,
+          "unit": "dBm",
+          "source": "Estimate for a shipboard intercept receiver; no published figure"
+        },
+        "height": {
+          "value": 24,
+          "min": 20.4,
+          "max": 27.599999999999998,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 2.5,
+          "min": 1.25,
+          "max": 5.0,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    },
+    {
+      "id": "hull",
+      "kind": "sonar",
+      "name": "Hull medium-frequency sonar",
+      "mount": "hull",
+      "figures": {
+        "gain": {
+          "value": 16,
+          "min": 14,
+          "max": 18,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): Type 054A 16 dB"
+        },
+        "listenFrequency": {
+          "value": 1500,
+          "min": 1500,
+          "max": 1500,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): pitch a hull sonar mostly works with"
+        },
+        "selfNoise": {
+          "value": 56,
+          "min": 54,
+          "max": 58,
+          "unit": "dB",
+          "source": "Own ship's noise at the sonar at 10 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 30,
+          "min": 30,
+          "max": 30,
+          "unit": "dB",
+          "source": "For each tenfold speed: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.5,
+          "min": 0.4,
+          "max": 0.8,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 8,
+          "min": 7,
+          "max": 10,
+          "unit": "m",
+          "source": "Below the keel: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAhead": {
+          "value": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "deg",
+          "source": "None"
+        },
+        "blindAstern": {
+          "value": 60,
+          "min": 50,
+          "max": 70,
+          "unit": "deg",
+          "source": "Own propellers and wake: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "pingLevel": {
+          "value": 230,
+          "min": 227,
+          "max": 231,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 230 dB, 5 kHz for escorts"
+        },
+        "pingFrequency": {
+          "value": 5000,
+          "min": 4000.0,
+          "max": 5500.0,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 230 dB, 5 kHz for escorts"
+        }
+      }
+    },
+    {
+      "id": "towed",
+      "kind": "sonar",
+      "name": "Towed array and variable-depth sonar",
+      "mount": "towed",
+      "figures": {
+        "gain": {
+          "value": 24,
+          "min": 22,
+          "max": 26,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): 24 dB; a towed array is reported on later ships, seen in search results Dec 2026"
+        },
+        "listenFrequency": {
+          "value": 400,
+          "min": 400,
+          "max": 400,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoise": {
+          "value": 46,
+          "min": 44,
+          "max": 48,
+          "unit": "dB",
+          "source": "Tow ship heard down the cable at 10 kn, 10 dB below the hull sonar; flow noise adds 2.5 dB per knot above 12 kn: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "selfNoiseSlope": {
+          "value": 30,
+          "min": 30,
+          "max": 30,
+          "unit": "dB",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "beamwidth": {
+          "value": 3,
+          "min": 3,
+          "max": 3,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.25,
+          "max": 0.5,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "depth": {
+          "value": 300,
+          "min": 250,
+          "max": 350,
+          "unit": "m",
+          "source": "Deepest it is towed; normally just below the layer: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAhead": {
+          "value": 15,
+          "min": 12,
+          "max": 20,
+          "unit": "deg",
+          "source": "Tow ship in the way: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "blindAstern": {
+          "value": 8,
+          "min": 8,
+          "max": 12,
+          "unit": "deg",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamTime": {
+          "value": 5,
+          "min": 4,
+          "max": 7,
+          "unit": "min",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "streamSpeed": {
+          "value": 15,
+          "min": 15,
+          "max": 15,
+          "unit": "kn",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "pingLevel": {
+          "value": 228,
+          "min": 225,
+          "max": 231,
+          "unit": "dB",
+          "source": "Variable-depth sonar: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        },
+        "pingFrequency": {
+          "value": 3000,
+          "min": 2500,
+          "max": 3500,
+          "unit": "Hz",
+          "source": "SUBSIM, the owner's tuned submarine game (its own dB scale)"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 134,
+    "source": "Drawn in-house from public overhead photographs: 134 m long, 16 m beam",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 67],
+          [1.4, 62],
+          [3.6, 51],
+          [5.8, 37],
+          [7.4, 20],
+          [8, 2],
+          [8, -38],
+          [7.6, -56],
+          [7, -67],
+          [0, -67]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 46],
+          [1.3, 45],
+          [1.3, 41.5],
+          [0.3, 41],
+          [0.25, 49],
+          [0, 49]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-3.4, 37],
+          [3.4, 37],
+          [3.4, 28],
+          [-3.4, 28]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 24],
+          [5, 22],
+          [7, 17],
+          [7, 8],
+          [5, 5],
+          [0, 5]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-2.4, 1],
+          [2.4, 1],
+          [2.4, -6],
+          [-2.4, -6]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-3, -13],
+          [3, -13],
+          [3, -23],
+          [-3, -23]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-5.8, -26],
+          [5.8, -26],
+          [5.8, -40],
+          [-5.8, -40]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, -43],
+          [7, -43],
+          [6.6, -64],
+          [0, -64]
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import type { DataSheet, Domain } from '../sim/datasheet';
+import type { Affiliation } from '../sim/picture';
 
 const paths = new Map<string, { hull: Path2D; detail: Path2D }>();
 
@@ -36,7 +37,7 @@ export function drawSilhouette(ctx: CanvasRenderingContext2D, sheet: DataSheet, 
   return size;
 }
 
-/** Standard military map symbol (friendly frames; other sides' frames come with step 2's contacts). */
+/** Standard military map symbol for the player's own units. */
 export function drawSymbol(ctx: CanvasRenderingContext2D, sheet: DataSheet, colour: string): number {
   ctx.beginPath();
   if (sheet.domain === 'air') { ctx.moveTo(-13, 11); ctx.lineTo(-13, 0); ctx.arc(0, 0, 13, Math.PI, 0); ctx.lineTo(13, 11); }
@@ -46,4 +47,17 @@ export function drawSymbol(ctx: CanvasRenderingContext2D, sheet: DataSheet, colo
   ctx.fillStyle = colour; ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(sheet.symbol, 0, 1);
   return 30;
+}
+
+/** Standard map frames for contacts: diamond hostile, square neutral, clover unknown; aircraft frames are open below. */
+export function drawFrame(ctx: CanvasRenderingContext2D, domain: Domain, who: Affiliation, code: string, colour: string): number {
+  const air = domain === 'air';
+  ctx.beginPath();
+  if (who === 'hostile') { if (air) { ctx.moveTo(-12, 11); ctx.lineTo(-12, 0); ctx.lineTo(0, -14); ctx.lineTo(12, 0); ctx.lineTo(12, 11); } else { ctx.moveTo(0, -16); ctx.lineTo(16, 0); ctx.lineTo(0, 16); ctx.lineTo(-16, 0); ctx.closePath(); } }
+  else if (who === 'neutral') { ctx.moveTo(-12, 12); ctx.lineTo(-12, -12); ctx.lineTo(12, -12); ctx.lineTo(12, 12); if (!air) ctx.closePath(); }
+  else if (air) { ctx.moveTo(-7, 9); ctx.arc(-7, 1, 7, Math.PI / 2, Math.PI * 1.5); ctx.arc(0, -6, 7, Math.PI, 0); ctx.arc(7, 1, 7, -Math.PI / 2, Math.PI / 2); }
+  else { ctx.arc(0, -7, 7, Math.PI, 0); ctx.arc(7, 0, 7, -Math.PI / 2, Math.PI / 2); ctx.arc(0, 7, 7, 0, Math.PI); ctx.arc(-7, 0, 7, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); }
+  ctx.fillStyle = '#0b1b28cc'; ctx.fill(); ctx.strokeStyle = colour; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = colour; ctx.font = `600 ${code.length > 2 ? 9 : 11}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(code, 0, 1);
+  return 28;
 }

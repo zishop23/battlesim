@@ -1,0 +1,387 @@
+{
+  "id": "j-16",
+  "name": "Shenyang J-16 strike fighter",
+  "shortName": "J-16",
+  "symbol": "FTR",
+  "domain": "air",
+  "role": "Two-seat strike fighter",
+  "notes": "Public estimates. Shares its airframe with the Su-30 family.",
+  "country": "CN",
+  "category": "fighter",
+  "figures": {
+    "emptyMass": {
+      "value": 17700,
+      "min": 17700,
+      "max": 18700,
+      "unit": "kg",
+      "source": "Wikipedia: 17,700 kg; aerocorner: 18,700 kg, seen in search results Dec 2026"
+    },
+    "zeroFuelMass": {
+      "value": 18600,
+      "min": 18200,
+      "max": 19600,
+      "unit": "kg",
+      "source": "Estimate: empty mass plus crew, pylons and self-defence missiles"
+    },
+    "fuelCapacity": {
+      "value": 9400,
+      "min": 9000,
+      "max": 10000,
+      "unit": "kg",
+      "source": "Estimate: Su-30 family internal fuel; a forum post puts it at about 10 t, seen in search results Dec 2026"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    },
+    "cruiseSpeed": {
+      "value": 480,
+      "min": 460,
+      "max": 510,
+      "unit": "kn",
+      "source": "Estimate"
+    },
+    "cruiseAltitude": {
+      "value": 35000,
+      "min": 30000,
+      "max": 40000,
+      "unit": "ft",
+      "source": "Estimate"
+    },
+    "ceiling": {
+      "value": 56000,
+      "min": 52000,
+      "max": 57000,
+      "unit": "ft",
+      "source": "Estimate from the Su-30 family"
+    },
+    "climbRateMax": {
+      "value": 35000,
+      "min": 25000,
+      "max": 45000,
+      "unit": "ft/min",
+      "source": "Estimate from the Su-30 family"
+    },
+    "descentRateMax": {
+      "value": 8000,
+      "min": 6000,
+      "max": 15000,
+      "unit": "ft/min",
+      "source": "Estimate"
+    },
+    "turnLoad": {
+      "value": 2,
+      "min": 1.5,
+      "max": 2.5,
+      "unit": "g",
+      "source": "Estimate: ordinary manoeuvring, not combat"
+    },
+    "wingArea": {
+      "value": 62,
+      "min": 62,
+      "max": 62.1,
+      "unit": "m2",
+      "source": "Several databases: 62 m², seen in search results Dec 2026"
+    },
+    "zeroLiftDrag": {
+      "value": 0.0245,
+      "min": 0.022,
+      "max": 0.028,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "inducedDrag": {
+      "value": 0.13,
+      "min": 0.115,
+      "max": 0.15,
+      "unit": "",
+      "source": "Estimate from its wing shape"
+    },
+    "maxLift": {
+      "value": 1.7,
+      "min": 1.5,
+      "max": 1.9,
+      "unit": "",
+      "source": "Estimate"
+    },
+    "thrustDry": {
+      "value": 160000,
+      "min": 150000,
+      "max": 178000,
+      "unit": "N",
+      "source": "Estimate: two WS-10B without afterburner"
+    },
+    "thrustAfterburner": {
+      "value": 270000,
+      "min": 264000,
+      "max": 288000,
+      "unit": "N",
+      "source": "Wikipedia: two WS-10B at 135 kN; others up to 144 kN, seen in search results Dec 2026"
+    },
+    "sfcDry": {
+      "value": 0.78,
+      "min": 0.72,
+      "max": 0.84,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "sfcAfterburner": {
+      "value": 1.95,
+      "min": 1.85,
+      "max": 2.1,
+      "unit": "lb/lbf/h",
+      "source": "Estimate for engines of this class"
+    },
+    "idleFuelFlow": {
+      "value": 700,
+      "min": 550,
+      "max": 900,
+      "unit": "kg/h",
+      "source": "Estimate"
+    }
+  },
+  "curves": {
+    "maxMach": {
+      "xUnit": "ft",
+      "unit": "mach",
+      "source": "Estimate: Mach 2 at height (Wikipedia, seen in search results Dec 2026), about 1.1 at sea level",
+      "points": [
+        [0, 1.1, 1, 1.15],
+        [20000, 1.5, 1.4, 1.6],
+        [36000, 2, 1.9, 2.1],
+        [50000, 1.9, 1.7, 2],
+        [57000, 1.3, 1.1, 1.5]
+      ]
+    },
+    "waveDrag": {
+      "xUnit": "mach",
+      "unit": "ratio",
+      "source": "Estimate: same shape as the F/A-18E's",
+      "points": [
+        [0, 1, 1, 1],
+        [0.85, 1, 1, 1],
+        [0.92, 1.25, 1.15, 1.35],
+        [1.0, 2.0, 1.8, 2.2],
+        [1.1, 2.3, 2.1, 2.5],
+        [1.4, 2.2, 2.0, 2.4],
+        [1.8, 2.0, 1.8, 2.2]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: a Flanker-size airframe with some absorbent paint; no published figure found",
+        "points": [
+          [0, 7, -1, 12],
+          [30, 9, 1, 14],
+          [60, 13, 5, 18],
+          [80, 18, 10, 23],
+          [90, 23, 15, 28],
+          [100, 18, 10, 23],
+          [120, 14, 6, 19],
+          [150, 12, 4, 17],
+          [180, 13, 5, 18]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 60, 30.0, 120],
+          [90, 250, 125.0, 500],
+          [180, 1500, 750.0, 3000]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "j16-aesa",
+      "kind": "radar",
+      "name": "J-16 active-array radar",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 9.5,
+          "min": 8.5,
+          "max": 10.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 107,
+          "min": 102,
+          "max": 111,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 120,
+          "min": 80,
+          "max": 170,
+          "unit": "km",
+          "source": "Estimate; an active array is confirmed, its range is not published, seen in search results Dec 2026. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 110,
+          "min": 110,
+          "max": 110,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 2.8,
+          "min": 2.4,
+          "max": 3.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 58,
+          "min": 52,
+          "max": 64,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 5,
+          "min": 5,
+          "max": 5,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.15,
+          "max": 0.6,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "rwr",
+      "kind": "esm",
+      "name": "J-16 radar warning receiver",
+      "figures": {
+        "sensitivity": {
+          "value": -50,
+          "min": -60,
+          "max": -42,
+          "unit": "dBm",
+          "source": "Estimate for a fighter's warning receiver; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 21.9,
+    "source": "Drawn in-house from public three-view drawings of the Flanker family: 21.9 m long, 14.7 m span",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 10.9],
+          [0.35, 9.6],
+          [0.75, 7.8],
+          [0.95, 5.6],
+          [1.5, 3.8],
+          [2.3, 1.6],
+          [3.1, 0.2],
+          [7.1, -3.6],
+          [7.35, -5.4],
+          [3.2, -5.2],
+          [2.7, -6],
+          [2.75, -7.1],
+          [4.95, -9],
+          [4.95, -10.2],
+          [2.6, -9.6],
+          [1.9, -9.4],
+          [1.8, -10.1],
+          [0.9, -10.1],
+          [0.75, -8.6],
+          [0.35, -8.6],
+          [0.25, -11],
+          [0, -11]
+        ]
+      },
+      {
+        "role": "detail",
+        "half": [
+          [0, 8.2],
+          [0.42, 7.6],
+          [0.5, 6],
+          [0.3, 4.2],
+          [0, 3.9]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [2.3, -5.2],
+          [2.55, -5.2],
+          [2.65, -9],
+          [2.45, -9]
+        ],
+        "bothSides": true
+      }
+    ]
+  }
+}

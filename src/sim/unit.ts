@@ -7,7 +7,7 @@ export type Side = string;
 export type NavOrder =
   | { kind: 'none' }                                      // keep the present heading
   | { kind: 'course'; course: number }
-  | { kind: 'route'; points: LatLon[]; next: number }
+  | { kind: 'route'; points: LatLon[]; next: number; /** Go round again from the first point. */ loop?: boolean }
   | { kind: 'hold' };                                     // aircraft: circle here
 
 /** Everything that changes about a unit. Plain data only, so the world can be compared, replayed and later saved. */
@@ -33,4 +33,16 @@ export interface Unit {
   nav: NavOrder;
   orderedSpeed: number;
   orderedAltitude: number;
+  sensors: SensorState;
+}
+
+/** What the crew has switched on or put in the water. */
+export interface SensorState {
+  /** Radars transmitting. */
+  radar: boolean;
+  /** Active sonar pinging. */
+  pinging: boolean;
+  array: 'none' | 'stowed' | 'streaming' | 'out' | 'recovering';
+  /** Simulated second at which streaming or recovery finishes. */
+  arrayReady: number;
 }

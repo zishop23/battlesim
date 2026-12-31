@@ -168,6 +168,168 @@
       ]
     }
   },
+  "country": "US",
+  "category": "fighter",
+  "signatures": {
+    "figures": {},
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: forum figures of about 1 m² head-on, seen in search results Dec 2026; other angles by judgement",
+        "points": [
+          [0, 0, -8, 5],
+          [30, 3, -5, 8],
+          [60, 8, 0, 13],
+          [80, 14, 6, 19],
+          [90, 20, 12, 25],
+          [100, 14, 6, 19],
+          [120, 9, 1, 14],
+          [150, 7, -1, 12],
+          [180, 9, 1, 14]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 40, 20.0, 80],
+          [90, 150, 75.0, 300],
+          [180, 1000, 500.0, 2000]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "apg-79",
+      "kind": "radar",
+      "name": "AN/APG-79",
+      "measuresHeight": true,
+      "figures": {
+        "frequency": {
+          "value": 9.7,
+          "min": 8.5,
+          "max": 10.5,
+          "unit": "GHz",
+          "source": "Estimate for this class of radar"
+        },
+        "power": {
+          "value": 105,
+          "min": 100,
+          "max": 110,
+          "unit": "dBm",
+          "source": "Estimate for this class of radar. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 110,
+          "min": 80,
+          "max": 150,
+          "unit": "km",
+          "source": "Wikipedia: up to 150 km, target size not given, seen in search results Dec 2026; 1 m² figure is an estimate. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 100,
+          "min": 100,
+          "max": 100,
+          "unit": "nm",
+          "source": "Estimate: set beside the published figure of up to 150 km"
+        },
+        "beamwidth": {
+          "value": 3,
+          "min": 2.5,
+          "max": 3.5,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 15,
+          "min": 7.5,
+          "max": 30,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 60,
+          "min": 54,
+          "max": 66,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "fieldOfView": {
+          "value": 60,
+          "min": 60,
+          "max": 60,
+          "unit": "deg",
+          "source": "Either side of the nose: Estimate for this class of radar"
+        },
+        "lookTime": {
+          "value": 5,
+          "min": 5,
+          "max": 5,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.3,
+          "min": 0.15,
+          "max": 0.6,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 60,
+          "min": 30.0,
+          "max": 120,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    },
+    {
+      "id": "alr-67",
+      "kind": "esm",
+      "name": "AN/ALR-67(V)3",
+      "figures": {
+        "sensitivity": {
+          "value": -50,
+          "min": -60,
+          "max": -42,
+          "unit": "dBm",
+          "source": "Estimate for a fighter's warning receiver; no published figure"
+        },
+        "height": {
+          "value": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "unit": "m",
+          "source": "At the aircraft's own height"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting"
+        },
+        "bearingError": {
+          "value": 5,
+          "min": 2.5,
+          "max": 10,
+          "unit": "deg",
+          "source": "Estimate for this class of receiver"
+        }
+      }
+    }
+  ],
   "silhouette": {
     "length": 18.31,
     "source": "Drawn in-house from public three-view drawings: 60.1 ft long, 44.7 ft span",

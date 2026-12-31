@@ -14,6 +14,9 @@ export class Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
+  /** Bell curve with mean 0 and spread 1. */
+  gauss(): number { return Math.sqrt(-2 * Math.log(1 - this.next())) * Math.cos(2 * Math.PI * this.next()); }
+
   /**
    * An independent stream named by a label. Each subject (a type's performance, a sensor)
    * gets its own, so adding a new one later does not change the draws of the others.

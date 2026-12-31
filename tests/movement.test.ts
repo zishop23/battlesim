@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { distance, turnBetween } from '../src/sim/geo';
 import { FOOT, KNOT, NM, POUND } from '../src/sim/measure';
 import { cruiseBurn, speedLimits } from '../src/sim/movement/air';
-import { DDG, FA18, deepSea, lone, nm, realMap, record, scenario } from './helpers';
+import { FA18, deepSea, lone, nm, realMap, record, scenario, SHEETS } from './helpers';
 import { World } from '../src/sim/world';
 
 const until = (w: World, done: () => boolean, max = 1e6) => { while (!done()) { if (w.tick > max) throw new Error('never happened'); w.step(); } return w.time; };
@@ -189,7 +189,7 @@ describe('many seeded runs', () => {
   it('spreads performance within the data sheet ranges', () => {
     const ranges: number[] = [], jets: number[] = [];
     for (let seed = 1; seed <= 200; seed++) {
-      const w = new World({ seed, scenario, sheets: [DDG, FA18], terrain: deepSea });
+      const w = new World({ seed, scenario, sheets: SHEETS, terrain: deepSea });
       const [ship, jetU] = [w.units[0]!, w.units[1]!];
       const p = w.performance(ship);
       ranges.push(nm(p.get('fuelCapacity') / p.at('fuelBurn', 20 * KNOT) * 20 * KNOT));

@@ -1,0 +1,496 @@
+{
+  "id": "evergreen-a-class",
+  "name": "Evergreen A-class container ship",
+  "shortName": "A-class",
+  "symbol": "M",
+  "domain": "surface",
+  "role": "Container ship",
+  "notes": "The largest container ships afloat, 24,000 containers.",
+  "country": "civil",
+  "category": "merchant ship",
+  "figures": {
+    "displacement": {
+      "value": 300000,
+      "min": 250000,
+      "max": 315000,
+      "unit": "t",
+      "source": "Estimate: about 235,000 t of cargo capacity plus the ship"
+    },
+    "maxSpeed": {
+      "value": 22.6,
+      "min": 22,
+      "max": 23,
+      "unit": "kn",
+      "source": "Several: 22.6 kn, seen in search results Dec 2026"
+    },
+    "cruiseSpeed": {
+      "value": 18,
+      "min": 18,
+      "max": 18,
+      "unit": "kn",
+      "source": "Estimate: usual slow steaming"
+    },
+    "acceleration": {
+      "value": 0.03,
+      "min": 0.02,
+      "max": 0.04,
+      "unit": "m/s2",
+      "source": "Estimate from engine power and displacement"
+    },
+    "deceleration": {
+      "value": 0.02,
+      "min": 0.01,
+      "max": 0.03,
+      "unit": "m/s2",
+      "source": "Estimate: easing down on hull drag"
+    },
+    "turnRadius": {
+      "value": 700,
+      "min": 600,
+      "max": 850,
+      "unit": "m",
+      "source": "Estimate: tactical diameter of about 3.5 ship lengths, the limit for new merchant ships being 5"
+    },
+    "turnSpeedLoss": {
+      "value": 0.35,
+      "min": 0.25,
+      "max": 0.45,
+      "unit": "ratio",
+      "source": "Estimate for this kind of hull"
+    },
+    "twistRate": {
+      "value": 0.03,
+      "min": 0.02,
+      "max": 0.05,
+      "unit": "deg/s",
+      "source": "Estimate: one propeller and a bow thruster, very slow on the spot"
+    },
+    "draft": {
+      "value": 16,
+      "min": 14,
+      "max": 17,
+      "unit": "m",
+      "source": "VesselFinder: 16.7 m under way; 17 m at most, seen in search results Dec 2026"
+    },
+    "mastHeight": {
+      "value": 68,
+      "min": 62,
+      "max": 74,
+      "unit": "m",
+      "source": "Estimate from public profile drawings"
+    },
+    "fuelCapacity": {
+      "value": 8000,
+      "min": 6500,
+      "max": 10000,
+      "unit": "t",
+      "source": "Estimate; no published capacity found"
+    },
+    "fuelLowFraction": {
+      "value": 0.3,
+      "min": 0.3,
+      "max": 0.3,
+      "unit": "ratio",
+      "source": "Game setting: when to warn the player"
+    }
+  },
+  "curves": {
+    "fuelBurn": {
+      "xUnit": "kn",
+      "unit": "kg/h",
+      "source": "Estimate: 58,600 kW engine (seen in search results Dec 2026) at 170 g/kWh, falling with the cube of speed",
+      "points": [
+        [0, 350, 308.0, 392.0],
+        [10, 1100, 968.0, 1232.0],
+        [14, 2200, 1936.0, 2464.0],
+        [18, 4300, 3784.0, 4816.0],
+        [22.6, 8800, 7744.0, 9856.0]
+      ]
+    }
+  },
+  "signatures": {
+    "figures": {
+      "toneStrength": {
+        "value": -2,
+        "min": -4,
+        "max": 0,
+        "unit": "dB",
+        "source": "Steady machinery tones against broadband noise: SUBSIM, the owner's tuned submarine game (its own dB scale)"
+      }
+    },
+    "curves": {
+      "radarCrossSection": {
+        "xUnit": "deg",
+        "unit": "dBsm",
+        "source": "Estimate: Skolnik's ship formula runs to about 70 dBsm here, far outside the 2-17 kiloton ships it was fitted to, so cut back",
+        "points": [
+          [0, 43, 35, 51],
+          [30, 43, 35, 51],
+          [60, 47, 39, 55],
+          [80, 52, 44, 60],
+          [90, 62, 54, 70],
+          [100, 52, 44, 60],
+          [120, 47, 39, 55],
+          [150, 44, 36, 52],
+          [180, 46, 38, 54]
+        ]
+      },
+      "infrared": {
+        "xUnit": "deg",
+        "unit": "W/sr",
+        "source": "Estimate: order of magnitude only; no published figure found. Not used by any sensor yet (missile seekers, step 4)",
+        "points": [
+          [0, 3000, 1500.0, 6000],
+          [90, 9000, 4500.0, 18000],
+          [180, 6000, 3000.0, 12000]
+        ]
+      },
+      "sonarEcho": {
+        "xUnit": "deg",
+        "unit": "dB",
+        "source": "SUBSIM's echo-by-angle law for submarines, 5 dB stronger for a ship this size: strongest side-on, weakest end-on",
+        "points": [
+          [0, 13.0, 10.0, 16.0],
+          [15, 14.5, 11.5, 17.5],
+          [30, 17.51, 14.51, 20.51],
+          [45, 19.44, 16.44, 22.44],
+          [60, 20.82, 17.82, 23.82],
+          [75, 24.4, 21.4, 27.4],
+          [90, 27.0, 24.0, 30.0],
+          [105, 24.4, 21.4, 27.4],
+          [120, 20.82, 17.82, 23.82],
+          [135, 19.44, 16.44, 22.44],
+          [150, 17.51, 14.51, 20.51],
+          [165, 14.5, 11.5, 17.5],
+          [180, 13.0, 10.0, 16.0]
+        ]
+      },
+      "noise": {
+        "xUnit": "kn",
+        "unit": "dB",
+        "source": "SUBSIM, the owner's tuned submarine game (its own dB scale): container ship 171 dB at 15 kn. For scale, McKenna et al. 2012 measured 177-188 dB re 1 µPa at 1 m for modern merchant ships (seen in search results Dec 2026); rises as 22 log10(speed/15 kn), SUBSIM, the owner's tuned submarine game (its own dB scale)",
+        "points": [
+          [3, 155.62, 152.62, 158.62],
+          [5, 160.5, 157.5, 163.5],
+          [8, 164.99, 161.99, 167.99],
+          [12, 168.87, 165.87, 171.87],
+          [15, 171.0, 168.0, 174.0],
+          [20, 173.75, 170.75, 176.75],
+          [22.6, 174.92, 171.92, 177.92]
+        ]
+      }
+    }
+  },
+  "sensors": [
+    {
+      "id": "nav",
+      "kind": "radar",
+      "name": "civil navigation radar",
+      "figures": {
+        "frequency": {
+          "value": 9.41,
+          "min": 9.38,
+          "max": 9.44,
+          "unit": "GHz",
+          "source": "Marine X-band, 9.41 GHz"
+        },
+        "power": {
+          "value": 105,
+          "min": 102,
+          "max": 108,
+          "unit": "dBm",
+          "source": "Estimate: 25 kW set with a 31 dB antenna. Transmitter peak power times antenna gain"
+        },
+        "referenceRange": {
+          "value": 14,
+          "min": 8,
+          "max": 20,
+          "unit": "km",
+          "source": "Estimate: civil set built to see ships and buoys. Range against 1 m² in the clear, even chance on one look"
+        },
+        "maxRange": {
+          "value": 48,
+          "min": 48,
+          "max": 48,
+          "unit": "nm",
+          "source": "Estimate for this class of radar"
+        },
+        "beamwidth": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.3,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeCell": {
+          "value": 40,
+          "min": 20.0,
+          "max": 80,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        },
+        "clutterRejection": {
+          "value": 0,
+          "min": -6,
+          "max": 6,
+          "unit": "dB",
+          "source": "Estimate for this class of radar: Doppler filtering of still objects"
+        },
+        "height": {
+          "value": 58,
+          "min": 49.3,
+          "max": 66.69999999999999,
+          "unit": "m",
+          "source": "Estimate from public profile drawings"
+        },
+        "fieldOfView": {
+          "value": 180,
+          "min": 180,
+          "max": 180,
+          "unit": "deg",
+          "source": "Either side of the nose: all round"
+        },
+        "lookTime": {
+          "value": 10,
+          "min": 10,
+          "max": 10,
+          "unit": "s",
+          "source": "Simulation setting: one look for each few scans"
+        },
+        "bearingError": {
+          "value": 0.5,
+          "min": 0.25,
+          "max": 1.0,
+          "unit": "deg",
+          "source": "Estimate for this class of radar"
+        },
+        "rangeError": {
+          "value": 40,
+          "min": 20.0,
+          "max": 80,
+          "unit": "m",
+          "source": "Estimate for this class of radar"
+        }
+      }
+    }
+  ],
+  "silhouette": {
+    "length": 400,
+    "source": "Drawn in-house from public overhead photographs: 399.9 m long, 61.5 m beam, bridge forward and funnel aft",
+    "parts": [
+      {
+        "role": "hull",
+        "half": [
+          [0, 200],
+          [5, 194],
+          [14, 180],
+          [24, 160],
+          [30, 138],
+          [30.7, 118],
+          [30.7, -150],
+          [29, -180],
+          [26, -200],
+          [0, -200]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-30, 112],
+          [30, 112],
+          [30, 98],
+          [-30, 98]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-15, -108],
+          [15, -108],
+          [15, -124],
+          [-15, -124]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-20, 160],
+          [20, 160],
+          [20, 147],
+          [-20, 147]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-26, 144],
+          [26, 144],
+          [26, 131],
+          [-26, 131]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29, 128],
+          [29, 128],
+          [29, 115],
+          [-29, 115]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 94.0],
+          [29.5, 94.0],
+          [29.5, 81.0],
+          [-29.5, 81.0]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 78.8],
+          [29.5, 78.8],
+          [29.5, 65.8],
+          [-29.5, 65.8]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 63.6],
+          [29.5, 63.6],
+          [29.5, 50.6],
+          [-29.5, 50.6]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 48.400000000000006],
+          [29.5, 48.400000000000006],
+          [29.5, 35.400000000000006],
+          [-29.5, 35.400000000000006]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 33.2],
+          [29.5, 33.2],
+          [29.5, 20.200000000000003],
+          [-29.5, 20.200000000000003]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 18.0],
+          [29.5, 18.0],
+          [29.5, 5.0],
+          [-29.5, 5.0]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, 2.8000000000000114],
+          [29.5, 2.8000000000000114],
+          [29.5, -10.199999999999989],
+          [-29.5, -10.199999999999989]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -12.399999999999991],
+          [29.5, -12.399999999999991],
+          [29.5, -25.39999999999999],
+          [-29.5, -25.39999999999999]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -27.599999999999994],
+          [29.5, -27.599999999999994],
+          [29.5, -40.599999999999994],
+          [-29.5, -40.599999999999994]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -42.79999999999998],
+          [29.5, -42.79999999999998],
+          [29.5, -55.79999999999998],
+          [-29.5, -55.79999999999998]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -58.0],
+          [29.5, -58.0],
+          [29.5, -71.0],
+          [-29.5, -71.0]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -73.19999999999999],
+          [29.5, -73.19999999999999],
+          [29.5, -86.19999999999999],
+          [-29.5, -86.19999999999999]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -88.39999999999998],
+          [29.5, -88.39999999999998],
+          [29.5, -101.39999999999998],
+          [-29.5, -101.39999999999998]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29.5, -128],
+          [29.5, -128],
+          [29.5, -141],
+          [-29.5, -141]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-29, -144],
+          [29, -144],
+          [29, -157],
+          [-29, -157]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-28, -160],
+          [28, -160],
+          [28, -173],
+          [-28, -173]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-26, -176],
+          [26, -176],
+          [26, -189],
+          [-26, -189]
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,8 @@ export interface GridInfo {
 }
 export interface MapManifest { coast: string[]; grids: GridInfo[]; credits: string[] }
 
+const tileKey = (south: number, west: number) => (south + 90) * 1000 + west;
+
 /** Decodes one unzipped grid tile: little-endian 16-bit differences along each row, rows north to south. */
 export function decodeTile(bytes: Uint8Array, samples: number): Int16Array {
   if (bytes.byteLength !== samples * samples * 2) {
@@ -33,7 +35,7 @@ export function decodeTile(bytes: Uint8Array, samples: number): Int16Array {
 /** Any number of grids, finest first in the manifest; later rings of the map are just more grids. */
 export class GridTerrain implements Terrain {
   highest = 0;
-  private grids: { info: GridInfo; n: number; tiles: Map<string, Int16Array> }[];
+  private grids: { info: GridInfo; n: number; tiles: Map<number, Int16Array> }[];
 
   constructor(grids: GridInfo[]) {
     this.grids = grids.map((info) => ({ info, n: info.tileDeg * info.cellsPerDeg, tiles: new Map() }));
@@ -44,7 +46,7 @@ export class GridTerrain implements Terrain {
     if (!g) throw new Error(`No map grid "${grid}"`);
     const data = decodeTile(unzipped, g.n + 1);
     for (const h of data) if (h > this.highest) this.highest = h;
-    g.tiles.set(`${south},${west}`, data);
+    g.tiles.set(tileKey(south, west), data);
     return data;
   }
 
@@ -54,7 +56,7 @@ export class GridTerrain implements Terrain {
       if (p.lat < b.south || p.lat > b.north || p.lon < b.west || p.lon > b.east) continue;
       const south = b.south + Math.min(Math.floor((p.lat - b.south) / info.tileDeg) * info.tileDeg, b.north - b.south - info.tileDeg);
       const west = b.west + Math.min(Math.floor((p.lon - b.west) / info.tileDeg) * info.tileDeg, b.east - b.west - info.tileDeg);
-      const t = tiles.get(`${south},${west}`);
+      const t = tiles.get(tileKey(south, west));
       if (!t) continue;
       const x = (p.lon - west) * info.cellsPerDeg, y = (south + info.tileDeg - p.lat) * info.cellsPerDeg;
       const c = Math.min(Math.floor(x), n - 1), r = Math.min(Math.floor(y), n - 1);

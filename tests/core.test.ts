@@ -6,7 +6,7 @@ import { type LatLon, bearing, destination, distance, greatCirclePath, lineOfSig
 import { KNOT, NM } from '../src/sim/measure';
 import { Rng } from '../src/sim/rng';
 import { World } from '../src/sim/world';
-import { DDG, FA18, deepSea, realMap, record, scenario } from './helpers';
+import { DDG, deepSea, realMap, record, scenario, SHEETS } from './helpers';
 
 // Reference distances (km) and bearings from GeographicLib on the WGS84 ellipsoid.
 const PAIRS: [string, [number, number], string, [number, number], number, number][] = [
@@ -72,7 +72,7 @@ describe('map', () => {
 
 /** A busy two-hour script of orders, run at a given time compression. */
 function play(seed: number, rate: number): World {
-  const w = new World({ seed, scenario, sheets: [DDG, FA18], terrain: realMap() });
+  const w = new World({ seed, scenario, sheets: SHEETS, terrain: realMap() });
   const t = new TimeControl(w, 'US');
   t.paused = false;
   const us = (unitId: string, order: Parameters<World['issue']>[0]['order']) => w.issue({ side: 'US', unitId, order });
@@ -97,7 +97,7 @@ describe('repeatable runs', () => {
 
   it('can be rebuilt from its seed and command log', () => {
     const a = play(7, 3600);
-    const b = new World({ seed: 7, scenario, sheets: [DDG, FA18], terrain: realMap() });
+    const b = new World({ seed: 7, scenario, sheets: SHEETS, terrain: realMap() });
     for (const c of a.commands) { b.run(c.tick - b.tick); b.issue(c); }
     b.run(a.tick - b.tick);
     expect(b.snapshot()).toBe(a.snapshot());
@@ -121,7 +121,7 @@ describe('repeatable runs', () => {
 
 describe('time control and orders', () => {
   const make = () => {
-    const w = new World({ seed: 1, scenario, sheets: [DDG, FA18], terrain: deepSea });
+    const w = new World({ seed: 1, scenario: { ...scenario, units: scenario.units.slice(0, 2) },  sheets: SHEETS, terrain: deepSea });
     return { w, t: new TimeControl(w, 'US') };
   };
 
@@ -150,7 +150,7 @@ describe('time control and orders', () => {
 
   it('is fast enough for the game to grow', () => {
     const units = Array.from({ length: 200 }, (_, i) => ({ ...scenario.units[i % 2]!, id: `u${i}` }));
-    const w = new World({ seed: 1, scenario: { ...scenario, units }, sheets: [DDG, FA18], terrain: realMap() });
+    const w = new World({ seed: 1, scenario: { ...scenario, units }, sheets: SHEETS, terrain: realMap() });
     for (const u of w.units) w.issue({ side: 'US', unitId: u.id, order: { type: 'steer', toward: { lat: 24, lon: 123 } } });
     const t0 = Date.now(); w.run(3600);
     record('200 units, one simulated hour, takes', Date.now() - t0, undefined, 'ms');

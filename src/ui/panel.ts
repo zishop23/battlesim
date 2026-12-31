@@ -1,14 +1,18 @@
 import { isAlert } from '../sim/events';
-import { distance } from '../sim/geo';
+import type { Figure } from '../sim/datasheet';
+import { bearing, distance } from '../sim/geo';
+import type { Contact } from '../sim/picture';
 import { FOOT, KNOT, NM, POUND } from '../sim/measure';
 import { atmosphere } from '../sim/atmosphere';
 import type { Order } from '../sim/orders';
 import type { Unit } from '../sim/unit';
 import { type World, formatCourse } from '../sim/world';
+import { CONTACT_COLOUR, contactName } from './contacts';
 import { formatDuration, formatNm, formatPosition, formatTime, whole } from './format';
 
 export interface PanelActions {
-  order(o: Order): void; plot(): void; centre(id: string): void; select(id: string): void;
+  toggle: { radar(): void; activeSonar(): void; towedArray(): void };
+  order(o: Order): void; plot(): void; centre(id: string): void; select(id: string): void; showContact(id: number): void; pickContact(id: number): void;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -70,6 +74,7 @@ export class UnitPanel {
     if (air) row('Altitude', (x) => `${whole(x.altitude / FOOT)} ft${Math.abs(x.verticalSpeed) > 0.5 ? `, ${x.verticalSpeed > 0 ? '+' : '−'}${whole(Math.abs(x.verticalSpeed) / FOOT * 60)} ft/min` : ''}`);
     else row('Depth here', (x) => { const e = this.world.terrain.elevation(x.pos); return e === null ? 'not mapped' : `${whole(-e)} m`; });
     row('Position', (x) => formatPosition(x.pos));
+    if (!air) row('Sea', (x) => { const l = this.world.env.layer(x.pos); return `State ${this.world.env.seaState}, sound layer ${l === null ? 'none' : `${whole(l)} m`}`; });
     this.root.append(table);
 
     const fuel = el('div', 'fuel'), bar = el('div', 'bar'), fill = el('i'), text = el('p');
@@ -113,18 +118,45 @@ export class UnitPanel {
     button('Plot route', 'R', () => this.act.plot());
     button(air ? 'Circle here' : 'All stop', 'X', () => this.act.order({ type: 'stop' }));
     button('Centre', 'C', () => this.act.centre(u.id));
-    this.root.append(buttons);
+    this.root.append(buttons, this.sensorSwitches(u));
 
     const more = el('details'), sheet = el('table', 'sheet');
     more.append(el('summary', '', 'Data sheet'), el('p', 'quiet', 'Public estimates. This run’s true figures lie somewhere in each range.'), sheet);
-    for (const [k, f] of Object.entries(perf.sheet.figures)) {
+    const figures = (all: Record<string, Figure>) => { for (const [k, f] of Object.entries(all)) {
       const tr = el('tr'), name = k.replace(/([A-Z])/g, ' $1').toLowerCase();
       const n = (x: number) => x.toLocaleString('en-US', { maximumFractionDigits: 4 });
       tr.title = f.source;
-      tr.append(el('th', '', name[0]!.toUpperCase() + name.slice(1)), el('td', '', `${n(f.value)} ${f.unit}`), el('td', 'quiet', f.min === f.max ? '' : `${n(f.min)}–${n(f.max)}`));
+      tr.append(el('th', '', name[0]!.toUpperCase() + name.slice(1)), el('td', '', `${n(f.value)} ${f.unit}`), el('td', 'quiet', f.min === f.max ? '' : `${n(f.min)} to ${n(f.max)}`));
+      sheet.append(tr);
+    } };
+    const heading = (name: string) => { const tr = el('tr'), th = el('th', 'part', name); th.colSpan = 3; tr.append(th); sheet.append(tr); };
+    figures(perf.sheet.figures);
+    heading('How it is detected');
+    for (const [k, c] of Object.entries(perf.sheet.signatures.curves)) {
+      const tr = el('tr'), name = k.replace(/([A-Z])/g, ' $1').toLowerCase(), ys = c.points.map((p) => p[1]), n = (x: number) => x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      tr.title = c.source;
+      tr.append(el('th', '', name[0]!.toUpperCase() + name.slice(1)), el('td', '', `${n(Math.min(...ys))} to ${n(Math.max(...ys))} ${c.unit}`), el('td', 'quiet', c.xUnit === 'deg' ? 'by angle' : 'by speed'));
       sheet.append(tr);
     }
+    figures(perf.sheet.signatures.figures);
+    for (const s of perf.sheet.sensors) { heading(s.name); figures(s.figures); }
     this.root.append(more);
+  }
+
+  /** Radar, active sonar and towed array: only what this unit carries. */
+  private sensorSwitches(u: Unit): HTMLElement {
+    const box = el('div', 'buttons sensors'), kinds = this.world.performance(u).sheet.sensors, on = (b: HTMLButtonElement, yes: boolean) => { b.classList.toggle('on', yes); b.setAttribute('aria-pressed', String(yes)); };
+    const add = (key: string, title: string, click: () => void, show: (x: Unit) => [string, boolean]) => {
+      const b = el('button'); b.title = `${title} (${key})`; b.onclick = click; box.append(b);
+      this.refreshers.push((x) => { const [t, yes] = show(x); setText(b, t); on(b, yes); });
+    };
+    if (kinds.some((s) => s.kind === 'radar')) add('E', 'Searches, but can be heard far off', this.act.toggle.radar, (x) => [`Radar ${x.sensors?.radar ? 'on' : 'off'}`, !!x.sensors?.radar]);
+    if (kinds.some((s) => s.figures.pingLevel)) add('A', 'Gives range at once, but gives this ship away', this.act.toggle.activeSonar, (x) => [`Active sonar ${x.sensors?.pinging ? 'on' : 'off'}`, !!x.sensors?.pinging]);
+    if (kinds.some((s) => s.mount === 'towed')) add('T', 'Streams at 15 kn or less', this.act.toggle.towedArray, (x) => {
+      const a = x.sensors!.array;
+      return [`Towed array ${a === 'stowed' ? 'in' : a}`, a === 'out' || a === 'streaming'];
+    });
+    return box;
   }
 
   private current(): Unit | undefined { return this.world.unit(this.shown?.split(' ')[0] ?? ''); }
@@ -147,6 +179,55 @@ export class UnitList {
   }
 }
 
+const AFFILIATION = { hostile: 'Hostile', neutral: 'Neutral', unknown: 'Unknown' };
+
+/** Everything the side has detected, as far as it knows it; the picked one opens up. */
+export class ContactList {
+  private rows = el('div', 'contacts');
+  private heading = el('h2', '', 'Contacts');
+  private shown = '';
+  constructor(root: HTMLElement, private world: World, private act: PanelActions) { root.append(this.heading, this.rows); }
+
+  update(contacts: Contact[], picked: number | null, from: Unit | undefined): void {
+    const key = `${this.world.tick} ${picked} ${from?.id}`;
+    if (key === this.shown) return;
+    this.shown = key;
+    setText(this.heading, `Contacts (${contacts.filter((c) => !c.lost).length} held${contacts.some((c) => c.lost) ? `, ${contacts.filter((c) => c.lost).length} lost` : ''})`);
+    const rank = (c: Contact) => (c.lost ? 10 : 0) + { hostile: 0, unknown: 1, neutral: 2 }[c.affiliation];
+    const sorted = [...contacts].sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+    if (sorted.length) this.rows.querySelector('p')?.remove();
+    // Rows are kept and refilled, so a click or a keyboard focus survives the refresh.
+    while (this.rows.children.length > sorted.length) this.rows.lastChild!.remove();
+    sorted.forEach((c, i) => {
+      let row = this.rows.children[i] as HTMLElement | undefined;
+      if (!row) { row = el('div'); row.append(el('button')); this.rows.append(row); }
+      const b = row.firstChild as HTMLButtonElement, on = c.id === picked;
+      if (!b.children.length) b.append(el('b'), el('span'), el('small'));
+      b.className = on ? 'on' : ''; b.setAttribute('aria-expanded', String(on)); b.style.setProperty('--who', CONTACT_COLOUR[c.affiliation]); b.classList.toggle('lost', c.lost);
+      b.onclick = () => this.act.pickContact(c.id); b.ondblclick = () => this.act.showContact(c.id);
+      const e = c.estimate, line = c.lines[0];
+      setText(b.children[0] as HTMLElement, c.label); setText(b.children[1] as HTMLElement, contactName(c, this.world));
+      setText(b.children[2] as HTMLElement, c.lost ? `lost ${formatDuration(c.age)}` : e && from ? `${formatCourse(bearing(from.pos, e.pos))} ${formatNm(distance(from.pos, e.pos))}` : line ? `${formatCourse(line.bearing)}${line.mirror === undefined ? '' : ` or ${formatCourse(line.mirror)}`}` : '');
+      let detail = row.children[1] as HTMLElement | undefined;
+      if (!on) { detail?.remove(); return; }
+      if (!detail) { detail = el('table', 'readings'); row.append(detail); }
+      const facts: [string, string][] = [
+        ['Identity', `${AFFILIATION[c.affiliation]}, ${['detected', 'detected', 'class known', 'type known'][c.level]}`],
+        ['Held by', c.methods.length ? c.methods.join(', ') : 'nothing now'],
+        ['Last report', `${formatDuration(c.age)} ago`],
+      ];
+      if (e) {
+        const crossed = e.a > 0.1 * NM ? 1 : 2, steady = e.speedError < Math.max(e.speed * 0.6, 3 * KNOT);
+        facts.push(['Position', `within ${(e.a / NM).toFixed(crossed)} by ${(e.b / NM).toFixed(crossed)} nm${e.stale ? ', carried forward' : `, from ${e.method}`}`]);
+        facts.push(['Movement', steady ? `${formatCourse(e.course)}, ${whole(e.speed / KNOT)} kn ± ${whole(e.speedError / KNOT)}` : 'not worked out yet']);
+      } else facts.push(['Position', 'bearing only']);
+      if (c.altitude !== null) facts.push(['Altitude', `${whole(Math.round(c.altitude / FOOT / 500) * 500)} ft`]);
+      detail.replaceChildren(...facts.map(([k, v]) => { const tr = el('tr'); tr.append(el('th', '', k), el('td', '', v)); return tr; }));
+    });
+    if (!sorted.length && !this.rows.textContent) this.rows.append(el('p', 'quiet', 'Nothing detected yet.'));
+  }
+}
+
 /** The newest events first, and a banner for each alert until it is dismissed. */
 export class EventLog {
   private seen = 0;
@@ -163,8 +244,8 @@ export class EventLog {
       this.list.prepend(li);
       while (this.list.children.length > 200) this.list.lastChild!.remove();
       if (isAlert(e)) {
-        const b = el('div'), show = el('button', '', 'Show unit'), ok = el('button', '', 'Dismiss');
-        show.onclick = () => { this.act.select(e.unitId); this.act.centre(e.unitId); b.remove(); };
+        const b = el('div'), show = el('button', '', e.trackId === undefined ? 'Show unit' : 'Show contact'), ok = el('button', '', 'Dismiss');
+        show.onclick = () => { if (e.trackId === undefined) { this.act.select(e.unitId); this.act.centre(e.unitId); } else this.act.showContact(e.trackId); b.remove(); };
         ok.onclick = () => b.remove();
         b.append(el('span', '', e.text), show, ok);
         this.banners.append(b);
