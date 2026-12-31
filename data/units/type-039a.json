@@ -391,5 +391,116 @@
         ]
       }
     ]
-  }
+  },
+  "mounts": [
+    {
+      "id": "tubes",
+      "name": "Torpedo tubes",
+      "kind": "tubes",
+      "accepts": {
+        "yu-6": 1,
+        "yj-82": 1
+      },
+      "load": {
+        "yu-6": 12,
+        "yj-82": 6
+      },
+      "figures": {
+        "count": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "",
+          "source": "SUBSIM"
+        },
+        "interval": {
+          "value": 8,
+          "min": 6.4,
+          "max": 9.6,
+          "unit": "s",
+          "source": "SUBSIM: outer door: time between launches"
+        },
+        "reload": {
+          "value": 180,
+          "min": 144.0,
+          "max": 216.0,
+          "unit": "s",
+          "source": "SUBSIM: time to reload"
+        }
+      }
+    },
+    {
+      "id": "noise",
+      "name": "Noisemakers",
+      "kind": "dispenser",
+      "accepts": {
+        "noisemaker": 1
+      },
+      "load": {
+        "noisemaker": 8
+      },
+      "figures": {
+        "count": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "",
+          "source": "SUBSIM"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    }
+  ],
+  "compartments": [
+    {
+      "name": "bow and torpedo room",
+      "from": 0.72,
+      "to": 1,
+      "systems": [
+        "sensor:bow",
+        "mount:tubes"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "control room",
+      "from": 0.5,
+      "to": 0.72,
+      "systems": [
+        "command",
+        "sensor:esm",
+        "mount:noise"
+      ]
+    },
+    {
+      "name": "battery",
+      "from": 0.32,
+      "to": 0.5,
+      "systems": [
+        "propulsion:1"
+      ]
+    },
+    {
+      "name": "engine room",
+      "from": 0.1,
+      "to": 0.32,
+      "systems": [
+        "propulsion:2"
+      ]
+    },
+    {
+      "name": "stern",
+      "from": 0,
+      "to": 0.1,
+      "systems": [
+        "steering"
+      ]
+    }
+  ]
 }

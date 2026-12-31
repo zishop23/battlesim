@@ -221,7 +221,34 @@ Decisions made in step 3, for the owner to overrule:
 - An intercepted warship navigation radar shows only that a ship is there, not whose.
 - USS Dewey and Mace 202 were added to the starting scenario so there is something to group.
 
-Known limits: aircraft still have nowhere to land, so one back at its return point circles until it runs out; formation places are fixed, not chosen; a group moves as fast as its slowest unit; routes are not drawn round land, only flagged; no order delay yet. The AN/SPS-73's figures, apart from its name and use, are those of a generic navigation radar. With two destroyers, the AIS check above now identifies 8 of 8 merchants even when they are silent.
+Known limits: formation places are fixed, not chosen; a group moves as fast as its slowest unit; routes are not drawn round land, only flagged; no order delay yet. The AN/SPS-73's figures, apart from its name and use, are those of a generic navigation radar. With two destroyers, the AIS check above now identifies 8 of 8 merchants even when they are silent.
+
+**Step 4a: IN PROGRESS** (31 Dec 2026). Done: submarines, the new platform types, carriers and airfields. **Not started in code:** weapon flight and guidance, magazines and loadouts, firing, self-defence, decoys, damage. Nothing fires yet and the Chinese units cannot defend themselves.
+
+| Check | Result |
+| --- | --- |
+| Submarine noise at 5, 10, 15, 20 kn, 150 m down: Virginia / 093B / 039A | 120, 126, 136, 162 / 129, 138, 151, 175 / 117, 128, 151, 164 dB, SUBSIM's formula within 0.1 dB |
+| Virginia, 60 to 200 m at 10 kn | 87 s |
+| Type 039A battery at 4 / 10 / 20 kn; after an hour's snorkelling from flat | lasts on its air-independent plant / 8.7 / 1.0 h; 25% |
+| Destroyer finds a Type 039A in 30 min, 10 seeds: 5 kn at 1 nm / 5 kn at 6 nm / 16 kn at 6 nm / snorkelling at 12 nm / at 4 nm | 10 / 0 / 10 / 6 / 10 |
+| Virginia at 6 kn below a 72 m layer hears a Type 052D at 15 kn / 093B at 8 kn / 039A at 5 kn | 30 / 6 / 2 nm |
+| Range on internal fuel, model against reference: F-35A / F-35C / J-20 / B-2 / B-52H / KC-46A / H-6K | within 4% (drag was worked back from these references, so this checks the model, not the figures) |
+| F/A-18E lands on a carrier doing 25 kn from 150 nm; ready again | 20 min; 35 min later |
+| Twelve F/A-18Es from 60 nm, one deck | all down in 27 min, never closer than 102 s |
+| 30 F/A-18Es flown straight out until fuel turned them back | 30 landed, with 15-21% fuel |
+| The same told to stay out | 5 of 5 lost |
+| Same seed | identical, and rebuilt from the command log |
+
+- `src/sim/bases.ts` runs landing, refuelling, launching and turning back for fuel. Landed aircraft have the status `landed`: no sensor sees them. Orders `land` (key L) and `launch`; a mission given to aircraft on deck launches them first. Bases are units of domain `land`, which never move and are not sensed.
+- Data written ahead, read by no code yet: `data/weapons` (40 sheets) and `mounts`, `loadouts`, `dispensers`, `compartments` and base `stock` in the unit sheets. An unused figure in a sheet's `figures` shifts that type's random draws, so add one only with the code that reads it.
+
+Decisions for the owner to overrule:
+
+- An aircraft with a base goes back by itself when only the fuel for the way home is left (standing order "Fuel", on by default), and lands when its mission is over instead of circling.
+- The scenario now has USS Gerald R. Ford (two F-35Cs, one EA-18G), Kadena (two F-35As), two US and two Chinese submarines, and Longtian.
+- The Type 093 is the 093B and the Type 039 the 039A; the Los Angeles is the 688i, the Virginia a Block III.
+
+Known limits: refuelling always fills the tanks and draws on no stock (step 7); no aerial refuelling; no jamming; airfields cannot be damaged.
 
 ## Open questions
 

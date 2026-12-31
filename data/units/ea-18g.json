@@ -399,5 +399,37 @@
         ]
       }
     ]
-  }
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "sead",
+      "name": "Escort, 2 AARGM",
+      "items": {
+        "aargm": 2,
+        "aim-120d": 2,
+        "tank-480": 2
+      },
+      "inside": {}
+    },
+    {
+      "id": "light",
+      "name": "2 AMRAAM",
+      "items": {
+        "aim-120d": 2,
+        "tank-480": 2
+      },
+      "inside": {}
+    }
+  ],
+  "dispensers": {
+    "chaff": 60,
+    "flare": 60
+  },
+  "carrier": true
 }

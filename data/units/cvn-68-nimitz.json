@@ -633,5 +633,303 @@
         ]
       }
     ]
+  },
+  "mounts": [
+    {
+      "id": "sam-f",
+      "name": "Forward ESSM launcher",
+      "kind": "launcher",
+      "accepts": {
+        "essm": 1
+      },
+      "load": {
+        "essm": 8
+      },
+      "figures": {
+        "count": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "sam-a",
+      "name": "After ESSM launcher",
+      "kind": "launcher",
+      "accepts": {
+        "essm": 1
+      },
+      "load": {
+        "essm": 8
+      },
+      "figures": {
+        "count": {
+          "value": 8,
+          "min": 8,
+          "max": 8,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "ram",
+      "name": "RAM launchers",
+      "kind": "launcher",
+      "accepts": {
+        "ram": 1
+      },
+      "load": {
+        "ram": 42
+      },
+      "figures": {
+        "count": {
+          "value": 42,
+          "min": 42,
+          "max": 42,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 1.2,
+          "min": 0.96,
+          "max": 1.44,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "ciws",
+      "name": "Three Phalanx",
+      "kind": "gun",
+      "accepts": {
+        "phalanx": 1
+      },
+      "load": {
+        "phalanx": 4650
+      },
+      "figures": {
+        "count": {
+          "value": 3,
+          "min": 3,
+          "max": 3,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "decoys",
+      "name": "Decoy launchers",
+      "kind": "dispenser",
+      "accepts": {
+        "srboc": 1,
+        "nulka": 1
+      },
+      "load": {
+        "srboc": 36,
+        "nulka": 8
+      },
+      "figures": {
+        "count": {
+          "value": 44,
+          "min": 44,
+          "max": 44,
+          "unit": "",
+          "source": "Estimate"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "nixie",
+      "name": "Towed torpedo decoy",
+      "kind": "dispenser",
+      "accepts": {
+        "nixie": 1
+      },
+      "load": {
+        "nixie": 2
+      },
+      "figures": {
+        "count": {
+          "value": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    }
+  ],
+  "compartments": [
+    {
+      "name": "bow and forward catapults",
+      "from": 0.82,
+      "to": 1,
+      "systems": [
+        "catapult:1"
+      ]
+    },
+    {
+      "name": "forward magazine",
+      "from": 0.66,
+      "to": 0.82,
+      "systems": [
+        "mount:sam-f"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "forward reactor and engine room",
+      "from": 0.5,
+      "to": 0.66,
+      "systems": [
+        "propulsion:1"
+      ]
+    },
+    {
+      "name": "hangar and island",
+      "from": 0.36,
+      "to": 0.5,
+      "systems": [
+        "command",
+        "illuminators",
+        "sensor:sps-48g",
+        "sensor:spq-9b",
+        "sensor:sps-73",
+        "sensor:slq-32"
+      ]
+    },
+    {
+      "name": "after reactor and engine room",
+      "from": 0.22,
+      "to": 0.36,
+      "systems": [
+        "propulsion:2",
+        "catapult:2"
+      ]
+    },
+    {
+      "name": "after magazine and arresting gear",
+      "from": 0.08,
+      "to": 0.22,
+      "systems": [
+        "arresting gear",
+        "mount:sam-a",
+        "mount:ram"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "stern",
+      "from": 0,
+      "to": 0.08,
+      "systems": [
+        "steering",
+        "mount:ciws",
+        "mount:nixie"
+      ]
+    }
+  ],
+  "base": {
+    "serves": "carrier",
+    "stock": {
+      "aim-120d": 300,
+      "aim-9x": 150,
+      "harpoon": 40,
+      "lrasm": 50,
+      "aargm": 60,
+      "tank-480": 80
+    },
+    "figures": {
+      "launchInterval": {
+        "value": 35,
+        "min": 28.0,
+        "max": 42.0,
+        "unit": "s",
+        "source": "Estimate: four steam catapults"
+      },
+      "recoveryInterval": {
+        "value": 60,
+        "min": 48.0,
+        "max": 72.0,
+        "unit": "s",
+        "source": "Estimate: about a minute between landings"
+      },
+      "crews": {
+        "value": 12,
+        "min": 9,
+        "max": 15,
+        "unit": "",
+        "source": "Estimate: aircraft serviced at once"
+      },
+      "refuelTime": {
+        "value": 1500,
+        "min": 1200.0,
+        "max": 1800.0,
+        "unit": "s",
+        "source": "Estimate: tanks from empty to full"
+      },
+      "rearmTime": {
+        "value": 240,
+        "min": 192.0,
+        "max": 288.0,
+        "unit": "s",
+        "source": "Estimate: for each weapon hung"
+      },
+      "turnaround": {
+        "value": 1200,
+        "min": 960.0,
+        "max": 1440.0,
+        "unit": "s",
+        "source": "Estimate: checks and moving about the deck"
+      },
+      "spots": {
+        "value": 75,
+        "min": 70,
+        "max": 80,
+        "unit": "",
+        "source": "Public figure: about 75 aircraft"
+      }
+    }
   }
 }

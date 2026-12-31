@@ -384,5 +384,80 @@
         ]
       }
     ]
-  }
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "air",
+      "name": "Air-to-air, 6 AMRAAM",
+      "items": {
+        "aim-120d": 6,
+        "aim-9x": 2,
+        "tank-480": 1
+      },
+      "inside": {}
+    },
+    {
+      "id": "patrol",
+      "name": "Light air-to-air, 2 AMRAAM",
+      "items": {
+        "aim-120d": 2,
+        "aim-9x": 2,
+        "tank-480": 1
+      },
+      "inside": {}
+    },
+    {
+      "id": "sea",
+      "name": "Anti-ship, 2 LRASM",
+      "items": {
+        "lrasm": 2,
+        "aim-120d": 2,
+        "aim-9x": 2,
+        "tank-480": 1
+      },
+      "inside": {}
+    },
+    {
+      "id": "harpoon",
+      "name": "Anti-ship, 4 Harpoon",
+      "items": {
+        "harpoon": 4,
+        "aim-120d": 1,
+        "aim-9x": 2,
+        "tank-480": 1
+      },
+      "inside": {}
+    },
+    {
+      "id": "sead",
+      "name": "Radar attack, 2 AARGM",
+      "items": {
+        "aargm": 2,
+        "aim-120d": 2,
+        "aim-9x": 2,
+        "tank-480": 1
+      },
+      "inside": {}
+    },
+    {
+      "id": "ferry",
+      "name": "Long range, 3 drop tanks",
+      "items": {
+        "aim-9x": 2,
+        "tank-480": 3
+      },
+      "inside": {}
+    }
+  ],
+  "dispensers": {
+    "chaff": 60,
+    "flare": 60
+  },
+  "carrier": true
 }

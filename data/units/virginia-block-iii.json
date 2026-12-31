@@ -504,5 +504,145 @@
         ]
       }
     ]
-  }
+  },
+  "mounts": [
+    {
+      "id": "tubes",
+      "name": "Torpedo tubes",
+      "kind": "tubes",
+      "accepts": {
+        "mk-48": 1
+      },
+      "load": {
+        "mk-48": 26
+      },
+      "figures": {
+        "count": {
+          "value": 4,
+          "min": 4,
+          "max": 4,
+          "unit": "",
+          "source": "SUBSIM"
+        },
+        "interval": {
+          "value": 8,
+          "min": 6.4,
+          "max": 9.6,
+          "unit": "s",
+          "source": "SUBSIM: outer door: time between launches"
+        },
+        "reload": {
+          "value": 240,
+          "min": 192.0,
+          "max": 288.0,
+          "unit": "s",
+          "source": "SUBSIM: time to reload"
+        }
+      }
+    },
+    {
+      "id": "vls",
+      "name": "Payload tubes",
+      "kind": "cells",
+      "accepts": {
+        "tomahawk-mst": 1,
+        "tomahawk": 1
+      },
+      "load": {
+        "tomahawk-mst": 4,
+        "tomahawk": 8
+      },
+      "figures": {
+        "count": {
+          "value": 12,
+          "min": 12,
+          "max": 12,
+          "unit": "",
+          "source": "SUBSIM"
+        },
+        "interval": {
+          "value": 3,
+          "min": 2.4,
+          "max": 3.6,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "noise",
+      "name": "Noisemakers",
+      "kind": "dispenser",
+      "accepts": {
+        "noisemaker": 1
+      },
+      "load": {
+        "noisemaker": 14
+      },
+      "figures": {
+        "count": {
+          "value": 14,
+          "min": 14,
+          "max": 14,
+          "unit": "",
+          "source": "SUBSIM"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    }
+  ],
+  "compartments": [
+    {
+      "name": "bow and torpedo room",
+      "from": 0.72,
+      "to": 1,
+      "systems": [
+        "sensor:bow",
+        "mount:tubes",
+        "mount:vls"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "control room",
+      "from": 0.5,
+      "to": 0.72,
+      "systems": [
+        "command",
+        "sensor:esm",
+        "mount:noise"
+      ]
+    },
+    {
+      "name": "reactor",
+      "from": 0.32,
+      "to": 0.5,
+      "systems": [
+        "propulsion:1"
+      ]
+    },
+    {
+      "name": "engine room",
+      "from": 0.1,
+      "to": 0.32,
+      "systems": [
+        "propulsion:2"
+      ]
+    },
+    {
+      "name": "stern",
+      "from": 0,
+      "to": 0.1,
+      "systems": [
+        "steering",
+        "sensor:towed"
+      ]
+    }
+  ]
 }

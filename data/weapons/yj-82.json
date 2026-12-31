@@ -1,0 +1,33 @@
+{
+  "id": "yj-82",
+  "name": "YJ-82 (submarine-launched)",
+  "shortName": "YJ-82",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Anti-ship",
+  "targets": [
+    "surface"
+  ],
+  "motor": "cruise",
+  "seeker": "active radar",
+  "link": false,
+  "figures": {
+    "mass": {"value": 650, "min": 617.5, "max": 682.5, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 165, "min": 148.5, "max": 181.5, "unit": "kg", "source": "Estimate"},
+    "maxLoad": {"value": 6, "min": 5.1, "max": 6.9, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.92, "min": 0.87, "max": 0.9600000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -10, "min": -14, "max": -6, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 60, "min": 30.0, "max": 90.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 22, "min": 19.36, "max": 24.64, "unit": "nm", "source": "Estimate: about 40 km is usually quoted"},
+    "minRange": {"value": 5, "min": 4.25, "max": 5.75, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 590, "min": 566.4, "max": 613.6, "unit": "kn", "source": "Estimate: Mach 0.9"},
+    "cruiseAltitude": {"value": 20, "min": 16.0, "max": 24.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 6, "min": 4.2, "max": 7.8, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 12, "min": 10.2, "max": 13.8, "unit": "nm", "source": "Estimate: how far short of the expected position it starts to search"},
+    "seekerRange": {"value": 5, "min": 3.75, "max": 6.25, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 40, "min": 34.0, "max": 46.0, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 5, "min": 1, "max": 9, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 0, "min": 0.0, "max": 0.0, "unit": "g", "source": "Estimate: how hard it weaves near the target"}
+  }
+}

@@ -41,7 +41,8 @@ export class Planner {
   constructor(private root: HTMLElement, private prompt: HTMLElement, private world: World, private side: string, private done: (unitIds: string[]) => void) {}
 
   open(unitIds: string[]): void {
-    const units = unitIds.filter((id) => this.unit(id)?.status === 'active'), air = this.unit(units[0])?.domain === 'air';
+    const ready = (id: string) => { const u = this.unit(id); return !!u && u.domain !== 'land' && u.status !== 'lost'; };
+    const units = unitIds.filter(ready), air = this.unit(units[0])?.domain === 'air';
     this.draft = { kind: 'transit', unitIds: units, route: [], area: [], thenReturn: false, returnFuel: air ? 0.4 : 0.3, returnDamage: 0.3 };
     this.unread.clear(); this.draw('route'); this.build();
   }
@@ -128,12 +129,12 @@ export class Planner {
     this.form.append(kinds);
 
     const units = el('div', 'chips');
-    for (const u of w.units.filter((x) => x.side === this.side && x.status === 'active')) {
+    for (const u of w.units.filter((x) => x.side === this.side && x.domain !== 'land' && x.status !== 'lost')) {
       const at = d.unitIds.indexOf(u.id), b = el('button', at >= 0 ? 'on' : '', at === 0 && d.unitIds.length > 1 ? `${u.name} (leads)` : u.name); b.setAttribute('aria-pressed', String(at >= 0));
       b.onclick = () => { if (at >= 0) d.unitIds.splice(at, 1); else d.unitIds.push(u.id); rebuild(); };
       units.append(b);
     }
-    for (const g of w.missions.groups.filter((x) => x.side === this.side)) { const b = el('button', 'group', g.name); b.title = 'Pick the whole group'; b.onclick = () => { d.unitIds = g.unitIds.filter((id) => this.unit(id)?.status === 'active'); rebuild(); }; units.append(b); }
+    for (const g of w.missions.groups.filter((x) => x.side === this.side)) { const b = el('button', 'group', g.name); b.title = 'Pick the whole group'; b.onclick = () => { d.unitIds = g.unitIds.filter((id) => this.unit(id)?.status !== 'lost'); rebuild(); }; units.append(b); }
     row('Units', units);
 
     if (d.kind === 'escort') row('Escort', el('b', '', this.unit(d.escortId)?.name ?? 'nobody yet'), drawButton('escort', 'Pick on map'));

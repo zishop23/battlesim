@@ -1,0 +1,17 @@
+{
+  "id": "nulka",
+  "name": "Mk 53 Nulka",
+  "shortName": "Nulka",
+  "kind": "decoy",
+  "country": "US",
+  "role": "Radar decoy",
+  "targets": [],
+  "against": "radar",
+  "motion": "hover",
+  "figures": {
+    "signal": {"value": 47, "min": 43, "max": 51, "unit": "dBsm", "source": "Estimate: hovering decoy that imitates a ship's echo"},
+    "life": {"value": 60, "min": 48.0, "max": 72.0, "unit": "s", "source": "Estimate"},
+    "interval": {"value": 15, "min": 12.0, "max": 18.0, "unit": "s", "source": "Estimate: time between releases"},
+    "salvo": {"value": 1, "min": 1, "max": 1, "unit": "", "source": "Estimate"}
+  }
+}

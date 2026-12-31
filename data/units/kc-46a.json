@@ -371,5 +371,9 @@
         ]
       }
     ]
+  },
+  "dispensers": {
+    "chaff": 0,
+    "flare": 60
   }
 }

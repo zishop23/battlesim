@@ -1,0 +1,37 @@
+{
+  "id": "hhq-10",
+  "name": "HHQ-10",
+  "shortName": "HHQ-10",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Close air defence",
+  "targets": [
+    "air",
+    "missile"
+  ],
+  "motor": "rocket",
+  "seeker": "infrared",
+  "link": false,
+  "figures": {
+    "mass": {"value": 75, "min": 71.25, "max": 78.75, "unit": "kg", "source": "Estimate: much like RAM"},
+    "warhead": {"value": 10, "min": 9.0, "max": 11.0, "unit": "kg", "source": "Estimate"},
+    "maxLoad": {"value": 32, "min": 27.2, "max": 36.8, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.9, "min": 0.85, "max": 0.9400000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -13, "min": -17, "max": -9, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 300, "min": 150.0, "max": 450.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 4.9, "min": 4.312, "max": 5.488, "unit": "nm", "source": "9 km against subsonic targets, 6 km against faster ones, seen in search results Dec 2026"},
+    "minRange": {"value": 0.3, "min": 0.255, "max": 0.345, "unit": "nm", "source": "Estimate"},
+    "refAltitude": {"value": 0, "min": 0.0, "max": 0.0, "unit": "ft", "source": "Estimate: launch height the range refers to"},
+    "refSpeed": {"value": 0, "min": 0.0, "max": 0.0, "unit": "kn", "source": "Estimate: launch speed the range refers to"},
+    "refTargetAltitude": {"value": 3000, "min": 2850.0, "max": 3150.0, "unit": "ft", "source": "Estimate: target height the range refers to"},
+    "boostSpeed": {"value": 700, "min": 644.0, "max": 756.0, "unit": "m/s", "source": "Estimate: speed gained from the motor"},
+    "burnTime": {"value": 3, "min": 2.4, "max": 3.6, "unit": "s", "source": "Estimate"},
+    "loft": {"value": 1500, "min": 1350.0, "max": 1650.0, "unit": "m", "source": "Estimate: highest it climbs on a long shot"},
+    "seekerRange": {"value": 8, "min": 6.0, "max": 10.0, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 30, "min": 25.5, "max": 34.5, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 10, "min": 6, "max": 14, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "lethalRadius": {"value": 5, "min": 3.75, "max": 6.25, "unit": "m", "source": "Estimate: miss at which the warhead has an even chance"},
+    "guidanceError": {"value": 3.5, "min": 2.625, "max": 4.375, "unit": "m", "source": "Estimate: usual miss against a target that does not turn"},
+    "lag": {"value": 0.25, "min": 0.2, "max": 0.3, "unit": "s", "source": "Estimate: how slowly it follows a turning target"}
+  }
+}

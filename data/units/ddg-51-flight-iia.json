@@ -826,5 +826,268 @@
         ]
       }
     ]
-  }
+  },
+  "mounts": [
+    {
+      "id": "vls-f",
+      "name": "Forward Mk 41 cells",
+      "kind": "cells",
+      "accepts": {
+        "sm-2": 1,
+        "sm-6": 1,
+        "essm": 4,
+        "tomahawk-mst": 1,
+        "tomahawk": 1,
+        "asroc": 1
+      },
+      "load": {
+        "sm-6": 8,
+        "sm-2": 14,
+        "essm": 8,
+        "tomahawk-mst": 4,
+        "tomahawk": 2,
+        "asroc": 2
+      },
+      "figures": {
+        "count": {
+          "value": 32,
+          "min": 32,
+          "max": 32,
+          "unit": "",
+          "source": "Public figure: 96 cells in all, load as USS John Finn's in 2018, seen in search results Dec 2026"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "vls-a",
+      "name": "After Mk 41 cells",
+      "kind": "cells",
+      "accepts": {
+        "sm-2": 1,
+        "sm-6": 1,
+        "essm": 4,
+        "tomahawk-mst": 1,
+        "tomahawk": 1,
+        "asroc": 1
+      },
+      "load": {
+        "sm-6": 8,
+        "sm-2": 24,
+        "essm": 8,
+        "tomahawk-mst": 8,
+        "tomahawk": 18,
+        "asroc": 4
+      },
+      "figures": {
+        "count": {
+          "value": 64,
+          "min": 64,
+          "max": 64,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "ciws",
+      "name": "Phalanx",
+      "kind": "gun",
+      "accepts": {
+        "phalanx": 1
+      },
+      "load": {
+        "phalanx": 1550
+      },
+      "figures": {
+        "count": {
+          "value": 1,
+          "min": 1,
+          "max": 1,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "tubes",
+      "name": "Mk 32 torpedo tubes",
+      "kind": "tubes",
+      "accepts": {
+        "mk-54": 1
+      },
+      "load": {
+        "mk-54": 12
+      },
+      "figures": {
+        "count": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 3,
+          "min": 2.4,
+          "max": 3.6,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        },
+        "reload": {
+          "value": 900,
+          "min": 720.0,
+          "max": 1080.0,
+          "unit": "s",
+          "source": "SUBSIM: time to reload"
+        }
+      }
+    },
+    {
+      "id": "decoys",
+      "name": "Decoy launchers",
+      "kind": "dispenser",
+      "accepts": {
+        "srboc": 1,
+        "nulka": 1
+      },
+      "load": {
+        "srboc": 24,
+        "nulka": 8
+      },
+      "figures": {
+        "count": {
+          "value": 32,
+          "min": 32,
+          "max": 32,
+          "unit": "",
+          "source": "Estimate"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "nixie",
+      "name": "Towed torpedo decoy",
+      "kind": "dispenser",
+      "accepts": {
+        "nixie": 1
+      },
+      "load": {
+        "nixie": 2
+      },
+      "figures": {
+        "count": {
+          "value": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    }
+  ],
+  "compartments": [
+    {
+      "name": "bow",
+      "from": 0.86,
+      "to": 1,
+      "systems": [
+        "sensor:sqs-53c"
+      ]
+    },
+    {
+      "name": "forward magazine",
+      "from": 0.68,
+      "to": 0.86,
+      "systems": [
+        "mount:vls-f"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "bridge and radar rooms",
+      "from": 0.52,
+      "to": 0.68,
+      "systems": [
+        "command",
+        "sensor:spy-1d",
+        "sensor:sps-73",
+        "sensor:spq-9b",
+        "sensor:slq-32"
+      ]
+    },
+    {
+      "name": "forward engine room",
+      "from": 0.38,
+      "to": 0.52,
+      "systems": [
+        "propulsion:1",
+        "mount:decoys"
+      ]
+    },
+    {
+      "name": "after engine room",
+      "from": 0.26,
+      "to": 0.38,
+      "systems": [
+        "propulsion:2",
+        "illuminators"
+      ]
+    },
+    {
+      "name": "after magazine and hangar",
+      "from": 0.1,
+      "to": 0.26,
+      "systems": [
+        "mount:vls-a",
+        "mount:ciws",
+        "mount:tubes"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "stern",
+      "from": 0,
+      "to": 0.1,
+      "systems": [
+        "steering",
+        "sensor:tb-37",
+        "mount:nixie"
+      ]
+    }
+  ]
 }

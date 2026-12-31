@@ -378,5 +378,29 @@
         "bothSides": true
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "stealth",
+      "name": "Internal only, 4 PL-15",
+      "items": {
+        "pl-15": 4,
+        "pl-10": 2
+      },
+      "inside": {
+        "pl-15": 4,
+        "pl-10": 2
+      }
+    }
+  ],
+  "dispensers": {
+    "chaff": 40,
+    "flare": 60
   }
 }

@@ -1,0 +1,179 @@
+{
+  "id": "longtian",
+  "name": "Longtian Air Base",
+  "shortName": "Longtian",
+  "symbol": "AB",
+  "domain": "land",
+  "role": "Air base",
+  "notes": "A fixed place. Its own defences are not modelled yet.",
+  "country": "CN",
+  "category": "air base",
+  "figures": {
+    "displacement": {
+      "value": 4000000.0,
+      "min": 3000000.0,
+      "max": 5000000.0,
+      "unit": "t",
+      "source": "Estimate: stands in for how much damage it takes"
+    }
+  },
+  "curves": {},
+  "signatures": {
+    "figures": {},
+    "curves": {}
+  },
+  "sensors": [],
+  "compartments": [
+    {
+      "name": "runways",
+      "from": 0.0,
+      "to": 1,
+      "systems": [
+        "runway:1",
+        "runway:2"
+      ],
+      "size": 5000
+    },
+    {
+      "name": "fuel store",
+      "from": 0.6,
+      "to": 0.8,
+      "systems": [
+        "fuel store"
+      ],
+      "size": 500,
+      "magazine": true
+    },
+    {
+      "name": "weapon store",
+      "from": 0.2,
+      "to": 0.4,
+      "systems": [
+        "weapon store"
+      ],
+      "size": 500,
+      "magazine": true
+    },
+    {
+      "name": "control tower and radar",
+      "from": 0.45,
+      "to": 0.55,
+      "systems": [
+        "command"
+      ],
+      "size": 120
+    },
+    {
+      "name": "aircraft shelters",
+      "from": 0.3,
+      "to": 0.7,
+      "systems": [
+        "shelters"
+      ],
+      "size": 900
+    }
+  ],
+  "base": {
+    "serves": "any",
+    "stock": {
+      "pl-15": 400,
+      "pl-10": 200,
+      "yj-83": 80,
+      "yj-12": 60,
+      "cj-20": 60
+    },
+    "figures": {
+      "launchInterval": {
+        "value": 30,
+        "min": 24.0,
+        "max": 36.0,
+        "unit": "s",
+        "source": "Estimate"
+      },
+      "recoveryInterval": {
+        "value": 45,
+        "min": 36.0,
+        "max": 54.0,
+        "unit": "s",
+        "source": "Estimate"
+      },
+      "crews": {
+        "value": 24,
+        "min": 18,
+        "max": 30,
+        "unit": "",
+        "source": "Estimate: aircraft serviced at once"
+      },
+      "refuelTime": {
+        "value": 1500,
+        "min": 1200.0,
+        "max": 1800.0,
+        "unit": "s",
+        "source": "Estimate: tanks from empty to full"
+      },
+      "rearmTime": {
+        "value": 200,
+        "min": 160.0,
+        "max": 240.0,
+        "unit": "s",
+        "source": "Estimate: for each weapon hung"
+      },
+      "turnaround": {
+        "value": 1200,
+        "min": 960.0,
+        "max": 1440.0,
+        "unit": "s",
+        "source": "Estimate: checks and taxiing"
+      },
+      "spots": {
+        "value": 150,
+        "min": 120,
+        "max": 180,
+        "unit": "",
+        "source": "Estimate"
+      }
+    }
+  },
+  "silhouette": {
+    "length": 2800,
+    "source": "Drawn in-house: one main runway about 2,800 m long and a parallel taxiway",
+    "parts": [
+      {
+        "role": "hull",
+        "full": [
+          [-40, -1400],
+          [40, -1400],
+          [40, 1400],
+          [-40, 1400]
+        ]
+      },
+      {
+        "role": "detail",
+        "full": [
+          [-20, -1300],
+          [20, -1300],
+          [20, 1300],
+          [-20, 1300]
+        ]
+      },
+      {
+        "role": "hull",
+        "full": [
+          [240, -1250],
+          [270, -1250],
+          [270, 1250],
+          [240, 1250]
+        ]
+      },
+      {
+        "role": "hull",
+        "full": [
+          [360, -500],
+          [800, -500],
+          [800, 300],
+          [360, 300]
+        ]
+      }
+    ]
+  }
+}

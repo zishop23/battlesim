@@ -29,12 +29,15 @@ function routeToGo(u: Unit): number {
   return d;
 }
 
-function describeOrder(u: Unit): string {
+const ABOARD = { waiting: 'Waiting to be refuelled', servicing: 'Being refuelled', ready: 'Ready to launch', launching: 'Taking off' } as const;
+
+function describeOrder(u: Unit, world: World): string {
   if (u.status === 'lost') return 'Lost';
   switch (u.nav.kind) {
     case 'none': return u.orderedSpeed > 0 ? 'Keep heading' : u.speed > 0 ? 'No orders: stopping' : 'No orders: stopped';
     case 'course': return `Steer ${formatCourse(u.nav.course)}`;
     case 'hold': return 'Circling here';
+    case 'land': return `Going to land at ${world.unit(u.nav.baseId)?.name}`;
     case 'station': return 'Keeping station';
     case 'route': {
       const d = routeToGo(u), n = u.nav.points.length;
@@ -76,13 +79,16 @@ export class UnitPanel {
     const perf = this.world.performance(u), air = u.domain === 'air', sub = u.domain === 'subsurface', battery = sub && perf.get('chargeRate') > 0, lost = u.status === 'lost';
     this.root.append(el('h2', '', u.name), el('p', 'quiet', perf.sheet.name));
 
+    if (u.domain === 'land') { this.root.append(this.aircraftHere(u)); return; }
+    if (u.status === 'landed') { this.onTheGround(u); return; }
+
     const table = el('table', 'readings');
     const row = (name: string, value: (u: Unit) => string) => {
       const tr = el('tr'), td = el('td');
       tr.append(el('th', '', name), td); table.append(tr);
       this.refreshers.push((x) => setText(td, value(x)));
     };
-    row('Orders', describeOrder);
+    row('Orders', (x) => describeOrder(x, this.world));
     row('Mission', (x) => describeMission(x, this.world) ?? 'None');
     row('Course', (x) => formatCourse(x.course));
     row('Speed', (x) => `${(x.speed / KNOT).toFixed(air ? 0 : 1)} kn${air ? `, Mach ${(x.speed / atmosphere(x.altitude).soundSpeed).toFixed(2)}` : ''}`);
@@ -155,6 +161,11 @@ export class UnitPanel {
     drop.onclick = () => { const at = this.world.missions.of(u.id); if (at) this.act.issue({ type: 'cancel', missionId: at.mission.id }); };
     mission.append(back, drop);
     this.refreshers.push((x) => { const at = this.world.missions.of(x.id); mission.hidden = !at; back.hidden = at?.member.state !== 'steered' || at.mission.status !== 'running'; });
+    if (air) {
+      const land = el('button', '', 'Land'); land.title = 'L'; land.onclick = () => this.act.order({ type: 'land' }); buttons.append(land);
+      this.refreshers.push((x) => { land.hidden = !x.homeId; if (x.homeId) setText(land, `Land at ${this.world.unit(x.homeId)?.name}`); });
+    }
+    if (perf.base) this.root.append(this.aircraftHere(u));
     this.root.append(mission, buttons, this.standingOrders(u), this.sensorSwitches(u));
 
     const more = el('details'), sheet = el('table', 'sheet');
@@ -180,6 +191,33 @@ export class UnitPanel {
     this.root.append(more);
   }
 
+  /** An aircraft at a base: what is happening to it, and sending it up. */
+  private onTheGround(u: Unit): void {
+    const state = el('p'), box = el('div', 'buttons'), go = el('button', '', 'Launch'), plan = el('button', '', 'Plan mission');
+    go.onclick = () => this.act.order({ type: 'launch' }); plan.onclick = () => this.act.plan([u.id]);
+    box.append(go, plan); this.root.append(state, box);
+    this.refreshers.push((x) => {
+      const a = x.aboard; if (!a) return;
+      const wait = a.state === 'servicing' ? `, ready in ${formatDuration(Math.max(0, a.readyAt - this.world.time))}` : '';
+      setText(state, `At ${this.world.unit(a.baseId)?.name}. ${ABOARD[a.state]}${wait}.`);
+      go.disabled = a.state !== 'ready';
+    });
+  }
+
+  /** The aircraft on a carrier's deck or an airfield. */
+  private aircraftHere(base: Unit): HTMLElement {
+    const box = el('div', 'aboard'); box.append(el('h3', '', 'Aircraft here'));
+    const list = el('div', 'chips'); box.append(list);
+    let built = '';
+    this.refreshers.push(() => {
+      const here = this.world.units.filter((x) => x.aboard?.baseId === base.id && x.side === base.side), key = here.map((x) => x.id + x.aboard!.state).join();
+      if (key === built && list.childNodes.length) return;
+      built = key;
+      list.replaceChildren(...(here.length ? here.map((x) => { const b = el('button', '', `${x.name}: ${ABOARD[x.aboard!.state].toLowerCase()}`); b.onclick = () => this.act.select(x.id); return b; }) : [el('p', 'quiet', 'None.')]));
+    });
+    return box;
+  }
+
   /** What it may do without asking, and what it may transmit. */
   private standingOrders(u: Unit): HTMLElement {
     const box = el('div', 'standing'), perf = this.world.performance(u);
@@ -191,6 +229,7 @@ export class UnitPanel {
     };
     pick('Weapons', 'Hold: never fire. Tight: only at known hostile contacts. Free: at anything not known to be friendly or neutral. Nothing fires until weapons are added.', [['hold', 'hold'], ['tight', 'tight'], ['free', 'free']], (x) => x.standing.weapons, (v) => this.act.order({ type: 'standing', weapons: v as 'hold' | 'tight' | 'free' }));
     pick('Self-defence', 'Shoot down incoming weapons and evade without asking, even on weapons hold. Nothing to defend against until weapons are added.', [['yes', 'allowed'], ['no', 'not allowed']], (x) => (x.standing.selfDefence ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', selfDefence: v === 'yes' }));
+    if (u.homeId) pick('Fuel', 'Go back to base when there is only enough fuel left to get there, with a reserve.', [['yes', 'return in time'], ['no', 'stay out']], (x) => (x.standing.returnToBase ? 'yes' : 'no'), (v) => this.act.order({ type: 'standing', returnToBase: v === 'yes' }));
     const states = emissionStates(perf);
     if (states.length > 1) {
       pick('Emissions', 'Everything it transmits at once. The buttons below change one thing at a time.', [...states.map((k): [string, string] => [k, EMISSIONS[k].name]), ['', 'set by hand']], (x) => emissionState(x, perf) ?? '', (v) => { if (v) this.act.order({ type: 'emissions', state: v as EmissionState }); });
@@ -227,13 +266,13 @@ export class UnitList {
   constructor(private root: HTMLElement, private world: World, private side: string, private act: PanelActions) {}
   update(units: Unit[], selected: string | null): void {
     const groups = this.world.missions.groups.filter((g) => g.side === this.side), missions = this.world.missions.all.filter((m) => m.side === this.side && (m.status === 'waiting' || m.status === 'running'));
-    for (const id of this.picked) if (!units.some((u) => u.id === id && u.status === 'active')) this.picked.delete(id);
+    for (const id of this.picked) if (!units.some((u) => u.id === id && u.status !== 'lost' && u.domain !== 'land')) this.picked.delete(id);
     const key = JSON.stringify([units.map((u) => u.id + u.status), selected, [...this.picked], groups, missions.map((m) => [m.id, m.status, m.members.map((x) => x.state)])]);
     if (key === this.built) return;
     this.built = key;
     const chips = el('div', 'chips'), out: HTMLElement[] = [chips];
     for (const u of units) {
-      const b = el('button', u.id === selected ? 'on' : '', u.name + (u.status === 'lost' ? ' (lost)' : ''));
+      const b = el('button', u.id === selected ? 'on' : '', u.name + (u.status === 'lost' ? ' (lost)' : u.status === 'landed' ? ` (${this.world.unit(u.aboard?.baseId ?? '')?.name})` : ''));
       b.classList.toggle('picked', this.picked.has(u.id));
       b.setAttribute('aria-pressed', String(u.id === selected)); b.title = 'Click to select, Shift+click to pick several';
       b.onclick = (e) => {

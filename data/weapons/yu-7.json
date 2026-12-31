@@ -1,0 +1,32 @@
+{
+  "id": "yu-7",
+  "name": "Yu-7 lightweight torpedo",
+  "shortName": "Yu-7",
+  "kind": "torpedo",
+  "country": "CN",
+  "role": "Light torpedo",
+  "targets": [
+    "subsurface"
+  ],
+  "seeker": "sonar",
+  "link": false,
+  "figures": {
+    "mass": {"value": 235, "min": 223.2, "max": 246.8, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 45, "min": 40.5, "max": 49.5, "unit": "kg", "source": "Estimate"},
+    "reliability": {"value": 0.9, "min": 0.84, "max": 0.95, "unit": "ratio", "source": "Estimate, from SUBSIM's 85% exploding"},
+    "speed": {"value": 43, "min": 40.85, "max": 45.15, "unit": "kn", "source": "SUBSIM: 43 kn, 4 nm"},
+    "range": {"value": 4, "min": 3.68, "max": 4.32, "unit": "nm", "source": "SUBSIM: 43 kn, 4 nm"},
+    "slowSpeed": {"value": 43, "min": 40.85, "max": 45.15, "unit": "kn", "source": "SUBSIM: 43 kn, 4 nm"},
+    "slowRange": {"value": 4, "min": 3.68, "max": 4.32, "unit": "nm", "source": "SUBSIM: 43 kn, 4 nm"},
+    "seekerRange": {"value": 1.0, "min": 0.88, "max": 1.12, "unit": "nm", "source": "SUBSIM: seeker reach against a submarine side-on"},
+    "seekerCone": {"value": 50, "min": 46.0, "max": 54.0, "unit": "deg", "source": "SUBSIM"},
+    "searchTurn": {"value": 2.5, "min": 2.25, "max": 2.75, "unit": "deg/s", "source": "SUBSIM"},
+    "homingTurn": {"value": 20, "min": 18.0, "max": 22.0, "unit": "deg/s", "source": "SUBSIM"},
+    "seekerOn": {"value": 99, "min": 89.1, "max": 108.9, "unit": "nm", "source": "SUBSIM: starts to search this far short of the aim point"},
+    "noise": {"value": 146, "min": 143, "max": 149, "unit": "dB", "source": "SUBSIM"},
+    "decoyRejection": {"value": -1, "min": -4, "max": 2, "unit": "dB", "source": "Set so that a noisemaker works about as often as in SUBSIM"},
+    "depthRate": {"value": 10, "min": 8.5, "max": 11.5, "unit": "m/s", "source": "SUBSIM"},
+    "minRange": {"value": 0.2, "min": 0.16, "max": 0.24, "unit": "nm", "source": "SUBSIM and estimate"},
+    "wire": {"value": 0, "min": 0.0, "max": 0.0, "unit": "nm", "source": "SUBSIM"}
+  }
+}

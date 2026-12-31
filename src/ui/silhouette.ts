@@ -20,7 +20,7 @@ function outline(sheet: DataSheet): { hull: Path2D; detail: Path2D } {
   return p;
 }
 
-const READABLE: Record<Domain, number> = { surface: 46, subsurface: 42, air: 32 }; // pixels long when zoomed out
+const READABLE: Record<Domain, number> = { surface: 46, subsurface: 42, air: 32, land: 34 }; // pixels long when zoomed out
 
 /** Draws a type's top-down outline at the context's origin: readable size zoomed out, true size once that is bigger. */
 export function drawSilhouette(ctx: CanvasRenderingContext2D, sheet: DataSheet, heading: number, colour: string, metresPerPixel: number): number {

@@ -25,6 +25,7 @@
       "course": 250,
       "speedKn": 420,
       "altitudeFt": 25000,
+      "base": "kadena",
       "fuelFraction": 1
     },
     {
@@ -152,6 +153,7 @@
       "course": 250,
       "speedKn": 420,
       "altitudeFt": 25000,
+      "base": "kadena",
       "fuelFraction": 1
     },
     {
@@ -205,6 +207,104 @@
       "route": [[24.8, 125.6], [24.6, 124.7]],
       "loop": true,
       "fuelFraction": 0.9
+    },
+    {
+      "id": "kadena",
+      "side": "US",
+      "name": "Kadena Air Base",
+      "type": "kadena",
+      "lat": 26.3556,
+      "lon": 127.7676,
+      "course": 54,
+      "speedKn": 0,
+      "fuelFraction": 1
+    },
+    {
+      "id": "cvn-78",
+      "side": "US",
+      "name": "USS Gerald R. Ford",
+      "type": "cvn-78-ford",
+      "lat": 24.6,
+      "lon": 129.4,
+      "course": 300,
+      "speedKn": 0,
+      "fuelFraction": 1
+    },
+    {
+      "id": "longtian",
+      "side": "PRC",
+      "name": "Longtian Air Base",
+      "type": "longtian",
+      "lat": 25.573,
+      "lon": 119.46,
+      "course": 40,
+      "speedKn": 0,
+      "fuelFraction": 1
+    },
+    {
+      "id": "argonaut-301",
+      "side": "US",
+      "name": "Argonaut 301",
+      "type": "f-35c",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "cvn-78",
+      "landed": true,
+      "fuelFraction": 1
+    },
+    {
+      "id": "argonaut-302",
+      "side": "US",
+      "name": "Argonaut 302",
+      "type": "f-35c",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "cvn-78",
+      "landed": true,
+      "fuelFraction": 1
+    },
+    {
+      "id": "zapper-501",
+      "side": "US",
+      "name": "Zapper 501",
+      "type": "ea-18g",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "cvn-78",
+      "landed": true,
+      "fuelFraction": 1
+    },
+    {
+      "id": "lancer-11",
+      "side": "US",
+      "name": "Lancer 11",
+      "type": "f-35a",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "kadena",
+      "landed": true,
+      "fuelFraction": 1
+    },
+    {
+      "id": "lancer-12",
+      "side": "US",
+      "name": "Lancer 12",
+      "type": "f-35a",
+      "lat": 0,
+      "lon": 0,
+      "course": 0,
+      "speedKn": 0,
+      "base": "kadena",
+      "landed": true,
+      "fuelFraction": 1
     }
   ],
   "weather": {

@@ -13,7 +13,7 @@ export interface RunnerContext {
   plan(side: Side): PlanContext;
   unit(id: string): Unit | undefined;
   /** Gives a unit an ordinary order on the mission's behalf: checked like the player's, but neither logged nor reported. */
-  order(m: Mission, unitId: string, order: Order): OrderResult;
+  order(m: Mission | undefined, unitId: string, order: Order): OrderResult;
   emit(kind: EventKind, u: Unit, text: string, level?: Level): void;
   /** A simulated second as a clock time. */
   say(seconds: number): string;
@@ -23,7 +23,7 @@ const LOOK_EVERY = 10, TARGET_EVERY = 60;
 const NAMES = { transit: 'Transit', patrol: 'Patrol', search: 'Search', escort: 'Escort', strike: 'Strike' } as const;
 /** Where wingmen fly and escorts sail: degrees off the leader's bow, and which ring out. */
 const PLACES = [[-120, 1], [120, 1], [-60, 1], [60, 1], [180, 1], [0, 1], [-120, 2], [120, 2], [-60, 2], [60, 2]] as const;
-const SPACING = { surface: 2.5 * NM, subsurface: 3 * NM, air: 1 * NM } as const;
+const SPACING = { surface: 2.5 * NM, subsurface: 3 * NM, air: 1 * NM, land: 0 } as const;
 
 /**
  * Carries missions out by giving ordinary orders, through the same door as the player's. It holds
@@ -66,7 +66,7 @@ export class Missions {
       case 'group': {
         const ids = [...new Set(o.unitIds)];
         if (ids.length < 2) return no('a group needs at least two units');
-        if (ids.some((id) => mine(id)?.status !== 'active')) return no('a group can only hold your own active units');
+        if (ids.some((id) => { const x = mine(id); return !x || x.status === 'lost' || x.domain === 'land'; })) return no('a group can only hold your own units that can move');
         for (const g of this.groups) if (g.side === side) g.unitIds = g.unitIds.filter((id) => !ids.includes(id));
         this.tidyGroups();
         this.groups.push({ id: this.nextId++, side, name: o.name.trim() || 'Group', unitIds: ids });
@@ -89,7 +89,7 @@ export class Missions {
       case 'mission': {
         const plan = makePlan(this.ctx.plan(side), o.spec, this.ctx.say), wrong = plan.problems.find((p) => p.level === 'error');
         if (wrong) return no(wrong.text);
-        const ids = [...new Set(o.spec.unitIds)].filter((id) => mine(id)?.status === 'active');
+        const ids = [...new Set(o.spec.unitIds)].filter((id) => { const x = mine(id); return x?.status === 'active' || x?.status === 'landed'; });
         for (const id of ids) this.leave(id);
         const id = this.nextId++, spec = JSON.parse(JSON.stringify(o.spec)) as MissionSpec;
         const m: Mission = {
@@ -98,7 +98,8 @@ export class Missions {
           manual: { speed: false, altitude: false }, startedAt: null, endedAt: null,
         };
         this.all.push(m);
-        if (plan.start <= this.ctx.time) this.begin(m);
+        if (plan.start <= this.ctx.time && this.airborne(m)) this.begin(m);
+        else if (plan.start <= this.ctx.time) this.ctx.emit('missionStarted', mine(ids[0]!)!, `${m.name}: taking off first.`);
         else this.ctx.emit('missionStarted', mine(ids[0]!)!, `${m.name}: planned, starts at ${this.ctx.say(plan.start)}.`);
         return { ok: true };
       }
@@ -130,7 +131,7 @@ export class Missions {
     const { mission: m, member } = at, leads = this.leader(m)?.unit === u && !this.escorting(m);
     if (order.type === 'speed' || order.type === 'altitude') {
       if (member.state === 'on' && leads) { m.manual[order.type] = true; return; }
-    } else if (order.type !== 'course' && order.type !== 'steer' && order.type !== 'route' && order.type !== 'station' && order.type !== 'stop') return;
+    } else if (order.type !== 'course' && order.type !== 'steer' && order.type !== 'route' && order.type !== 'station' && order.type !== 'stop' && order.type !== 'land') return;
     if (member.state === 'returning') { member.state = 'out'; return; }
     if (member.state !== 'steered') { member.state = 'steered'; if (leads) m.holding = false; }
   }
@@ -138,14 +139,14 @@ export class Missions {
   // ---------- running ----------
 
   step(): void {
-    if (this.ctx.time % LOOK_EVERY === 0 && this.groups.some((g) => g.unitIds.some((id) => this.ctx.unit(id)?.status !== 'active'))) {
-      for (const g of this.groups) g.unitIds = g.unitIds.filter((id) => this.ctx.unit(id)?.status === 'active');
+    if (this.ctx.time % LOOK_EVERY === 0 && this.groups.some((g) => g.unitIds.some((id) => this.ctx.unit(id)?.status === 'lost'))) {
+      for (const g of this.groups) g.unitIds = g.unitIds.filter((id) => this.ctx.unit(id)?.status !== 'lost');
       this.tidyGroups();
     }
     for (const m of this.all) {
       if (m.status === 'waiting') {
         const start = resolveTime(m.spec.start, this.hHour[m.side] ?? null);
-        if (!this.present(m).length) { m.status = 'cancelled'; m.endedAt = this.ctx.time; } else if (start === null || start <= this.ctx.time) this.begin(m);
+        if (!this.present(m).length) { m.status = 'cancelled'; m.endedAt = this.ctx.time; } else if ((start === null || start <= this.ctx.time) && this.airborne(m)) this.begin(m);
       } else if (m.status === 'running') this.advance(m);
     }
   }
@@ -158,6 +159,21 @@ export class Missions {
   }
 
   private escorting = (m: Mission): boolean => m.spec.kind === 'escort' && !m.path.length;
+
+  /** Sends up any that are still at a base; true once none are. */
+  private airborne(m: Mission): boolean {
+    let up = true;
+    for (const { unit } of this.present(m)) if (unit.status === 'landed') { up = false; if (unit.aboard?.state === 'ready') this.ctx.order(m, unit.id, { type: 'launch' }); }
+    return up;
+  }
+
+  /** Fuel is down to what the way back needs: the unit leaves its mission and lands. */
+  sendHome(u: Unit): void {
+    const at = this.of(u.id), m = at?.mission, before = m && this.leader(m)?.unit.id;
+    if (at) at.member.state = 'returning';
+    this.ctx.order(m, u.id, { type: 'land' });
+    if (m && m.status === 'running' && this.leader(m)?.unit.id !== before) this.newLead(m);
+  }
 
   private begin(m: Mission): void {
     this.drop(m);
@@ -349,7 +365,7 @@ export class Missions {
   }
 
   private checkHome(m: Mission, u: Unit, member: Member): void {
-    if (u.nav.kind === 'route') return;
+    if (u.nav.kind === 'route' || u.nav.kind === 'land') return;
     member.state = 'out';
     if (distance(u.pos, m.home!) < ORBIT) this.idle(u, [u], `back at the return point`);
   }
@@ -373,6 +389,11 @@ export class Missions {
   }
 
   private idle(lead: Unit, units: Unit[], why: string): void {
+    const landing = units.filter((u) => u.homeId && this.ctx.order(undefined, u.id, { type: 'land' }).ok);
+    if (landing.length) this.ctx.emit('goingHome', landing[0]!, `${names(landing)} going back to land: ${why}.`);
+    units = units.filter((u) => !landing.includes(u));
+    if (!units.length) return;
+    lead = units.includes(lead) ? lead : units[0]!;
     this.ctx.emit('unitIdle', lead, `${names(units)} idle: ${why}. Waiting for orders.`);
   }
 

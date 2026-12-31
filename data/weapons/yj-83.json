@@ -1,0 +1,35 @@
+{
+  "id": "yj-83",
+  "name": "YJ-83/YJ-83K",
+  "shortName": "YJ-83",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Anti-ship",
+  "targets": [
+    "surface"
+  ],
+  "motor": "cruise",
+  "seeker": "active radar",
+  "link": false,
+  "figures": {
+    "mass": {"value": 800, "min": 760.0, "max": 840.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 175, "min": 157.5, "max": 192.5, "unit": "kg", "source": "165-190 kg, seen in search results Dec 2026"},
+    "maxLoad": {"value": 6, "min": 5.1, "max": 6.9, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.92, "min": 0.87, "max": 0.9600000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -10, "min": -14, "max": -6, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 60, "min": 30.0, "max": 90.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 110, "min": 96.8, "max": 123.2, "unit": "nm", "source": "180-250 km, seen in search results Dec 2026"},
+    "minRange": {"value": 5, "min": 4.25, "max": 5.75, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 590, "min": 566.4, "max": 613.6, "unit": "kn", "source": "Mach 0.9, seen in search results Dec 2026"},
+    "cruiseAltitude": {"value": 20, "min": 16.0, "max": 24.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 6, "min": 4.2, "max": 7.8, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 12, "min": 10.2, "max": 13.8, "unit": "nm", "source": "Estimate: how far short of the expected position it starts to search"},
+    "seekerRange": {"value": 5, "min": 3.75, "max": 6.25, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 40, "min": 34.0, "max": 46.0, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 6, "min": 2, "max": 10, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 0, "min": 0.0, "max": 0.0, "unit": "g", "source": "Estimate: how hard it weaves near the target"},
+    "drag": {"value": 0.04, "min": 0.03, "max": 0.05, "unit": "m2", "source": "Estimate: drag area of one on its pylon"},
+    "carriedEcho": {"value": -6, "min": -9, "max": -3, "unit": "dBsm", "source": "Estimate: added to the aircraft's radar echo when carried outside"}
+  }
+}

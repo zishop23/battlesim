@@ -840,5 +840,282 @@
         ]
       }
     ]
-  }
+  },
+  "mounts": [
+    {
+      "id": "vls-f",
+      "name": "Forward cells",
+      "kind": "cells",
+      "accepts": {
+        "hhq-9b": 1,
+        "yj-18": 1,
+        "yu-8": 1
+      },
+      "load": {
+        "hhq-9b": 44,
+        "yj-18": 16,
+        "yu-8": 4
+      },
+      "figures": {
+        "count": {
+          "value": 64,
+          "min": 64,
+          "max": 64,
+          "unit": "",
+          "source": "Public figure: 112 cells; the mix is an estimate"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "vls-a",
+      "name": "After cells",
+      "kind": "cells",
+      "accepts": {
+        "hhq-9b": 1,
+        "yj-18": 1,
+        "yu-8": 1
+      },
+      "load": {
+        "hhq-9b": 36,
+        "yj-18": 8,
+        "yu-8": 4
+      },
+      "figures": {
+        "count": {
+          "value": 48,
+          "min": 48,
+          "max": 48,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "hhq10",
+      "name": "HHQ-10 launcher",
+      "kind": "launcher",
+      "accepts": {
+        "hhq-10": 1
+      },
+      "load": {
+        "hhq-10": 24
+      },
+      "figures": {
+        "count": {
+          "value": 24,
+          "min": 24,
+          "max": 24,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 1.5,
+          "min": 1.2,
+          "max": 1.8,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "ciws",
+      "name": "H/PJ-11 (Type 1130)",
+      "kind": "gun",
+      "accepts": {
+        "type-1130": 1
+      },
+      "load": {
+        "type-1130": 1200
+      },
+      "figures": {
+        "count": {
+          "value": 1,
+          "min": 1,
+          "max": 1,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 2,
+          "min": 1.6,
+          "max": 2.4,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "tubes",
+      "name": "Torpedo tubes",
+      "kind": "tubes",
+      "accepts": {
+        "yu-7": 1
+      },
+      "load": {
+        "yu-7": 12
+      },
+      "figures": {
+        "count": {
+          "value": 6,
+          "min": 6,
+          "max": 6,
+          "unit": "",
+          "source": "Public figure"
+        },
+        "interval": {
+          "value": 3,
+          "min": 2.4,
+          "max": 3.6,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        },
+        "reload": {
+          "value": 900,
+          "min": 720.0,
+          "max": 1080.0,
+          "unit": "s",
+          "source": "SUBSIM: time to reload"
+        }
+      }
+    },
+    {
+      "id": "decoys",
+      "name": "Decoy launchers",
+      "kind": "dispenser",
+      "accepts": {
+        "ship-chaff-cn": 1
+      },
+      "load": {
+        "ship-chaff-cn": 24
+      },
+      "figures": {
+        "count": {
+          "value": 24,
+          "min": 24,
+          "max": 24,
+          "unit": "",
+          "source": "Estimate"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    },
+    {
+      "id": "nixie",
+      "name": "Towed torpedo decoy",
+      "kind": "dispenser",
+      "accepts": {
+        "towed-decoy-cn": 1
+      },
+      "load": {
+        "towed-decoy-cn": 2
+      },
+      "figures": {
+        "count": {
+          "value": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "",
+          "source": "Estimate"
+        },
+        "interval": {
+          "value": 1,
+          "min": 0.8,
+          "max": 1.2,
+          "unit": "s",
+          "source": "Estimate: time between launches"
+        }
+      }
+    }
+  ],
+  "compartments": [
+    {
+      "name": "bow",
+      "from": 0.86,
+      "to": 1,
+      "systems": [
+        "sensor:bow"
+      ]
+    },
+    {
+      "name": "forward magazine",
+      "from": 0.68,
+      "to": 0.86,
+      "systems": [
+        "mount:vls-f",
+        "mount:ciws"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "bridge and radar rooms",
+      "from": 0.52,
+      "to": 0.68,
+      "systems": [
+        "command",
+        "sensor:type-346b",
+        "sensor:type-055-x",
+        "sensor:nav-ship",
+        "sensor:ew-055"
+      ]
+    },
+    {
+      "name": "forward engine room",
+      "from": 0.38,
+      "to": 0.52,
+      "systems": [
+        "propulsion:1",
+        "mount:decoys"
+      ]
+    },
+    {
+      "name": "after engine room",
+      "from": 0.26,
+      "to": 0.38,
+      "systems": [
+        "propulsion:2",
+        "illuminators"
+      ]
+    },
+    {
+      "name": "after magazine and hangar",
+      "from": 0.1,
+      "to": 0.26,
+      "systems": [
+        "mount:vls-a",
+        "mount:hhq10",
+        "mount:tubes"
+      ],
+      "magazine": true
+    },
+    {
+      "name": "stern",
+      "from": 0,
+      "to": 0.1,
+      "systems": [
+        "steering",
+        "sensor:towed",
+        "mount:nixie"
+      ]
+    }
+  ]
 }

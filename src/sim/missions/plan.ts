@@ -16,6 +16,8 @@ export interface PlanContext {
   unit(id: string): Unit | undefined;
   performance(u: Unit): Performance;
   contacts(): Contact[];
+  /** How an aircraft now at a base will be just after taking off, refuelled. */
+  airborne(u: Unit): Unit;
 }
 
 export type ProblemLevel = 'error' | 'bad' | 'info';
@@ -34,7 +36,7 @@ export interface Plan {
 }
 
 /** A required time counts as met within this many seconds. */
-export const ON_TIME = { surface: 60, subsurface: 60, air: 15 } as const;
+export const ON_TIME = { surface: 60, subsurface: 60, air: 15, land: 60 } as const;
 /** The plan warns when a unit would get back with less than this share of its fuel. */
 const RESERVE = 0.05;
 /** Ships do not plan to crawl slower than this; they wait instead. */
@@ -155,7 +157,8 @@ export interface TimeText { (seconds: number): string }
 export function makePlan(ctx: PlanContext, spec: MissionSpec, say: TimeText): Plan {
   const problems: Problem[] = [], add = (level: ProblemLevel, text: string, leg?: number) => { problems.push({ level, text, ...(leg === undefined ? {} : { leg }) }); };
   const empty = (): Plan => ({ path: [], loopFrom: null, legs: [], start: ctx.time, end: null, problems });
-  const units = [...new Set(spec.unitIds)].map((id) => ctx.unit(id)).filter((u): u is Unit => !!u && u.side === ctx.side && u.status === 'active' && u.fuel > 0);
+  const units = [...new Set(spec.unitIds)].map((id) => ctx.unit(id)).filter((u): u is Unit => !!u && u.side === ctx.side && u.domain !== 'land' && (u.status === 'active' || u.status === 'landed') && u.fuel > 0)
+    .map((u) => (u.status === 'landed' ? ctx.airborne(u) : u));
   if (!units.length) { add('error', 'Pick at least one unit.'); return empty(); }
   if (units.length < new Set(spec.unitIds).size) add('info', 'Lost units are left out.');
   if (units.some((u) => u.domain !== units[0]!.domain)) add('error', 'Only units of one kind can keep formation: ships, submarines or aircraft. Give each its own mission and time both against H-hour.');

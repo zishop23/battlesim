@@ -1,0 +1,39 @@
+{
+  "id": "aim-120d",
+  "name": "AIM-120D AMRAAM",
+  "shortName": "AIM-120D",
+  "kind": "missile",
+  "country": "US",
+  "role": "Air-to-air",
+  "targets": [
+    "air",
+    "missile"
+  ],
+  "motor": "rocket",
+  "seeker": "active radar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 161, "min": 152.9, "max": 169.1, "unit": "kg", "source": "Public figure, seen in search results Dec 2026"},
+    "warhead": {"value": 18, "min": 16.2, "max": 19.8, "unit": "kg", "source": "Estimate"},
+    "maxLoad": {"value": 35, "min": 29.75, "max": 40.25, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.9, "min": 0.85, "max": 0.9400000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -18, "min": -22, "max": -14, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 300, "min": 150.0, "max": 450.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 86, "min": 75.68, "max": 96.32, "unit": "nm", "source": "160 km, seen in search results Dec 2026"},
+    "minRange": {"value": 1, "min": 0.85, "max": 1.15, "unit": "nm", "source": "Estimate"},
+    "refAltitude": {"value": 35000, "min": 33250.0, "max": 36750.0, "unit": "ft", "source": "Estimate: launch height the range refers to"},
+    "refSpeed": {"value": 550, "min": 522.5, "max": 577.5, "unit": "kn", "source": "Estimate: launch speed the range refers to"},
+    "refTargetAltitude": {"value": 35000, "min": 33250.0, "max": 36750.0, "unit": "ft", "source": "Estimate: target height the range refers to"},
+    "boostSpeed": {"value": 1050, "min": 966.0, "max": 1134.0, "unit": "m/s", "source": "Estimate: speed gained from the motor"},
+    "burnTime": {"value": 8, "min": 6.4, "max": 9.6, "unit": "s", "source": "Estimate"},
+    "loft": {"value": 22000, "min": 19800.0, "max": 24200.0, "unit": "m", "source": "Estimate: highest it climbs on a long shot"},
+    "seekerRange": {"value": 9, "min": 6.75, "max": 11.25, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 55, "min": 46.75, "max": 63.25, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 16, "min": 12, "max": 20, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "lethalRadius": {"value": 7, "min": 5.25, "max": 8.75, "unit": "m", "source": "Estimate: miss at which the warhead has an even chance"},
+    "guidanceError": {"value": 4, "min": 3.0, "max": 5.0, "unit": "m", "source": "Estimate: usual miss against a target that does not turn"},
+    "lag": {"value": 0.25, "min": 0.2, "max": 0.3, "unit": "s", "source": "Estimate: how slowly it follows a turning target"},
+    "drag": {"value": 0.018, "min": 0.0135, "max": 0.0225, "unit": "m2", "source": "Estimate: drag area of one on its pylon"},
+    "carriedEcho": {"value": -14, "min": -17, "max": -11, "unit": "dBsm", "source": "Estimate: added to the aircraft's radar echo when carried outside"}
+  }
+}

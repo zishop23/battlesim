@@ -79,6 +79,7 @@ const KINDS: Record<Domain, Kind> = {
   surface: { deadReckon: 1200, wander: 0.01, speedSpread: 9, slowest: 5 * KNOT, fastest: 40 * KNOT, lostAfter: 240, dropAfter: 3 * 3600, prefix: 'S' },
   subsurface: { deadReckon: 1200, wander: 0.01, speedSpread: 7, slowest: 4 * KNOT, fastest: 35 * KNOT, lostAfter: 360, dropAfter: 3 * 3600, prefix: 'U' },
   air: { deadReckon: 180, wander: 25, speedSpread: 200, slowest: 100, fastest: 900, lostAfter: 90, dropAfter: 1200, prefix: 'A' },
+  land: { deadReckon: Infinity, wander: 0, speedSpread: 0, slowest: 0, fastest: 0, lostAfter: Infinity, dropAfter: Infinity, prefix: 'L' }, // never moves
 };
 const SOLVE_EVERY = 60, SIGHTS = 80;
 const RAD = Math.PI / 180;

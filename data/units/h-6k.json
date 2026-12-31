@@ -364,5 +364,33 @@
         ]
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "sea",
+      "name": "4 YJ-12",
+      "items": {
+        "yj-12": 4
+      },
+      "inside": {}
+    },
+    {
+      "id": "land",
+      "name": "6 CJ-20",
+      "items": {
+        "cj-20": 6
+      },
+      "inside": {}
+    }
+  ],
+  "dispensers": {
+    "chaff": 60,
+    "flare": 60
   }
 }

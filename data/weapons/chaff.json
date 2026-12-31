@@ -1,0 +1,17 @@
+{
+  "id": "chaff",
+  "name": "Aircraft chaff",
+  "shortName": "Chaff",
+  "kind": "decoy",
+  "country": "any",
+  "role": "Radar decoy",
+  "targets": [],
+  "against": "radar",
+  "motion": "fall",
+  "figures": {
+    "signal": {"value": 15, "min": 11, "max": 19, "unit": "dBsm", "source": "Estimate"},
+    "life": {"value": 6, "min": 4.8, "max": 7.2, "unit": "s", "source": "Estimate"},
+    "interval": {"value": 1.5, "min": 1.2, "max": 1.8, "unit": "s", "source": "Estimate: time between releases"},
+    "salvo": {"value": 1, "min": 1, "max": 1, "unit": "", "source": "Estimate"}
+  }
+}

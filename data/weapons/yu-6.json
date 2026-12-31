@@ -1,0 +1,33 @@
+{
+  "id": "yu-6",
+  "name": "Yu-6 torpedo",
+  "shortName": "Yu-6",
+  "kind": "torpedo",
+  "country": "CN",
+  "role": "Heavy torpedo",
+  "targets": [
+    "surface",
+    "subsurface"
+  ],
+  "seeker": "sonar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 1700, "min": 1615.0, "max": 1785.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 300, "min": 270.0, "max": 330.0, "unit": "kg", "source": "Estimate"},
+    "reliability": {"value": 0.9, "min": 0.84, "max": 0.95, "unit": "ratio", "source": "Estimate, from SUBSIM's 85% exploding"},
+    "speed": {"value": 60, "min": 57.0, "max": 63.0, "unit": "kn", "source": "SUBSIM; about 65 kn and 45 km also quoted, seen in search results Dec 2026"},
+    "range": {"value": 19, "min": 17.48, "max": 20.52, "unit": "nm", "source": "SUBSIM; about 65 kn and 45 km also quoted, seen in search results Dec 2026"},
+    "slowSpeed": {"value": 40, "min": 38.0, "max": 42.0, "unit": "kn", "source": "SUBSIM; about 65 kn and 45 km also quoted, seen in search results Dec 2026"},
+    "slowRange": {"value": 24, "min": 22.08, "max": 25.92, "unit": "nm", "source": "SUBSIM; about 65 kn and 45 km also quoted, seen in search results Dec 2026"},
+    "seekerRange": {"value": 2.0, "min": 1.76, "max": 2.24, "unit": "nm", "source": "SUBSIM: seeker reach against a submarine side-on"},
+    "seekerCone": {"value": 45, "min": 41.4, "max": 48.6, "unit": "deg", "source": "SUBSIM"},
+    "searchTurn": {"value": 4, "min": 3.6, "max": 4.4, "unit": "deg/s", "source": "SUBSIM"},
+    "homingTurn": {"value": 6, "min": 5.4, "max": 6.6, "unit": "deg/s", "source": "SUBSIM"},
+    "seekerOn": {"value": 2, "min": 1.8, "max": 2.2, "unit": "nm", "source": "SUBSIM: starts to search this far short of the aim point"},
+    "noise": {"value": 152, "min": 149, "max": 155, "unit": "dB", "source": "SUBSIM"},
+    "decoyRejection": {"value": 0, "min": -3, "max": 3, "unit": "dB", "source": "Set so that a noisemaker works about as often as in SUBSIM"},
+    "depthRate": {"value": 6, "min": 5.1, "max": 6.9, "unit": "m/s", "source": "SUBSIM"},
+    "minRange": {"value": 0.5, "min": 0.4, "max": 0.6, "unit": "nm", "source": "SUBSIM and estimate"},
+    "wire": {"value": 16, "min": 15.2, "max": 16.8, "unit": "nm", "source": "SUBSIM"}
+  }
+}

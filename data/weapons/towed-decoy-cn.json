@@ -1,0 +1,17 @@
+{
+  "id": "towed-decoy-cn",
+  "name": "Towed torpedo decoy",
+  "shortName": "Towed decoy",
+  "kind": "decoy",
+  "country": "CN",
+  "role": "Torpedo decoy",
+  "targets": [],
+  "against": "sonar",
+  "motion": "towed",
+  "figures": {
+    "signal": {"value": 167, "min": 163, "max": 171, "unit": "dB", "source": "SUBSIM: streams for 900 s; loudness an estimate"},
+    "life": {"value": 900, "min": 720.0, "max": 1080.0, "unit": "s", "source": "SUBSIM: streams for 900 s; loudness an estimate"},
+    "interval": {"value": 30, "min": 24.0, "max": 36.0, "unit": "s", "source": "Estimate: time between releases"},
+    "salvo": {"value": 1, "min": 1, "max": 1, "unit": "", "source": "Estimate"}
+  }
+}

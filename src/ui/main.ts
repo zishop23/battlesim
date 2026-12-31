@@ -84,7 +84,7 @@ async function start(): Promise<void> {
   }).observe(mapBox);
 
   const unitAt = (p: Point): string | null => {
-    const near = mine().map((u) => { const s = view.toScreen(shownPosition(u, time.pending)); return { id: u.id, d: Math.hypot(s.x - p.x, s.y - p.y) }; })
+    const near = mine().filter((u) => u.status !== 'landed').map((u) => { const s = view.toScreen(shownPosition(u, time.pending)); return { id: u.id, d: Math.hypot(s.x - p.x, s.y - p.y) }; })
       .filter((u) => u.d < 28).sort((a, b) => a.d - b.d);
     if (!near.length) return null;
     const i = near.findIndex((u) => u.id === selected); // clicking again on a stack picks the next one
@@ -148,7 +148,7 @@ async function start(): Promise<void> {
     Backspace: () => { if (planner.drawing) planner.undo(); else plot?.pop(); },
     p: () => $('plan').click(), j: () => { if (selected) issue({ type: 'resume', unitId: selected }); },
     r: beginPlot, x: () => order({ type: 'stop' }), c: () => { if (selected) centre(selected); },
-    e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray, s: toggle.snorkel,
+    e: toggle.radar, a: toggle.activeSonar, i: toggle.ais, t: toggle.towedArray, s: toggle.snorkel, l: () => { if (chosen()?.domain === 'air') order({ type: 'land' }); },
     m: () => { symbols = !symbols; }, h: () => { $('help').hidden = !$('help').hidden; }, '0': fit,
   };
   window.addEventListener('keydown', (e) => {

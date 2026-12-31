@@ -23,6 +23,10 @@ export type Order =
   | { type: 'depth'; depth: number }
   /** Conventional submarines: raise the snorkel and charge the battery. Loud, and the mast shows on radar. */
   | { type: 'snorkel'; on: boolean }
+  /** Land at this base, or at the aircraft's own. */
+  | { type: 'land'; baseId?: string }
+  /** Take off from the base it is at, once refuelled. */
+  | { type: 'launch' }
   /** Ships stop, aircraft circle where they are. */
   | { type: 'stop' }
   /** Emission control as a named state, or switch by switch. */
@@ -33,7 +37,7 @@ export type Order =
   | { type: 'ais'; on: boolean }
   | { type: 'towedArray'; out: boolean }
   /** What the unit may do without asking. */
-  | { type: 'standing'; weapons?: StandingOrders['weapons']; selfDefence?: boolean };
+  | { type: 'standing'; weapons?: StandingOrders['weapons']; selfDefence?: boolean; returnToBase?: boolean };
 
 export interface UnitCommand { side: Side; unitId: string; order: Order }
 /** Orders about groups, missions and H-hour rather than one unit. */

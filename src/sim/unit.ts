@@ -8,6 +8,8 @@ export type NavOrder =
   | { kind: 'none' }                                      // keep the present heading
   | { kind: 'course'; course: number }
   | { kind: 'route'; points: LatLon[]; next: number; /** Go round again, from this point on. */ loopFrom?: number }
+  /** Go to a base and land there. `course` is worked out each step, since a carrier moves. */
+  | { kind: 'land'; baseId: string; course: number }
   | { kind: 'hold' }                                      // aircraft: circle here
   /** Keep a place beside another unit: degrees off its bow, and metres away. `course` is worked out each step. */
   | { kind: 'station'; leadId: string; angle: number; distance: number; course: number };
@@ -19,7 +21,8 @@ export interface Unit {
   name: string;
   typeId: string;
   domain: Domain;
-  status: 'active' | 'lost';
+  /** landed: at a base, out of everyone's sight. */
+  status: 'active' | 'landed' | 'lost';
   pos: LatLon;
   /** Heading, degrees true. */
   course: number;
@@ -37,6 +40,11 @@ export interface Unit {
   orderedAltitude: number;
   /** Conventional submarines: running the diesels through a mast to charge the battery. */
   snorkelling?: boolean;
+  /** Aircraft: the base it goes back to, and what is happening to it while it is there. */
+  homeId?: string;
+  aboard?: { baseId: string; state: 'waiting' | 'servicing' | 'ready' | 'launching'; readyAt: number };
+  /** Bases: when the runway or deck is next free. */
+  deck?: { launchAt: number; recoverAt: number };
   sensors: SensorState;
   standing: StandingOrders;
   /** 0 is undamaged, 1 is destroyed. Nothing causes damage until step 4. */
@@ -49,6 +57,8 @@ export interface StandingOrders {
   weapons: 'hold' | 'tight' | 'free';
   /** Shoot down incoming weapons and evade, even when holding fire. */
   selfDefence: boolean;
+  /** Aircraft: go back to base when there is only fuel enough left to get there. */
+  returnToBase: boolean;
 }
 
 /** What the crew has switched on or put in the water. */

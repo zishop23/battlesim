@@ -374,5 +374,38 @@
         "bothSides": true
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "stealth",
+      "name": "Internal only, 4 AMRAAM",
+      "items": {
+        "aim-120d": 4
+      },
+      "inside": {
+        "aim-120d": 4
+      }
+    },
+    {
+      "id": "full",
+      "name": "4 inside and 4 outside, easy to see",
+      "items": {
+        "aim-120d": 8,
+        "aim-9x": 2
+      },
+      "inside": {
+        "aim-120d": 4
+      }
+    }
+  ],
+  "dispensers": {
+    "chaff": 30,
+    "flare": 60
   }
 }

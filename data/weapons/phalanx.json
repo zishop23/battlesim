@@ -1,0 +1,20 @@
+{
+  "id": "phalanx",
+  "name": "Mk 15 Phalanx 20 mm",
+  "shortName": "Phalanx",
+  "kind": "gun",
+  "country": "US",
+  "role": "Close-in gun",
+  "targets": [
+    "missile",
+    "air"
+  ],
+  "figures": {
+    "range": {"value": 1500, "min": 1275.0, "max": 1725.0, "unit": "m", "source": "about 1.5 km, 4,500 rounds a minute, seen in search results Dec 2026"},
+    "rate": {"value": 75, "min": 71.25, "max": 78.75, "unit": "", "source": "Rounds a second: about 1.5 km, 4,500 rounds a minute, seen in search results Dec 2026"},
+    "dispersion": {"value": 1.4, "min": 1.12, "max": 1.68, "unit": "", "source": "Thousandths of a radian, round to round: Estimate"},
+    "aimError": {"value": 1.2, "min": 0.9, "max": 1.5, "unit": "", "source": "Thousandths of a radian, the whole burst off to one side: Estimate"},
+    "hitsNeeded": {"value": 4, "min": 2.8, "max": 5.2, "unit": "", "source": "Estimate: hits that usually destroy a missile"},
+    "settle": {"value": 2.5, "min": 1.75, "max": 3.25, "unit": "s", "source": "Estimate: to swing onto the next target"}
+  }
+}

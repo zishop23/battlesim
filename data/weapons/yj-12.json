@@ -1,0 +1,35 @@
+{
+  "id": "yj-12",
+  "name": "YJ-12",
+  "shortName": "YJ-12",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Supersonic anti-ship",
+  "targets": [
+    "surface"
+  ],
+  "motor": "cruise",
+  "seeker": "active radar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 2500, "min": 2375.0, "max": 2625.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 300, "min": 270.0, "max": 330.0, "unit": "kg", "source": "250-500 kg quoted, seen in search results Dec 2026"},
+    "maxLoad": {"value": 12, "min": 10.2, "max": 13.8, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.92, "min": 0.87, "max": 0.9600000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -5, "min": -9, "max": -1, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 60, "min": 30.0, "max": 90.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 200, "min": 160.0, "max": 240.0, "unit": "nm", "source": "280-460 km quoted, seen in search results Dec 2026"},
+    "minRange": {"value": 5, "min": 4.25, "max": 5.75, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 1900, "min": 1824.0, "max": 1976.0, "unit": "kn", "source": "Mach 3-4 at height, seen in search results Dec 2026"},
+    "cruiseAltitude": {"value": 14000, "min": 11200.0, "max": 16800.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 12, "min": 8.4, "max": 15.6, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 20, "min": 17.0, "max": 23.0, "unit": "nm", "source": "Estimate: how far short of the expected position it starts to search"},
+    "seekerRange": {"value": 7, "min": 5.25, "max": 8.75, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 40, "min": 34.0, "max": 46.0, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 8, "min": 4, "max": 12, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 5, "min": 3.5, "max": 6.5, "unit": "g", "source": "Estimate: how hard it weaves near the target"},
+    "drag": {"value": 0.08, "min": 0.06, "max": 0.1, "unit": "m2", "source": "Estimate: drag area of one on its pylon"},
+    "carriedEcho": {"value": -3, "min": -6, "max": 0, "unit": "dBsm", "source": "Estimate: added to the aircraft's radar echo when carried outside"}
+  }
+}

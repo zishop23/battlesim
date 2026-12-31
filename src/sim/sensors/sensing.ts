@@ -113,7 +113,7 @@ export class Sensing {
 
   private targets(side: Side): Unit[] {
     let t = this.others.get(side);
-    if (!t) this.others.set(side, t = this.ctx.units.filter((x) => x.side !== side && x.status === 'active'));
+    if (!t) this.others.set(side, t = this.ctx.units.filter((x) => x.side !== side && x.status === 'active' && x.domain !== 'land'));
     return t;
   }
 
@@ -256,7 +256,7 @@ export class Sensing {
 
   private listen(u: Unit, s: FittedSensor): void {
     const near = this.targets(u.side).filter((v) => {
-      if (v.domain === 'air') return false;
+      if (v.domain === 'air' || v.domain === 'land') return false;
       if (within(u.pos, v.pos, SOUND_REACH)) return true;
       this.judge(u, s.sheet.id, v, -1, 3, 'passive sonar');
       return false;
@@ -276,7 +276,7 @@ export class Sensing {
         // A louder ship close to the same bearing drowns it out, and draws the bearing toward itself.
         let noise = b.broadband.noise, loudest = b.broadband.signal - b.broadband.loss - 3;
         for (const o of this.ctx.units) {
-          if (o === u || o === v || o.domain === 'air' || o.status !== 'active' || !within(e.at.pos, o.pos, SOUND_REACH)) continue;
+          if (o === u || o === v || o.domain === 'air' || o.domain === 'land' || o.status !== 'active' || !within(e.at.pos, o.pos, SOUND_REACH)) continue;
           const off = turnBetween(brg, bearing(e.at.pos, o.pos));
           if (Math.abs(off) >= beam) continue;
           const other = budgets(o).broadband, heard = other.signal - other.loss;

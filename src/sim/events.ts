@@ -31,6 +31,11 @@ export const EVENT_LEVEL = {
   overTarget: 'notice',
   timeMissed: 'alert',
   unitIdle: 'alert',
+  landing: 'log',
+  landed: 'log',
+  aircraftReady: 'notice',
+  launched: 'log',
+  goingHome: 'notice',
 } as const satisfies Record<string, Level>;
 
 export type EventKind = keyof typeof EVENT_LEVEL;

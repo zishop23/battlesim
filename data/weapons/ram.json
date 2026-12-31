@@ -1,0 +1,37 @@
+{
+  "id": "ram",
+  "name": "RIM-116 Rolling Airframe Missile",
+  "shortName": "RAM",
+  "kind": "missile",
+  "country": "US",
+  "role": "Close air defence",
+  "targets": [
+    "air",
+    "missile"
+  ],
+  "motor": "rocket",
+  "seeker": "infrared",
+  "link": false,
+  "figures": {
+    "mass": {"value": 80, "min": 76.0, "max": 84.0, "unit": "kg", "source": "73-88 kg by version, seen in search results Dec 2026"},
+    "warhead": {"value": 11, "min": 9.9, "max": 12.1, "unit": "kg", "source": "Estimate"},
+    "maxLoad": {"value": 35, "min": 29.75, "max": 40.25, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.9, "min": 0.85, "max": 0.9400000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -13, "min": -17, "max": -9, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 300, "min": 150.0, "max": 450.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 5, "min": 4.4, "max": 5.6, "unit": "nm", "source": "9-10 km, seen in search results Dec 2026"},
+    "minRange": {"value": 0.3, "min": 0.255, "max": 0.345, "unit": "nm", "source": "Estimate"},
+    "refAltitude": {"value": 0, "min": 0.0, "max": 0.0, "unit": "ft", "source": "Estimate: launch height the range refers to"},
+    "refSpeed": {"value": 0, "min": 0.0, "max": 0.0, "unit": "kn", "source": "Estimate: launch speed the range refers to"},
+    "refTargetAltitude": {"value": 3000, "min": 2850.0, "max": 3150.0, "unit": "ft", "source": "Estimate: target height the range refers to"},
+    "boostSpeed": {"value": 750, "min": 690.0, "max": 810.0, "unit": "m/s", "source": "Estimate: speed gained from the motor"},
+    "burnTime": {"value": 3, "min": 2.4, "max": 3.6, "unit": "s", "source": "Estimate"},
+    "loft": {"value": 1500, "min": 1350.0, "max": 1650.0, "unit": "m", "source": "Estimate: highest it climbs on a long shot"},
+    "seekerRange": {"value": 9, "min": 6.75, "max": 11.25, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 30, "min": 25.5, "max": 34.5, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 12, "min": 8, "max": 16, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "lethalRadius": {"value": 5, "min": 3.75, "max": 6.25, "unit": "m", "source": "Estimate: miss at which the warhead has an even chance"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate: usual miss against a target that does not turn"},
+    "lag": {"value": 0.22, "min": 0.176, "max": 0.264, "unit": "s", "source": "Estimate: how slowly it follows a turning target"}
+  }
+}

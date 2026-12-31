@@ -422,5 +422,43 @@
         ]
       }
     ]
-  }
+  },
+  "compartments": [
+    {
+      "name": "bow",
+      "from": 0.88,
+      "to": 1,
+      "systems": []
+    },
+    {
+      "name": "forward holds",
+      "from": 0.6,
+      "to": 0.88,
+      "systems": []
+    },
+    {
+      "name": "middle holds",
+      "from": 0.35,
+      "to": 0.6,
+      "systems": []
+    },
+    {
+      "name": "after holds",
+      "from": 0.16,
+      "to": 0.35,
+      "systems": []
+    },
+    {
+      "name": "engine room and bridge",
+      "from": 0,
+      "to": 0.16,
+      "systems": [
+        "command",
+        "propulsion:1",
+        "steering",
+        "sensor:nav",
+        "sensor:ais"
+      ]
+    }
+  ]
 }

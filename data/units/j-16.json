@@ -383,5 +383,45 @@
         "bothSides": true
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "air",
+      "name": "Air-to-air, 6 PL-15",
+      "items": {
+        "pl-15": 6,
+        "pl-10": 2
+      },
+      "inside": {}
+    },
+    {
+      "id": "patrol",
+      "name": "Light air-to-air, 4 PL-15",
+      "items": {
+        "pl-15": 4,
+        "pl-10": 2
+      },
+      "inside": {}
+    },
+    {
+      "id": "sea",
+      "name": "Anti-ship, 2 YJ-83K",
+      "items": {
+        "yj-83": 2,
+        "pl-15": 2,
+        "pl-10": 2
+      },
+      "inside": {}
+    }
+  ],
+  "dispensers": {
+    "chaff": 60,
+    "flare": 60
   }
 }

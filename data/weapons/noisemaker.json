@@ -1,0 +1,18 @@
+{
+  "id": "noisemaker",
+  "name": "Submarine noisemaker",
+  "shortName": "Noisemaker",
+  "kind": "decoy",
+  "country": "any",
+  "role": "Torpedo decoy",
+  "targets": [],
+  "against": "sonar",
+  "motion": "fall",
+  "figures": {
+    "signal": {"value": 150, "min": 146, "max": 154, "unit": "dB", "source": "SUBSIM: 150 dB for 150 s"},
+    "life": {"value": 150, "min": 120.0, "max": 180.0, "unit": "s", "source": "SUBSIM: 150 dB for 150 s"},
+    "interval": {"value": 45, "min": 36.0, "max": 54.0, "unit": "s", "source": "Estimate: time between releases"},
+    "salvo": {"value": 1, "min": 1, "max": 1, "unit": "", "source": "Estimate"},
+    "screen": {"value": 1.2, "min": 1.08, "max": 1.32, "unit": "nm", "source": "SUBSIM: hides echoes near it"}
+  }
+}

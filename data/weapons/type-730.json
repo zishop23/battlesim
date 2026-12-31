@@ -1,0 +1,20 @@
+{
+  "id": "type-730",
+  "name": "Type 730 30 mm",
+  "shortName": "Type 730",
+  "kind": "gun",
+  "country": "CN",
+  "role": "Close-in gun",
+  "targets": [
+    "missile",
+    "air"
+  ],
+  "figures": {
+    "range": {"value": 1700, "min": 1445.0, "max": 1955.0, "unit": "m", "source": "Estimate: 5,000 rounds a minute is usually quoted"},
+    "rate": {"value": 85, "min": 80.75, "max": 89.25, "unit": "", "source": "Rounds a second: Estimate: 5,000 rounds a minute is usually quoted"},
+    "dispersion": {"value": 1.7, "min": 1.36, "max": 2.04, "unit": "", "source": "Thousandths of a radian, round to round: Estimate"},
+    "aimError": {"value": 1.4, "min": 1.05, "max": 1.75, "unit": "", "source": "Thousandths of a radian, the whole burst off to one side: Estimate"},
+    "hitsNeeded": {"value": 2.5, "min": 1.75, "max": 3.25, "unit": "", "source": "Estimate: hits that usually destroy a missile"},
+    "settle": {"value": 2.5, "min": 1.75, "max": 3.25, "unit": "s", "source": "Estimate: to swing onto the next target"}
+  }
+}

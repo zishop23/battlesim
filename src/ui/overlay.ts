@@ -47,9 +47,9 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, s: OverlayState, rati
   drawMissionArea(ctx, s);
   if (s.plot) drawPlot(ctx, s);
   if (s.planner.draft) drawDraft(ctx, s);
-  for (const u of s.units) if (u.id !== s.selected) drawUnit(ctx, s, u);
+  for (const u of s.units) if (u.id !== s.selected && u.status !== 'landed') drawUnit(ctx, s, u);
   const sel = s.units.find((u) => u.id === s.selected);
-  if (sel) drawUnit(ctx, s, sel);
+  if (sel && sel.status !== 'landed') drawUnit(ctx, s, sel);
   const c = s.contacts.find((x) => x.id === s.contact);
   if (c) drawContact(ctx, view, s.world, c, true, s.symbols);
   drawScaleBar(ctx, view);
@@ -130,7 +130,7 @@ function waypoint(ctx: CanvasRenderingContext2D, view: View, p: LatLon, n: numbe
 // Checking a leg for land walks the depth grid, so the answers are remembered.
 const legCache = new Map<string, boolean>();
 function crossesShoal(s: OverlayState, u: Unit, a: LatLon, b: LatLon): boolean {
-  if (u.domain === 'air') return false;
+  if (u.domain === 'air' || u.domain === 'land') return false;
   const key = [a.lat, a.lon, b.lat, b.lon].map((n) => n.toFixed(5)).join();
   let hit = legCache.get(key);
   if (hit === undefined) {

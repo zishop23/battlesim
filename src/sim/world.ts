@@ -1,3 +1,4 @@
+import { type BaseContext, approach, cannotLand, runBases, takeOff } from './bases';
 import { type DataSheet, Performance } from './datasheet';
 import { CALM, Environment, type Weather } from './environment';
 import { EVENT_LEVEL, type EventKind, type Level, type SimEvent } from './events';
@@ -31,6 +32,8 @@ export interface ScenarioUnit {
   /** Ships that have one start with it out. */
   towedArray?: boolean;
   weapons?: StandingOrders['weapons']; selfDefence?: boolean;
+  /** Aircraft: the base they fly from, and whether they start there, refuelled and ready. */
+  base?: string; landed?: boolean;
 }
 export interface Scenario { id: string; name: string; start: string; playerSide: Side; weather?: Weather; units: ScenarioUnit[] }
 
@@ -74,7 +77,8 @@ export class World {
       this.units.push({
         id: u.id, side: u.side, name: u.name, typeId: u.type, domain: perf.sheet.domain, status: 'active',
         pos: { lat: u.lat, lon: u.lon }, course: u.course, speed, altitude, verticalSpeed: 0,
-        fuel: perf.get('fuelCapacity') * u.fuelFraction, fuelFlow: 0, fuelLowWarned: false,
+        fuel: perf.has('fuelCapacity') ? perf.get('fuelCapacity') * u.fuelFraction : 1, fuelFlow: 0, fuelLowWarned: false,
+        ...(u.base ? { homeId: u.base } : {}),
         nav: u.route ? { kind: 'route', points: u.route.map(([lat, lon]) => ({ lat, lon })), next: 0, ...(u.loop ? { loopFrom: 0 } : {}) } : { kind: air ? 'hold' : 'none' },
         orderedSpeed: speed, orderedAltitude: altitude,
         sensors: {
@@ -82,8 +86,16 @@ export class World {
           ais: (u.ais ?? (start.ais || perf.sheet.country === 'civil')) && has.ais,
           array: !perf.sensors.some((s) => s.sheet.mount === 'towed') ? 'none' : u.towedArray ?? true ? 'out' : 'stowed', arrayReady: 0,
         },
-        standing: { weapons: u.weapons ?? 'tight', selfDefence: u.selfDefence ?? true }, damage: 0,
+        standing: { weapons: u.weapons ?? 'tight', selfDefence: u.selfDefence ?? true, returnToBase: true }, damage: 0,
       });
+    }
+    for (const s of scenario.units) if (s.base || s.landed) {
+      const u = this.unit(s.id)!, why = cannotLand(u, this.unit(s.base ?? ''), { units: this.units, performance: (x) => this.performance(x) });
+      if (why && !s.landed) { delete u.homeId; continue; } // its base is not in this scenario
+      if (why) throw new Error(`Scenario unit ${u.id}: ${why}`);
+      if (!s.landed) continue;
+      u.status = 'landed'; u.pos = { ...this.unit(s.base!)!.pos }; u.altitude = u.speed = 0;
+      u.aboard = { baseId: s.base!, state: 'ready', readyAt: 0 };
     }
     const world = this;
     this.sensing = new Sensing(seed, sheets, {
@@ -104,6 +116,7 @@ export class World {
     return {
       time: this.time, hHour: this.missions.hHour[side] ?? null, side, terrain: this.terrain,
       unit: (id) => this.unit(id), performance: (u) => this.performance(u), contacts: () => this.contacts(side),
+      airborne: (u) => { const perf = this.performance(u), up: Unit = { ...u, fuel: perf.get('fuelCapacity') }; takeOff(up, this.unit(u.aboard!.baseId)!, perf); return up; },
     };
   }
 
@@ -133,6 +146,8 @@ export class World {
     this.tick++;
     this.missions.step();
     const ctx = { dt: World.STEP, terrain: this.terrain, emit: this.emit };
+    const bases = this.bases;
+    runBases(bases);
     for (const u of this.units) {
       if (u.status !== 'active') continue;
       const perf = this.performance(u);
@@ -140,11 +155,17 @@ export class World {
         const lead = this.unit(u.nav.leadId);
         if (lead?.status === 'active') keepStation(u, lead, perf); else u.nav = u.domain === 'air' ? { kind: 'hold' } : { kind: 'none' };
       }
+      approach(u, perf, bases);
+      if ((u.status as Unit['status']) !== 'active') continue; // touched down
       MOVERS[u.domain](u, perf, ctx);
       this.burn(u, perf);
     }
     this.env.time = this.time;
     this.sensing.step();
+  }
+
+  private get bases(): BaseContext {
+    return { time: this.time, units: this.units, unit: (id) => this.unit(id), performance: (u) => this.performance(u), emit: this.emit, sendHome: (u) => this.missions.sendHome(u) };
   }
 
   run(seconds: number): void { for (let i = 0; i < seconds / World.STEP; i++) this.step(); }
@@ -174,7 +195,7 @@ export class World {
   };
 
   private burn(u: Unit, perf: Performance): void {
-    if (u.status !== 'active' || (u.fuel <= 0 && u.fuelFlow >= 0)) return;
+    if (u.status !== 'active' || u.domain === 'land' || (u.fuel <= 0 && u.fuelFlow >= 0)) return;
     u.fuel = Math.min(perf.get('fuelCapacity'), Math.max(0, u.fuel - u.fuelFlow * World.STEP));
     const left = u.fuel / perf.get('fuelCapacity');
     if (u.fuel === 0) {
@@ -191,7 +212,9 @@ export class World {
     const no = (reason: string): OrderResult => ({ ok: false, reason });
     if (!u) return no('no such unit');
     if (u.side !== side) return no('that unit is not under your command');
-    if (u.status !== 'active') return no('the unit is lost');
+    if (u.status === 'lost') return no('the unit is lost');
+    if (u.domain === 'land') return no('a base cannot be ordered about');
+    if (u.status === 'landed' && order.type !== 'launch' && order.type !== 'standing') return no('it is on the ground: launch it first');
     if (u.fuel <= 0 && u.domain !== 'subsurface') return no('out of fuel, cannot carry out orders');
     const bad = numbersIn(order).some((n) => !Number.isFinite(n));
     if (bad) return no('the order has a missing or invalid number');
@@ -250,6 +273,21 @@ export class World {
         if (order.on) u.orderedSpeed = Math.min(u.orderedSpeed, SNORKEL_SPEED); // a later order to go faster lowers it again
         say('order', u, `${u.name}: ${order.on ? 'snorkel and charge the battery' : 'lower the snorkel'}.`);
         break;
+      case 'land': {
+        if (u.domain !== 'air') return no('only aircraft land');
+        const base = this.unit(order.baseId ?? u.homeId ?? '');
+        const why = order.baseId || u.homeId ? cannotLand(u, base, this.bases) : 'it has no base: name one';
+        if (why) return no(why);
+        u.nav = { kind: 'land', baseId: base!.id, course: u.course }; u.homeId = base!.id;
+        say('landing', u, `${u.name}: land at ${base!.name}.`);
+        break;
+      }
+      case 'launch':
+        if (u.status !== 'landed' || !u.aboard) return no('it is not at a base');
+        if (u.aboard.state === 'waiting' || u.aboard.state === 'servicing') return no('it is still being refuelled');
+        u.aboard.state = 'launching';
+        say('order', u, `${u.name}: take off.`);
+        break;
       case 'stop':
         if (u.domain === 'air') u.nav = { kind: 'hold' };
         else { u.nav = { kind: 'none' }; u.orderedSpeed = 0; }
@@ -270,6 +308,7 @@ export class World {
       case 'standing':
         if (order.weapons) u.standing.weapons = order.weapons;
         if (order.selfDefence !== undefined) u.standing.selfDefence = order.selfDefence;
+        if (order.returnToBase !== undefined) u.standing.returnToBase = order.returnToBase;
         say('order', u, `${u.name}: weapons ${u.standing.weapons}, self-defence ${u.standing.selfDefence ? 'allowed' : 'not allowed'}.`);
         break;
       case 'station': {
@@ -330,7 +369,7 @@ function numbersIn(o: Order): number[] {
     case 'depth': return [o.depth];
     case 'station': return [o.angle, o.distance];
     case 'emissions': case 'standing':
-    case 'snorkel': case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
+    case 'land': case 'launch': case 'snorkel': case 'stop': case 'radar': case 'activeSonar': case 'ais': case 'towedArray': return [];
   }
 }
 

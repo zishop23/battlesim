@@ -1,0 +1,34 @@
+{
+  "id": "yu-8",
+  "name": "Yu-8 anti-submarine rocket",
+  "shortName": "Yu-8",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Carries a torpedo to a submarine",
+  "targets": [
+    "subsurface"
+  ],
+  "motor": "cruise",
+  "seeker": "position",
+  "link": false,
+  "payload": "yu-7",
+  "figures": {
+    "mass": {"value": 700, "min": 665.0, "max": 735.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 0, "min": 0.0, "max": 0.0, "unit": "kg", "source": "None: it carries a torpedo"},
+    "maxLoad": {"value": 8, "min": 6.8, "max": 9.2, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.93, "min": 0.88, "max": 0.9700000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -10, "min": -14, "max": -6, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 300, "min": 150.0, "max": 450.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 16, "min": 13.6, "max": 18.4, "unit": "nm", "source": "Estimate"},
+    "minRange": {"value": 0.8, "min": 0.68, "max": 0.92, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 560, "min": 476.0, "max": 644.0, "unit": "kn", "source": "Estimate"},
+    "cruiseAltitude": {"value": 1500, "min": 1275.0, "max": 1725.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 300, "min": 255.0, "max": 345.0, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 0.1, "min": 0.085, "max": 0.115, "unit": "nm", "source": "Estimate"},
+    "seekerRange": {"value": 1, "min": 0.75, "max": 1.25, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 5, "min": 4.25, "max": 5.75, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 40, "min": 36, "max": 44, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 150, "min": 127.5, "max": 172.5, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 0, "min": 0.0, "max": 0.0, "unit": "g", "source": "Estimate"}
+  }
+}

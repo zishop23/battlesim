@@ -1,0 +1,33 @@
+{
+  "id": "tomahawk-mst",
+  "name": "BGM-109 Maritime Strike Tomahawk (Block Va)",
+  "shortName": "MST",
+  "kind": "missile",
+  "country": "US",
+  "role": "Anti-ship",
+  "targets": [
+    "surface"
+  ],
+  "motor": "cruise",
+  "seeker": "active radar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 1310, "min": 1244.0, "max": 1376.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 453, "min": 407.7, "max": 498.3, "unit": "kg", "source": "1,000 lb, seen in search results Dec 2026"},
+    "maxLoad": {"value": 6, "min": 5.1, "max": 6.9, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.92, "min": 0.87, "max": 0.9600000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -9, "min": -13, "max": -5, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 60, "min": 30.0, "max": 90.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 900, "min": 792.0, "max": 1008.0, "unit": "nm", "source": "Public figure, seen in search results Dec 2026"},
+    "minRange": {"value": 5, "min": 4.25, "max": 5.75, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 480, "min": 460.8, "max": 499.2, "unit": "kn", "source": "Mach 0.74, seen in search results Dec 2026"},
+    "cruiseAltitude": {"value": 30, "min": 24.0, "max": 36.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 6, "min": 4.2, "max": 7.8, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 12, "min": 10.2, "max": 13.8, "unit": "nm", "source": "Estimate: how far short of the expected position it starts to search"},
+    "seekerRange": {"value": 6, "min": 4.5, "max": 7.5, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 40, "min": 34.0, "max": 46.0, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 12, "min": 8, "max": 16, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 0, "min": 0.0, "max": 0.0, "unit": "g", "source": "Estimate: how hard it weaves near the target"}
+  }
+}

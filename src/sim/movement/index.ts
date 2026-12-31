@@ -14,4 +14,4 @@ export interface MoveContext {
 export type Mover = (u: Unit, perf: Performance, ctx: MoveContext) => void;
 
 /** How each domain moves. Ground units become a further entry. */
-export const MOVERS: Record<Domain, Mover> = { surface: moveSurface, subsurface: moveSubsurface, air: moveAir };
+export const MOVERS: Record<Domain, Mover> = { surface: moveSurface, subsurface: moveSubsurface, air: moveAir, land: () => {} };

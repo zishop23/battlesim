@@ -1,0 +1,33 @@
+{
+  "id": "mk-48",
+  "name": "Mk 48 ADCAP torpedo",
+  "shortName": "Mk 48",
+  "kind": "torpedo",
+  "country": "US",
+  "role": "Heavy torpedo",
+  "targets": [
+    "surface",
+    "subsurface"
+  ],
+  "seeker": "sonar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 1670, "min": 1586.0, "max": 1754.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 295, "min": 265.5, "max": 324.5, "unit": "kg", "source": "650 lb, seen in search results Dec 2026"},
+    "reliability": {"value": 0.9, "min": 0.84, "max": 0.95, "unit": "ratio", "source": "Estimate, from SUBSIM's 85% exploding"},
+    "speed": {"value": 55, "min": 52.25, "max": 57.75, "unit": "kn", "source": "SUBSIM and public figures: 55 kn for 38 km, 40 kn for 50 km, seen in search results Dec 2026"},
+    "range": {"value": 20, "min": 18.4, "max": 21.6, "unit": "nm", "source": "SUBSIM and public figures: 55 kn for 38 km, 40 kn for 50 km, seen in search results Dec 2026"},
+    "slowSpeed": {"value": 40, "min": 38.0, "max": 42.0, "unit": "kn", "source": "SUBSIM and public figures: 55 kn for 38 km, 40 kn for 50 km, seen in search results Dec 2026"},
+    "slowRange": {"value": 27, "min": 24.84, "max": 29.16, "unit": "nm", "source": "SUBSIM and public figures: 55 kn for 38 km, 40 kn for 50 km, seen in search results Dec 2026"},
+    "seekerRange": {"value": 2.2, "min": 1.936, "max": 2.464, "unit": "nm", "source": "SUBSIM: seeker reach against a submarine side-on"},
+    "seekerCone": {"value": 45, "min": 41.4, "max": 48.6, "unit": "deg", "source": "SUBSIM"},
+    "searchTurn": {"value": 4, "min": 3.6, "max": 4.4, "unit": "deg/s", "source": "SUBSIM"},
+    "homingTurn": {"value": 6, "min": 5.4, "max": 6.6, "unit": "deg/s", "source": "SUBSIM"},
+    "seekerOn": {"value": 2, "min": 1.8, "max": 2.2, "unit": "nm", "source": "SUBSIM: starts to search this far short of the aim point"},
+    "noise": {"value": 150, "min": 147, "max": 153, "unit": "dB", "source": "SUBSIM"},
+    "decoyRejection": {"value": 3, "min": 0, "max": 6, "unit": "dB", "source": "Set so that a noisemaker works about as often as in SUBSIM"},
+    "depthRate": {"value": 6, "min": 5.1, "max": 6.9, "unit": "m/s", "source": "SUBSIM"},
+    "minRange": {"value": 0.5, "min": 0.4, "max": 0.6, "unit": "nm", "source": "SUBSIM and estimate"},
+    "wire": {"value": 20, "min": 19.0, "max": 21.0, "unit": "nm", "source": "SUBSIM"}
+  }
+}

@@ -363,5 +363,27 @@
         "bothSides": true
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "jassm",
+      "name": "16 JASSM-ER",
+      "items": {
+        "jassm-er": 16
+      },
+      "inside": {
+        "jassm-er": 16
+      }
+    }
+  ],
+  "dispensers": {
+    "chaff": 0,
+    "flare": 0
   }
 }

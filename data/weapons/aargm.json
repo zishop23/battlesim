@@ -1,0 +1,39 @@
+{
+  "id": "aargm",
+  "name": "AGM-88E AARGM",
+  "shortName": "AARGM",
+  "kind": "missile",
+  "country": "US",
+  "role": "Attacks radars that transmit",
+  "targets": [
+    "surface",
+    "land"
+  ],
+  "motor": "rocket",
+  "seeker": "passive radar",
+  "link": false,
+  "figures": {
+    "mass": {"value": 361, "min": 342.9, "max": 379.1, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 66, "min": 59.4, "max": 72.6, "unit": "kg", "source": "Estimate"},
+    "maxLoad": {"value": 12, "min": 10.2, "max": 13.8, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.9, "min": 0.85, "max": 0.9400000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -15, "min": -19, "max": -11, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 300, "min": 150.0, "max": 450.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 70, "min": 61.6, "max": 78.4, "unit": "nm", "source": "Estimate: 60-80 nm is usually quoted"},
+    "minRange": {"value": 4, "min": 3.4, "max": 4.6, "unit": "nm", "source": "Estimate"},
+    "refAltitude": {"value": 35000, "min": 33250.0, "max": 36750.0, "unit": "ft", "source": "Estimate: launch height the range refers to"},
+    "refSpeed": {"value": 500, "min": 475.0, "max": 525.0, "unit": "kn", "source": "Estimate: launch speed the range refers to"},
+    "refTargetAltitude": {"value": 0, "min": 0.0, "max": 0.0, "unit": "ft", "source": "Estimate: target height the range refers to"},
+    "boostSpeed": {"value": 950, "min": 874.0, "max": 1026.0, "unit": "m/s", "source": "Estimate: speed gained from the motor"},
+    "burnTime": {"value": 10, "min": 8.0, "max": 12.0, "unit": "s", "source": "Estimate"},
+    "loft": {"value": 18000, "min": 16200.0, "max": 19800.0, "unit": "m", "source": "Estimate: highest it climbs on a long shot"},
+    "seekerRange": {"value": 60, "min": 45.0, "max": 75.0, "unit": "km", "source": "Estimate: sensitivity is in the passive figure; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 50, "min": 42.5, "max": 57.5, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 20, "min": 16, "max": 24, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "lethalRadius": {"value": 0, "min": 0.0, "max": 0.0, "unit": "m", "source": "Estimate: miss at which the warhead has an even chance"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate: usual miss against a target that does not turn"},
+    "lag": {"value": 0.3, "min": 0.24, "max": 0.36, "unit": "s", "source": "Estimate: how slowly it follows a turning target"},
+    "drag": {"value": 0.03, "min": 0.0225, "max": 0.0375, "unit": "m2", "source": "Estimate: drag area of one on its pylon"},
+    "carriedEcho": {"value": -10, "min": -13, "max": -7, "unit": "dBsm", "source": "Estimate: added to the aircraft's radar echo when carried outside"}
+  }
+}

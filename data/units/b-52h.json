@@ -364,5 +364,37 @@
         ]
       }
     ]
+  },
+  "loadouts": [
+    {
+      "id": "empty",
+      "name": "Unarmed",
+      "items": {},
+      "inside": {}
+    },
+    {
+      "id": "jassm",
+      "name": "20 JASSM-ER, 12 of them outside",
+      "items": {
+        "jassm-er": 20
+      },
+      "inside": {
+        "jassm-er": 8
+      }
+    },
+    {
+      "id": "jassm8",
+      "name": "8 JASSM-ER, all inside",
+      "items": {
+        "jassm-er": 8
+      },
+      "inside": {
+        "jassm-er": 8
+      }
+    }
+  ],
+  "dispensers": {
+    "chaff": 120,
+    "flare": 120
   }
 }

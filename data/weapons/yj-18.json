@@ -1,0 +1,35 @@
+{
+  "id": "yj-18",
+  "name": "YJ-18A",
+  "shortName": "YJ-18",
+  "kind": "missile",
+  "country": "CN",
+  "role": "Anti-ship, sprints at the end",
+  "targets": [
+    "surface"
+  ],
+  "motor": "cruise",
+  "seeker": "active radar",
+  "link": true,
+  "figures": {
+    "mass": {"value": 1500, "min": 1425.0, "max": 1575.0, "unit": "kg", "source": "Estimate"},
+    "warhead": {"value": 220, "min": 198.0, "max": 242.0, "unit": "kg", "source": "140-300 kg quoted, seen in search results Dec 2026"},
+    "maxLoad": {"value": 12, "min": 10.2, "max": 13.8, "unit": "g", "source": "Estimate: no published figure"},
+    "reliability": {"value": 0.92, "min": 0.87, "max": 0.9600000000000001, "unit": "ratio", "source": "Estimate: share that work as intended"},
+    "radarCrossSection": {"value": -8, "min": -12, "max": -4, "unit": "dBsm", "source": "Estimate"},
+    "infrared": {"value": 60, "min": 30.0, "max": 90.0, "unit": "W/sr", "source": "Estimate"},
+    "range": {"value": 200, "min": 140.0, "max": 260.0, "unit": "nm", "source": "220-540 km quoted, seen in search results Dec 2026"},
+    "minRange": {"value": 5, "min": 4.25, "max": 5.75, "unit": "nm", "source": "Estimate"},
+    "cruiseSpeed": {"value": 530, "min": 508.8, "max": 551.2, "unit": "kn", "source": "Mach 0.8, seen in search results Dec 2026"},
+    "cruiseAltitude": {"value": 20, "min": 16.0, "max": 24.0, "unit": "m", "source": "Estimate"},
+    "terminalAltitude": {"value": 6, "min": 4.2, "max": 7.8, "unit": "m", "source": "Estimate"},
+    "seekerOn": {"value": 12, "min": 10.2, "max": 13.8, "unit": "nm", "source": "Estimate: how far short of the expected position it starts to search"},
+    "seekerRange": {"value": 6, "min": 4.5, "max": 7.5, "unit": "km", "source": "Estimate; against 1 m² by radar, or 100 W/sr by heat, even chance on one look"},
+    "seekerCone": {"value": 40, "min": 34.0, "max": 46.0, "unit": "deg", "source": "Estimate"},
+    "decoyRejection": {"value": 8, "min": 4, "max": 12, "unit": "dB", "source": "Estimate: how much weaker a decoy looks to this seeker than its raw signal"},
+    "guidanceError": {"value": 3, "min": 2.25, "max": 3.75, "unit": "m", "source": "Estimate"},
+    "weave": {"value": 6, "min": 4.2, "max": 7.8, "unit": "g", "source": "Estimate: how hard it weaves near the target"},
+    "sprintSpeed": {"value": 1650, "min": 1518.0, "max": 1782.0, "unit": "kn", "source": "Mach 2.5-3, seen in search results Dec 2026"},
+    "sprintDistance": {"value": 20, "min": 16.0, "max": 24.0, "unit": "nm", "source": "Estimate: last part of the flight"}
+  }
+}

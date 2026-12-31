@@ -1,7 +1,7 @@
 import { toSI } from './measure';
 import { Rng, triangular } from './rng';
 
-export type Domain = 'surface' | 'subsurface' | 'air'; // later: 'ground'
+export type Domain = 'surface' | 'subsurface' | 'air' | 'land'; // later: 'ground', units that move
 
 /** One published or estimated figure: a likely value, the range it could truly lie in, and where it came from. */
 export interface Figure { value: number; min: number; max: number; unit: string; source: string }
@@ -34,7 +34,10 @@ export interface SensorSheet {
 export interface Signatures { figures: Record<string, Figure>; curves: Record<string, Curve> }
 
 /** What a type is, as far as a commander's plot cares. */
-export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'bomber' | 'tanker' | 'early-warning aircraft';
+export type Category = 'warship' | 'submarine' | 'merchant ship' | 'fighter' | 'bomber' | 'tanker' | 'early-warning aircraft' | 'air base';
+
+/** Where aircraft land, refuel and wait. `stock` is what it holds for them. */
+export interface BaseSheet { serves: 'any' | 'carrier'; stock: Record<string, number>; figures: Record<string, Figure> }
 
 /** One JSON file per exact type and variant in data/units. Later steps add sections (weapons, supply). */
 export interface DataSheet {
@@ -48,6 +51,9 @@ export interface DataSheet {
   signatures: Signatures;
   sensors: SensorSheet[];
   silhouette: Silhouette;
+  base?: BaseSheet;
+  /** Can land on an aircraft carrier. */
+  carrier?: boolean;
 }
 
 /** The figures every type of a domain must have; checked when a sheet is loaded. */
@@ -69,6 +75,7 @@ const REQUIRED: Record<Domain, { figures: string[]; curves: string[] }> = {
       'thrustAfterburner', 'sfcDry', 'sfcAfterburner', 'idleFuelFlow'],
     curves: ['maxMach', 'waveDrag'],
   },
+  land: { figures: [], curves: [] }, // a fixed place
 };
 
 const SENSOR_FIGURES: Record<SensorKind, string[]> = {
@@ -79,8 +86,9 @@ const SENSOR_FIGURES: Record<SensorKind, string[]> = {
   sonar: ['gain', 'listenFrequency', 'selfNoise', 'selfNoiseSlope', 'beamwidth', 'bearingError', 'lookTime', 'depth',
     'blindAhead', 'blindAstern'],
 };
+const BASE_FIGURES = ['launchInterval', 'recoveryInterval', 'crews', 'refuelTime', 'turnaround', 'spots'];
 const SIGNATURE_CURVES: Record<Domain, string[]> = {
-  surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], subsurface: ['sonarEcho'], air: ['radarCrossSection', 'infrared'],
+  surface: ['radarCrossSection', 'infrared', 'sonarEcho', 'noise'], subsurface: ['sonarEcho'], air: ['radarCrossSection', 'infrared'], land: [],
 };
 
 export function checkSheet(raw: unknown): DataSheet {
@@ -98,6 +106,7 @@ export function checkSheet(raw: unknown): DataSheet {
     if (x.kind === 'sonar' && !x.mount) wrong('needs a mount');
     checkFigures(x, SENSOR_FIGURES[x.kind], [], wrong);
   }
+  if (s.base) checkFigures(s.base, BASE_FIGURES, [], (why) => fail(`base: ${why}`));
   return s;
 }
 
@@ -171,11 +180,13 @@ export interface FittedSensor { sheet: SensorSheet; figures: Figures }
 export class Performance extends Figures {
   readonly signatures: Figures;
   readonly sensors: FittedSensor[];
+  readonly base: Figures | null;
 
   constructor(readonly sheet: DataSheet, seed?: number) {
     const stream = (part: string) => (seed === undefined ? undefined : Rng.stream(seed, `type:${sheet.id}${part}`));
     super(sheet.id, sheet, stream(''));
     this.signatures = new Figures(`${sheet.id} signatures`, sheet.signatures, stream(':signatures'));
+    this.base = sheet.base ? new Figures(`${sheet.id} base`, sheet.base, stream(':base')) : null;
     this.sensors = sheet.sensors.map((x) => ({ sheet: x, figures: new Figures(`${sheet.id} ${x.id}`, x, stream(`:${x.id}`)) }));
   }
 }
