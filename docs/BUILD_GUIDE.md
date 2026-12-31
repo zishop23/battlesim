@@ -29,7 +29,8 @@ Contents:
 - **Right-click steering (standard for every unit, now and later):** with a unit selected, right-click on the map turns it toward that point immediately; Control+click and Option+click do the same for Mac trackpads. Also keyboard and panel controls for course, speed and altitude.
 - **Orders:** select a unit, then order a course, a speed (and altitude for the aircraft), or a destination or route of waypoints clicked on the map. Units do nothing without orders: no drifting, no automatic actions. Movement follows great circles, with realistic turn rates and acceleration.
 - **Fuel:** burns by speed (and altitude for the aircraft). The aircraft returns nothing on its own: running out is shown, and an alert warns before it.
-- **Display:** unit symbols with heading lines, the planned route, a unit panel (course, speed, altitude, fuel, current order), an event log.
+- **Silhouettes:** top-down vector outlines for the Arleigh Burke and the F/A-18E, stored with their data sheets, rotated to heading and coloured by side; fixed readable size when zoomed out, true scale for the ship when zoomed in. Every later type gets its own outline the same way.
+- **Display:** unit silhouettes with heading lines, the planned route, a unit panel (course, speed, altitude, fuel, current order), an event log.
 
 Leave ready for later steps: the unit and data-sheet shapes, the order system (step 3 adds missions on top of it), the alert system (later steps add alert types), and a place for sensors and tracks (step 2).
 
